@@ -17,7 +17,6 @@ from credit_risk.m02_contract import (
     PINNED_N_INDEX,
     PINNED_N_ZERO_HISTORY,
     PINNED_PRETEST_CUTOFF,
-    PINNED_RUN_ID,
 )
 from credit_risk.m02_io import (
     COVERAGE_FIELDS,
@@ -25,6 +24,7 @@ from credit_risk.m02_io import (
     accepted_paths,
     iter_csv_gz,
     pin_accepted_run,
+    resolve_expected_run_id,
 )
 from credit_risk.months import parse_yyyymm
 from credit_risk.reader import parse_iso_from_view
@@ -41,7 +41,11 @@ def _ignored(root: Path, relative: str) -> bool:
     return result.returncode == 0
 
 
-def run_preflight(root: Path) -> dict[str, Any]:
+def run_preflight(
+    root: Path,
+    expected_run_id: str | None = None,
+    pinned: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
     def record(check_id: str, expected: Any, observed: Any, passed: bool) -> None:
@@ -55,14 +59,21 @@ def run_preflight(root: Path) -> dict[str, Any]:
         )
 
     try:
-        pinned = pin_accepted_run(root)
-        record("pin_run", PINNED_RUN_ID, pinned["run_id"], pinned["run_id"] == PINNED_RUN_ID)
+        expected = resolve_expected_run_id(expected_run_id)
+        if pinned is None:
+            pinned = pin_accepted_run(root, expected)
+        elif pinned.get("run_id") != expected:
+            raise M02IOError(
+                f"pinned run_id {pinned.get('run_id')} does not match expected {expected}"
+            )
+        record("pin_run", expected, pinned["run_id"], pinned["run_id"] == expected)
         record(
             "pin_index_version",
             PINNED_INDEX_VERSION,
             pinned["index_version"],
             pinned["index_version"] == PINNED_INDEX_VERSION,
         )
+        record("full_run_label", "full", pinned.get("manifest_label"), pinned.get("manifest_label") == "full")
     except M02IOError as exc:
         record("pin_accepted_run", "accepted full run hashes match CURRENT.json", str(exc), False)
         return {"ok": False, "checks": checks, "pinned": None}
@@ -252,6 +263,10 @@ def run_preflight(root: Path) -> dict[str, Any]:
             "run_id": pinned["run_id"],
             "index_version": pinned["index_version"],
             "accepted_path": pinned["accepted_path"],
+            "accepted_dir": pinned.get("accepted_dir"),
+            "files": dict(pinned.get("files") or {}),
+            "expected_run_id": pinned.get("expected_run_id", pinned["run_id"]),
+            "manifest_label": pinned.get("manifest_label"),
         },
         "checks": checks,
         "safe_aggregates": {

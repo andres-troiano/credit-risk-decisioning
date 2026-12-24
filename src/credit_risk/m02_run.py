@@ -24,7 +24,6 @@ from credit_risk.m02_io import (
     load_index,
     load_population,
     output_root,
-    pin_accepted_run,
     recheck_pointer,
     write_csv_gz,
     write_json,
@@ -33,17 +32,24 @@ from credit_risk.m02_population import audit_population, summarize_population
 from credit_risk.m02_preflight import run_preflight
 
 
-def _require_preflight(root: Path) -> dict[str, Any]:
-    report = run_preflight(root)
+def _require_preflight(root: Path, expected_run_id: str | None = None) -> dict[str, Any]:
+    report = run_preflight(root, expected_run_id=expected_run_id)
     if not report["ok"]:
         failed = [item["id"] for item in report["checks"] if not item["passed"]]
         raise M02IOError("preflight failed: " + ",".join(failed))
     return report
 
 
-def run_population_audit(root: Path) -> dict[str, Any]:
-    preflight = _require_preflight(root)
-    pinned = pin_accepted_run(root)
+def _pinned_from_preflight(preflight: dict[str, Any]) -> dict[str, Any]:
+    pinned = preflight.get("pinned")
+    if not pinned:
+        raise M02IOError("preflight did not pin an accepted run")
+    return pinned
+
+
+def run_population_audit(root: Path, expected_run_id: str | None = None) -> dict[str, Any]:
+    preflight = _require_preflight(root, expected_run_id)
+    pinned = _pinned_from_preflight(preflight)
     index_rows = load_index(root, pinned)
     population_rows = load_population(root, pinned)
     started = time.perf_counter()
@@ -112,9 +118,9 @@ def _positive_number(token: str) -> bool:
         return False
 
 
-def run_followup_audit(root: Path) -> dict[str, Any]:
-    preflight = _require_preflight(root)
-    pinned = pin_accepted_run(root)
+def run_followup_audit(root: Path, expected_run_id: str | None = None) -> dict[str, Any]:
+    preflight = _require_preflight(root, expected_run_id)
+    pinned = _pinned_from_preflight(preflight)
     index_rows = followup_index_view(load_index(root, pinned))
     coverage_rows = load_coverage(root, pinned)
     coverage_by_key = {row["loan_identifier"]: int(row["n_followup_rows"]) for row in coverage_rows}
@@ -161,8 +167,9 @@ def run_followup_audit(root: Path) -> dict[str, Any]:
     return payload
 
 
-def run_integration(root: Path) -> dict[str, Any]:
-    pinned = pin_accepted_run(root)
+def run_integration(root: Path, expected_run_id: str | None = None) -> dict[str, Any]:
+    preflight = _require_preflight(root, expected_run_id)
+    pinned = _pinned_from_preflight(preflight)
     index_rows = load_index(root, pinned)
     population_view = load_population(root, pinned)
     pop_path = output_root(root, pinned["run_id"]) / "population" / "evidence.csv.gz"

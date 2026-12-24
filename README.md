@@ -18,22 +18,34 @@ uv run pytest
 
 ## M0.1 access commands
 
-These commands read local Freddie Mac sample archives when present. They do not print loan records. They need no private reports.
+Place authorized Freddie Mac sample archives in `data/raw/freddie_mac/sample`. These commands read those local files when present. They print structural summaries only. They need no private reports.
 
 ```bash
 uv run credit-risk m01 inventory --root .
-uv run credit-risk m01 freeze-config --root .
 uv run credit-risk m01 schema-check --root .
 uv run credit-risk m01 coverage-scan --root .
+uv run credit-risk m01 freeze-config --root . --coverage-end 2026-06 --coverage-basis development_archive_period_scan_lower_bound_reserved_archives_not_opened
 uv run credit-risk m01 boundary-checks --root .
-uv run credit-risk m01 build --root .
+uv run credit-risk m01 build --root . --label full
 ```
 
-`build` refuses to process real records until synthetic boundary checks pass and the frozen access configuration is present. A successful full build writes a new timestamped run identifier to `data/interim/m0/CURRENT.json`.
+`coverage-scan` writes `artifacts/m0_1/development_coverage_scan.json`. The historical freeze used `max_period` `202606`, written as `--coverage-end 2026-06`. If a later scan reports a different development coverage end, freeze that scanned month instead. `build` refuses to process real records until synthetic boundary checks pass and the frozen access configuration contains coverage and the latest allowed decision. A successful full build writes a new timestamped run identifier to `data/interim/m0/CURRENT.json` and replaces the accepted views under `data/interim/m0/accepted`.
+
+## Accepted run identifier
+
+M0.2 and M0.3 resolve `data/interim/m0/CURRENT.json` once per command. The default expected identifier is the historical run `20261224T165250Z_full` with index `m0.1-entry-v2`. Read the accepted identifier from the pointer:
+
+```bash
+uv run python -c "import json; print(json.load(open('data/interim/m0/CURRENT.json'))['run_id'])"
+```
+
+Pass that independently expected identifier with `--expected-run-id`. The value must match `CURRENT.json`. Each command reads the accepted pointer and the fixed path `data/interim/m0/accepted`. A path supplied as the run identifier is rejected.
 
 ## M0.2 audit commands
 
-These commands use the accepted development views. They print aggregates only and need no private reports.
+These commands use the accepted development views. They print aggregates only and need no private reports. Preflight and audit outputs are written under `artifacts/m0_2/<run_id>/`.
+
+Historical accepted run, using the default pin:
 
 ```bash
 uv run credit-risk m02 preflight --root .
@@ -42,15 +54,37 @@ uv run credit-risk m02 follow-up --root .
 uv run credit-risk m02 integrate --root .
 ```
 
+A later accepted full run that still meets the same development contract:
+
+```bash
+uv run credit-risk m02 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m02 population --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m02 follow-up --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m02 integrate --root . --expected-run-id <accepted-run-id>
+```
+
 ## M0.3 feasibility commands
 
-These commands use the accepted development views and M0.2 evidence. They print aggregates only and need no private reports.
+These commands use the accepted development views and the M0.2 evidence for the same pinned run. They print aggregates only and need no private reports. Outputs are written under `artifacts/m0_3/<run_id>/`. M0.3 reads M0.2 evidence only from `artifacts/m0_2/<run_id>/` for the pinned identifier.
+
+Historical accepted run:
 
 ```bash
 uv run credit-risk m03 preflight --root .
 uv run credit-risk m03 audit --root .
 ```
 
-## Reproduction limits
+A later accepted full run:
 
-M0.1 can be regenerated from authorized local archives. M0.2 and M0.3 currently pin the historical run `20261224T165250Z_full` and index `m0.1-entry-v2`, together with the recorded development totals. A newly rebuilt extract will not match that identifier, so later preflight checks will fail. The pinned checks were left unchanged. Historical run identifiers are not portable prerequisites for a new authorized extract.
+```bash
+uv run credit-risk m03 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m03 audit --root . --expected-run-id <accepted-run-id>
+```
+
+## Reproduction
+
+The historical M0 audit used run `20261224T165250Z_full` and index `m0.1-entry-v2`. Those identifiers remain the provenance of the accepted feasibility result. A rebuilt extract receives a new timestamp. Reproduction of that later accepted full run requires `--expected-run-id` on every M0.2 and M0.3 command, matching `CURRENT.json`.
+
+The same schema, field restrictions, index version, full-run status, file hashes, development boundaries, monthly offsets and published reference totals still apply. The December 2020 information cutoff, September 2018 decision cutoff, September 2020 follow-up limit, 24-month horizon and three-month allowance remain required. A different release or changed totals fail preflight. Input identity is established from the accepted pointer hashes and the corresponding accepted files.
+
+This patch did not rebuild the historical extract and did not rerun M0.2 or M0.3 on real views.

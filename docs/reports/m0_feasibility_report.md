@@ -4,7 +4,7 @@
 
 The annual Freddie Mac samples can support development of the recalibration-versus-retraining study after documented design changes. Access checks passed, cohort totals reconciled, and every proposed development calibration window from 2008 through 2018 contains both resolved classes. The original 2007 launch cannot be fitted from the available history. Reserved 2019–2023 support remains unverified.
 
-This draft is for review. It uses permitted aggregates only. Raw records, keys and row-level derivatives stay local.
+This report uses permitted aggregates only. Raw records, keys and row-level derivatives stay local.
 
 ## Supporting evidence
 
@@ -183,18 +183,54 @@ uv sync --group dev
 uv run pytest
 ```
 
-A user with their own authorized Freddie Mac files can rebuild M0.1 views with the public M0.1 commands, then run the public M0.2 commands if the accepted pointer is present. M0.2 and M0.3 currently pin this historical run: `20261224T165250Z_full`, index `m0.1-entry-v2`, and the recorded development totals. A newly rebuilt extract receives a new timestamped run identifier, so those later commands will fail preflight until the lead revises the pinned checks. That limitation is recorded for review. Preflight was not weakened.
-
-The historical M0.3 run used the already generated development views and M0.2 evidence for that pinned identifier:
+The historical feasibility result remains tied to run `20261224T165250Z_full`, index `m0.1-entry-v2`, and the published development totals. Place authorized sample archives in `data/raw/freddie_mac/sample`, then rebuild M0.1 with the public commands:
 
 ```bash
+uv run credit-risk m01 inventory --root .
+uv run credit-risk m01 schema-check --root .
+uv run credit-risk m01 coverage-scan --root .
+uv run credit-risk m01 freeze-config --root . --coverage-end 2026-06 --coverage-basis development_archive_period_scan_lower_bound_reserved_archives_not_opened
+uv run credit-risk m01 boundary-checks --root .
+uv run credit-risk m01 build --root . --label full
+```
+
+The historical coverage scan reported `max_period` `202606`. Freeze the scanned development coverage end from `artifacts/m0_1/development_coverage_scan.json`. A successful full build writes the accepted pointer to `data/interim/m0/CURRENT.json`. Read the accepted identifier from that pointer:
+
+```bash
+uv run python -c "import json; print(json.load(open('data/interim/m0/CURRENT.json'))['run_id'])"
+```
+
+M0.2 and M0.3 keep the historical identifier as the default. If `CURRENT.json` still records `20261224T165250Z_full`, run:
+
+```bash
+uv run credit-risk m02 preflight --root .
+uv run credit-risk m02 population --root .
+uv run credit-risk m02 follow-up --root .
+uv run credit-risk m02 integrate --root .
 uv run credit-risk m03 preflight --root .
 uv run credit-risk m03 audit --root .
 ```
 
+A rebuilt extract receives a new timestamp. After that accepted full run is present, pass the independently expected identifier from `CURRENT.json` on every later command:
+
+```bash
+uv run credit-risk m02 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m02 population --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m02 follow-up --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m02 integrate --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m03 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m03 audit --root . --expected-run-id <accepted-run-id>
+```
+
+The expected identifier must match the accepted pointer. Each command reads `CURRENT.json` and the accepted views at `data/interim/m0/accepted`. The same schema, field restrictions, index version, full-run status, original input-integrity checks, development boundaries, monthly offsets and published reference totals remain required. The December 2020 information cutoff, September 2018 decision cutoff, September 2020 follow-up limit, 24-month horizon and three-month allowance are unchanged. A mismatched pointer, stale M0.2 evidence, wrong index, changed file content, incorrect totals, expanded cutoff, partial run or pointer change during execution fails. A different release or changed totals are outside this reproduction path.
+
+This documentation update did not rebuild the historical extract and did not rerun the real-data M0.2 or M0.3 audits.
+
 ## Test results
 
-`uv run pytest`: 63 passed, 0 failed, 0 skipped.
+The original M0.3 audit recorded `uv run pytest`: 63 passed, 0 failed, 0 skipped.
+
+The current public regression suite, including the synthetic reproduction checks, records `uv run pytest`: 83 passed, 0 failed, 0 skipped.
 
 The M0.3 synthetic suite covers month boundaries, no re-entry, entry independence from future outcomes, disjoint windows and maturity, 2007 versus 2008, eligibility exclusions, age sensitivity, unresolved bounds, collisions, zero denominators, exact balances and overlapping launch accounting.
 

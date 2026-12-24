@@ -11,7 +11,6 @@ from typing import Any
 from credit_risk.m02_contract import (
     FOLLOWUP_EVIDENCE_FIELDS,
     PINNED_INDEX_VERSION,
-    PINNED_RUN_ID,
     POPULATION_EVIDENCE_FIELDS,
 )
 from credit_risk.m02_io import (
@@ -21,6 +20,7 @@ from credit_risk.m02_io import (
     pin_accepted_run,
     read_csv_gz,
     recheck_pointer,
+    resolve_expected_run_id,
     write_csv_gz,
     write_json,
 )
@@ -53,7 +53,27 @@ def m02_evidence_paths(root: Path, run_id: str) -> dict[str, Path]:
     }
 
 
-def run_m03_preflight(root: Path) -> dict[str, Any]:
+def _evidence_identity_ok(root: Path, run_id: str, index_version: str) -> tuple[bool, dict[str, Any]]:
+    paths = m02_evidence_paths(root, run_id)
+    observed: dict[str, Any] = {}
+    ok = True
+    for name in ("population_summary", "follow_up_summary", "integrated_summary"):
+        path = paths[name]
+        if not path.exists():
+            observed[name] = "missing"
+            ok = False
+            continue
+        payload = json.loads(path.read_text())
+        observed[name] = {
+            "run_id": payload.get("run_id"),
+            "index_version": payload.get("index_version"),
+        }
+        if payload.get("run_id") != run_id or payload.get("index_version") != index_version:
+            ok = False
+    return ok, observed
+
+
+def run_m03_preflight(root: Path, expected_run_id: str | None = None) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
     def record(check_id: str, expected: Any, observed: Any, passed: bool) -> None:
@@ -62,27 +82,36 @@ def run_m03_preflight(root: Path) -> dict[str, Any]:
         )
 
     try:
-        pinned = pin_accepted_run(root)
-        record("pin_run", PINNED_RUN_ID, pinned["run_id"], pinned["run_id"] == PINNED_RUN_ID)
+        expected = resolve_expected_run_id(expected_run_id)
+        pinned = pin_accepted_run(root, expected)
+        record("pin_run", expected, pinned["run_id"], pinned["run_id"] == expected)
         record(
             "pin_index_version",
             PINNED_INDEX_VERSION,
             pinned["index_version"],
             pinned["index_version"] == PINNED_INDEX_VERSION,
         )
+        record("full_run_label", "full", pinned.get("manifest_label"), pinned.get("manifest_label") == "full")
     except M02IOError as exc:
         record("pin_accepted_run", "accepted full run hashes match CURRENT.json", str(exc), False)
         return {"ok": False, "checks": checks, "pinned": None}
 
-    m02 = run_preflight(root)
+    m02 = run_preflight(root, expected_run_id=expected, pinned=pinned)
     record("m02_preflight", True, m02["ok"], bool(m02["ok"]))
 
     paths = m02_evidence_paths(root, pinned["run_id"])
     missing = [name for name, path in paths.items() if not path.exists()]
     record("m02_evidence_present", [], missing, not missing)
+    identity_ok, identity_observed = _evidence_identity_ok(root, pinned["run_id"], pinned["index_version"])
+    record("m02_evidence_identity", pinned["run_id"], identity_observed, identity_ok)
 
-    ignored_stale = True
-    record("ignore_stale_directories", True, ignored_stale, True)
+    selected = str(paths["population"].relative_to(root))
+    record(
+        "evidence_paths_use_pinned_run",
+        f"artifacts/m0_2/{pinned['run_id']}/",
+        selected,
+        selected.startswith(f"artifacts/m0_2/{pinned['run_id']}/"),
+    )
 
     ok = all(item["passed"] for item in checks)
     return {
@@ -91,19 +120,25 @@ def run_m03_preflight(root: Path) -> dict[str, Any]:
             "run_id": pinned["run_id"],
             "index_version": pinned["index_version"],
             "accepted_path": pinned["accepted_path"],
+            "accepted_dir": pinned.get("accepted_dir"),
+            "files": dict(pinned.get("files") or {}),
+            "expected_run_id": pinned.get("expected_run_id", pinned["run_id"]),
+            "manifest_label": pinned.get("manifest_label"),
         },
         "checks": checks,
         "m02_preflight_ok": m02["ok"],
     }
 
 
-def run_m03_audit(root: Path) -> dict[str, Any]:
-    preflight = run_m03_preflight(root)
+def run_m03_audit(root: Path, expected_run_id: str | None = None) -> dict[str, Any]:
+    preflight = run_m03_preflight(root, expected_run_id=expected_run_id)
     if not preflight["ok"]:
         failed = [item["id"] for item in preflight["checks"] if not item["passed"]]
         raise M03AuditError("preflight failed: " + ",".join(failed))
 
-    pinned = pin_accepted_run(root)
+    pinned = preflight["pinned"]
+    if not pinned:
+        raise M03AuditError("preflight did not pin an accepted run")
     started = time.perf_counter()
     index_rows = load_index(root, pinned)
     population_view = load_population(root, pinned)

@@ -289,12 +289,28 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("preflight", "population", "follow-up", "integrate"):
         cmd = m02_sub.add_parser(name)
         cmd.add_argument("--root", default=".")
+        cmd.add_argument(
+            "--expected-run-id",
+            default=None,
+            help=(
+                "Independently expected accepted full-run identifier. "
+                "Defaults to the historical run 20261224T165250Z_full."
+            ),
+        )
 
     m03 = sub.add_parser("m03")
     m03_sub = m03.add_subparsers(dest="m03_command", required=True)
     for name in ("preflight", "audit"):
         cmd = m03_sub.add_parser(name)
         cmd.add_argument("--root", default=".")
+        cmd.add_argument(
+            "--expected-run-id",
+            default=None,
+            help=(
+                "Independently expected accepted full-run identifier. "
+                "Defaults to the historical run 20261224T165250Z_full."
+            ),
+        )
 
     args = parser.parse_args(argv)
     root = _root(args.root)
@@ -316,20 +332,21 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_build(root, years, args.label)
         return 2
     if args.command == "m02":
-        return cmd_m02(root, args.m02_command)
+        return cmd_m02(root, args.m02_command, args.expected_run_id)
     if args.command == "m03":
-        return cmd_m03(root, args.m03_command)
+        return cmd_m03(root, args.m03_command, args.expected_run_id)
     return 2
 
 
-def cmd_m02(root: Path, command: str) -> int:
+def cmd_m02(root: Path, command: str, expected_run_id: str | None = None) -> int:
     from credit_risk.m02_io import M02IOError, write_json
     from credit_risk.m02_preflight import run_preflight
 
     try:
         if command == "preflight":
-            report = run_preflight(root)
-            out = root / "artifacts/m0_2/preflight.json"
+            report = run_preflight(root, expected_run_id=expected_run_id)
+            run_id = (report.get("pinned") or {}).get("run_id") or "unpinned"
+            out = root / "artifacts/m0_2" / run_id / "preflight.json"
             write_json(out, report)
             print(f"wrote {out.relative_to(root)}")
             print(f"preflight_ok={report['ok']}")
@@ -340,17 +357,17 @@ def cmd_m02(root: Path, command: str) -> int:
         from credit_risk.m02_run import run_followup_audit, run_integration, run_population_audit
 
         if command == "population":
-            payload = run_population_audit(root)
+            payload = run_population_audit(root, expected_run_id=expected_run_id)
             print(f"n_evidence={payload['n_evidence']}")
             print(f"elapsed_seconds={payload['elapsed_seconds']}")
             return 0
         if command == "follow-up":
-            payload = run_followup_audit(root)
+            payload = run_followup_audit(root, expected_run_id=expected_run_id)
             print(f"n_evidence={payload['n_evidence']}")
             print(f"elapsed_seconds={payload['elapsed_seconds']}")
             return 0
         if command == "integrate":
-            payload = run_integration(root)
+            payload = run_integration(root, expected_run_id=expected_run_id)
             print(f"n_integrated={payload['summary']['n_integrated']}")
             print(f"elapsed_seconds={payload['elapsed_seconds']}")
             return 0
@@ -360,14 +377,14 @@ def cmd_m02(root: Path, command: str) -> int:
     return 2
 
 
-def cmd_m03(root: Path, command: str) -> int:
+def cmd_m03(root: Path, command: str, expected_run_id: str | None = None) -> int:
     from credit_risk.m02_io import M02IOError, write_json
     from credit_risk.m03_audit import M03AuditError
     from credit_risk.m03_run import output_root, run_m03_audit, run_m03_preflight
 
     try:
         if command == "preflight":
-            report = run_m03_preflight(root)
+            report = run_m03_preflight(root, expected_run_id=expected_run_id)
             run_id = (report.get("pinned") or {}).get("run_id") or "unpinned"
             out = output_root(root, run_id) / "preflight.json"
             write_json(out, report)
@@ -378,7 +395,7 @@ def cmd_m03(root: Path, command: str) -> int:
                 print("failed_checks=" + ",".join(failed))
             return 0 if report["ok"] else 1
         if command == "audit":
-            payload = run_m03_audit(root)
+            payload = run_m03_audit(root, expected_run_id=expected_run_id)
             summary = payload["summary"]
             print(f"n_index={summary['n_index']}")
             print(f"n_eligible={summary['n_eligible']}")
