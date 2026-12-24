@@ -1,0 +1,306 @@
+"""Command-line entry point for M0.1."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from credit_risk.access import (
+    INDEX_VERSION,
+    MANIFEST_VERSION,
+    freeze_access_config,
+)
+from credit_risk.boundary import run_boundary_checks
+from credit_risk.inventory import build_manifest, sha256_file, structural_field_counts, write_json
+from credit_risk.isolation import ArchiveGate
+from credit_risk.months import Month
+from credit_risk.reader import (
+    analytical_summary,
+    build_views,
+    scan_coverage_periods,
+    validate_views,
+    write_csv_gz,
+)
+from credit_risk.schema import ENTRY_INDEX_FIELDS, POPULATION_VIEW_FIELDS
+
+
+def _root(value: str) -> Path:
+    return Path(value).resolve()
+
+
+def cmd_inventory(root: Path) -> int:
+    gate = ArchiveGate(allow_development_reads=False)
+    manifest = build_manifest(root, gate)
+    out = root / "artifacts/m0_1/manifest.json"
+    write_json(out, manifest)
+    print(f"wrote {out.relative_to(root)}")
+    print(f"sample_archives={len(manifest['samples']['archives'])}")
+    print(f"missing_years={manifest['samples']['missing_years']}")
+    print(f"reserved_metadata_only={manifest['samples']['reserved_years_metadata_only']}")
+    return 0
+
+
+def cmd_freeze_config(root: Path, coverage_end: str | None, coverage_basis: str) -> int:
+    coverage_month = None
+    if coverage_end:
+        year, month = coverage_end.split("-")
+        coverage_month = Month(int(year), int(month))
+    config = freeze_access_config(coverage_end=coverage_month, coverage_basis=coverage_basis)
+    payload = config.to_dict()
+    payload["frozen_at_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out = root / "artifacts/m0_1/access_config.json"
+    write_json(out, payload)
+    print(f"wrote {out.relative_to(root)}")
+    print(f"latest_allowed_decision={payload['latest_allowed_decision']}")
+    print(f"extraction_allowance_months={payload['extraction_allowance_months']}")
+    return 0
+
+
+def cmd_schema_check(root: Path) -> int:
+    gate = ArchiveGate(allow_development_reads=True)
+    years = list(range(1999, 2019))
+    summary = structural_field_counts(root / "data/raw/freddie_mac/sample", gate, years)
+    if gate.reserved_members_opened():
+        raise SystemExit("isolation failure: reserved members opened")
+    out = root / "artifacts/m0_1/schema_field_counts.json"
+    write_json(out, summary)
+    print(f"wrote {out.relative_to(root)}")
+    print(f"compatible={summary['compatible']}")
+    print(f"opened_development_members={len(gate.opened_members)}")
+    return 0 if summary["compatible"] else 1
+
+
+def _load_config(root: Path):
+    from credit_risk.access import AccessConfig
+
+    payload = json.loads((root / "artifacts/m0_1/access_config.json").read_text())
+    return AccessConfig(
+        config_version=payload["config_version"],
+        index_version=payload["index_version"],
+        entry_rule=payload["entry_rule"],
+        horizon_months=payload["horizon_months"],
+        pretest_information_cutoff=payload["pretest_information_cutoff"],
+        extraction_allowance_months=payload["extraction_allowance_months"],
+        extraction_allowance_role=payload["extraction_allowance_role"],
+        performance_coverage_end=payload["performance_coverage_end"],
+        performance_coverage_basis=payload["performance_coverage_basis"],
+        latest_allowed_decision=payload["latest_allowed_decision"],
+        followup_start_offset=payload["followup_start_offset"],
+        followup_end_offset=payload["followup_end_offset"],
+        development_archive_years=tuple(payload["development_archive_years"]),
+        reserved_archive_years=tuple(payload["reserved_archive_years"]),
+        notes=tuple(payload["notes"]),
+    )
+
+
+def cmd_coverage(root: Path) -> int:
+    gate = ArchiveGate(allow_development_reads=True)
+    years = list(range(1999, 2019))
+    min_period, max_period, exceptions = scan_coverage_periods(
+        root / "data/raw/freddie_mac/sample", gate, years
+    )
+    if gate.reserved_members_opened():
+        raise SystemExit("isolation failure: reserved members opened")
+    payload = {
+        "min_period": min_period,
+        "max_period": max_period,
+        "exceptions": exceptions,
+        "basis": "development_archive_period_scan_keys_and_periods_only",
+        "reserved_archives_opened": False,
+    }
+    out = root / "artifacts/m0_1/development_coverage_scan.json"
+    write_json(out, payload)
+    print(f"wrote {out.relative_to(root)}")
+    print(f"min_period={min_period}")
+    print(f"max_period={max_period}")
+    return 0
+
+
+def _disk_usage(path: Path) -> int:
+    if not path.exists():
+        return 0
+    if path.is_file():
+        return path.stat().st_size
+    total = 0
+    for item in path.rglob("*"):
+        if item.is_file():
+            total += item.stat().st_size
+    return total
+
+
+def cmd_boundary_checks(root: Path) -> int:
+    report = run_boundary_checks(root / "artifacts/m0_1/_boundary_work")
+    write_json(root / "artifacts/m0_1/boundary_checks.json", report)
+    print(f"all_passed={report['all_passed']}")
+    print(f"n_passed={report['n_passed']}/{report['n_checks']}")
+    return 0 if report["all_passed"] else 1
+
+
+def cmd_build(root: Path, years: list[int] | None, label: str) -> int:
+    config_path = root / "artifacts/m0_1/access_config.json"
+    checks_path = root / "artifacts/m0_1/boundary_checks.json"
+    if not config_path.exists():
+        raise SystemExit("access configuration is missing")
+    if not checks_path.exists():
+        raise SystemExit("boundary checks have not been recorded")
+    checks = json.loads(checks_path.read_text())
+    if not checks.get("all_passed"):
+        raise SystemExit("boundary checks did not pass")
+    config = _load_config(root)
+    if not config.latest_allowed_decision or not config.performance_coverage_end:
+        raise SystemExit("coverage and latest decision must be frozen before the extract")
+
+    selected_years = years or list(config.development_archive_years)
+    if any(year >= 2019 for year in selected_years):
+        raise SystemExit("refusing to read reserved vintages")
+
+    gate = ArchiveGate(allow_development_reads=True)
+    started = time.perf_counter()
+    staging_preview = root / "data/interim/m0" / f"_staging_preview_{label}"
+    result = build_views(
+        root / "data/raw/freddie_mac/sample",
+        gate,
+        config,
+        selected_years,
+        followup_path=staging_preview / "followup_view.csv.gz",
+    )
+    elapsed = time.perf_counter() - started
+    if gate.reserved_members_opened():
+        raise SystemExit("isolation failure: reserved members opened")
+    validation = validate_views(result, config)
+    summary = analytical_summary(result)
+
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"_{label}"
+    staging = root / "data/interim/m0" / f"_staging_{run_id}"
+    accepted = root / "data/interim/m0" / "accepted"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+
+    write_csv_gz(staging / "entry_index.csv.gz", ENTRY_INDEX_FIELDS, result.index_rows)
+    write_csv_gz(staging / "population_view.csv.gz", POPULATION_VIEW_FIELDS, result.population_rows)
+    streamed = staging_preview / "followup_view.csv.gz"
+    streamed.replace(staging / "followup_view.csv.gz")
+    if staging_preview.exists():
+        shutil.rmtree(staging_preview, ignore_errors=True)
+    write_csv_gz(
+        staging / "followup_coverage.csv.gz",
+        ("index_version", "loan_identifier", "entry_month", "n_followup_rows"),
+        result.coverage_rows,
+    )
+    run_manifest = {
+        "run_id": run_id,
+        "label": label,
+        "index_version": INDEX_VERSION,
+        "manifest_version": MANIFEST_VERSION,
+        "config_version": config.config_version,
+        "years_read": selected_years,
+        "elapsed_seconds": round(elapsed, 3),
+        "validation": validation,
+        "summary": summary,
+        "opened_members": [
+            {"year": year, "member": member} for year, member in result.opened_members
+        ],
+        "coverage_min_period": result.coverage_min_period,
+        "coverage_max_period": result.coverage_max_period,
+        "output_bytes": _disk_usage(staging),
+    }
+    write_json(staging / "run_manifest.json", run_manifest)
+
+    artifact_dir = root / "artifacts/m0_1"
+    write_json(artifact_dir / f"{label}_summary.json", {"validation": validation, "summary": summary, "elapsed_seconds": round(elapsed, 3), "output_bytes": run_manifest["output_bytes"], "years_read": selected_years})
+
+    if not validation["ok"]:
+        print("validation_failed")
+        print("staging_kept_for_inspection")
+        return 1
+
+    if label == "smoke":
+        smoke_dir = root / "data/interim/m0" / "smoke"
+        if smoke_dir.exists():
+            shutil.rmtree(smoke_dir)
+        staging.rename(smoke_dir)
+    elif label == "full":
+        if accepted.exists():
+            backup = root / "data/interim/m0" / f"_previous_{run_id}"
+            accepted.rename(backup)
+        staging.rename(accepted)
+        pointer = {
+            "accepted_path": "data/interim/m0/accepted",
+            "run_id": run_id,
+            "index_version": INDEX_VERSION,
+            "files": {
+                name: sha256_file(accepted / name)
+                for name in (
+                    "entry_index.csv.gz",
+                    "population_view.csv.gz",
+                    "followup_view.csv.gz",
+                    "followup_coverage.csv.gz",
+                    "run_manifest.json",
+                )
+            },
+        }
+        write_json(root / "data/interim/m0/CURRENT.json", pointer)
+        write_json(artifact_dir / "accepted_pointer.json", pointer)
+    print(f"label={label}")
+    print(f"elapsed_seconds={round(elapsed, 3)}")
+    print(f"n_index={summary['n_index']}")
+    print(f"n_followup={summary['n_followup']}")
+    print(f"validation_ok={validation['ok']}")
+    print(f"output_bytes={run_manifest['output_bytes']}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="credit-risk")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    m01 = sub.add_parser("m01")
+    m01_sub = m01.add_subparsers(dest="m01_command", required=True)
+
+    inv = m01_sub.add_parser("inventory")
+    inv.add_argument("--root", default=".")
+
+    freeze = m01_sub.add_parser("freeze-config")
+    freeze.add_argument("--root", default=".")
+    freeze.add_argument("--coverage-end", default=None)
+    freeze.add_argument("--coverage-basis", default="unset")
+
+    schema = m01_sub.add_parser("schema-check")
+    schema.add_argument("--root", default=".")
+
+    cov = m01_sub.add_parser("coverage-scan")
+    cov.add_argument("--root", default=".")
+
+    bound = m01_sub.add_parser("boundary-checks")
+    bound.add_argument("--root", default=".")
+
+    build = m01_sub.add_parser("build")
+    build.add_argument("--root", default=".")
+    build.add_argument("--years", default=None, help="Comma-separated development years")
+    build.add_argument("--label", default="full")
+
+    args = parser.parse_args(argv)
+    if args.command != "m01":
+        return 2
+    root = _root(args.root)
+    if args.m01_command == "inventory":
+        return cmd_inventory(root)
+    if args.m01_command == "freeze-config":
+        return cmd_freeze_config(root, args.coverage_end, args.coverage_basis)
+    if args.m01_command == "schema-check":
+        return cmd_schema_check(root)
+    if args.m01_command == "coverage-scan":
+        return cmd_coverage(root)
+    if args.m01_command == "boundary-checks":
+        return cmd_boundary_checks(root)
+    if args.m01_command == "build":
+        years = None
+        if args.years:
+            years = [int(item) for item in args.years.split(",")]
+        return cmd_build(root, years, args.label)
+    return 2
