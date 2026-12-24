@@ -1,4 +1,4 @@
-"""Command-line entry point for M0.1, M0.2, M0.3, M1.1, M1.2 and M1.3."""
+"""Command-line entry point for M0.1, M0.2, M0.3, M1.1, M1.2, M1.3 and M1.4."""
 
 from __future__ import annotations
 
@@ -354,6 +354,20 @@ def main(argv: list[str] | None = None) -> int:
             ),
         )
 
+    m14 = sub.add_parser("m14")
+    m14_sub = m14.add_subparsers(dest="m14_command", required=True)
+    for name in ("preflight", "reconcile"):
+        cmd = m14_sub.add_parser(name)
+        cmd.add_argument("--root", default=".")
+        cmd.add_argument(
+            "--expected-run-id",
+            default=None,
+            help=(
+                "Independently expected accepted full-run identifier. "
+                "Defaults to the historical run 20261224T165250Z_full."
+            ),
+        )
+
     args = parser.parse_args(argv)
     root = _root(args.root)
     if args.command == "m01":
@@ -383,6 +397,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_m12(root, args.m12_command, args.expected_run_id)
     if args.command == "m13":
         return cmd_m13(root, args.m13_command, args.expected_run_id)
+    if args.command == "m14":
+        return cmd_m14(root, args.m14_command, args.expected_run_id)
     return 2
 
 
@@ -568,5 +584,39 @@ def cmd_m13(root: Path, command: str, expected_run_id: str | None = None) -> int
             return 0
     except (M02IOError, M13RunError) as exc:
         print(f"m13_error={exc}")
+        return 1
+    return 2
+
+
+def cmd_m14(root: Path, command: str, expected_run_id: str | None = None) -> int:
+    from credit_risk.m02_io import M02IOError, write_json
+    from credit_risk.m14_run import M14RunError, artifact_root, run_m14_preflight, run_m14_reconcile
+
+    try:
+        if command == "preflight":
+            report = run_m14_preflight(root, expected_run_id=expected_run_id)
+            run_id = (report.get("pinned") or {}).get("run_id") or "unpinned"
+            out = artifact_root(root, run_id) / "preflight.json"
+            write_json(out, report)
+            print(f"wrote {out.relative_to(root)}")
+            print(f"preflight_ok={report['ok']}")
+            failed = [item["id"] for item in report["checks"] if not item["passed"]]
+            if failed:
+                print("failed_checks=" + ",".join(failed))
+            return 0 if report["ok"] else 1
+        if command == "reconcile":
+            payload = run_m14_reconcile(root, expected_run_id=expected_run_id)
+            print(f"run_id={payload['run_id']}")
+            print(f"reconciliation_ok={payload['ok']}")
+            print(f"eligible={payload['overall']['D']}")
+            print(f"E={payload['overall']['E']}")
+            print(f"N={payload['overall']['N']}")
+            print(f"U={payload['overall']['U']}")
+            print(f"window_failures={payload['window_failures']}")
+            print(f"scoring_failures={payload['scoring']['failures']}")
+            print(f"elapsed_seconds={payload['elapsed_seconds']}")
+            return 0
+    except (M02IOError, M14RunError) as exc:
+        print(f"m14_error={exc}")
         return 1
     return 2
