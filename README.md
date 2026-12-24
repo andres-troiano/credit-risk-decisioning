@@ -99,6 +99,26 @@ uv run credit-risk m11 preflight --root . --expected-run-id <accepted-run-id>
 uv run credit-risk m11 build --root . --expected-run-id <accepted-run-id>
 ```
 
+## M1.2 outcome commands
+
+These commands pin the accepted development run and the current M1.1 candidate table, read permitted follow-up offsets 1–24, and print aggregates. Outcome rows stay under ignored `data/interim/m1/<run_id>/` and `artifacts/m1_2/<run_id>/`. Classification uses follow-up histories only. Entry balances are joined after classification for reconciliation. Public tests use synthetic records only.
+
+M1.2 `early_payoff` is true only for a verified code `01` exit at offsets 1–23 among negatives. The M0.3 inclusive total 249,844 also includes verified code `01` exits at month 24 after a complete event-free horizon. A month-24 exit alone does not establish a negative.
+
+Historical accepted run:
+
+```bash
+uv run credit-risk m12 preflight --root . --expected-run-id 20261224T165250Z_full
+uv run credit-risk m12 build --root . --expected-run-id 20261224T165250Z_full
+```
+
+A later accepted full run still requires the matching M1.1 dataset `m1.1-entries-v1.1` for that identifier:
+
+```bash
+uv run credit-risk m12 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m12 build --root . --expected-run-id <accepted-run-id>
+```
+
 ## Reproduction
 
 The historical M0 audit used run `20261224T165250Z_full` and index `m0.1-entry-v2`. Those identifiers remain the provenance of the accepted feasibility result. A rebuilt extract receives a new timestamp. Reproduction of that later accepted full run requires `--expected-run-id` on every M0.2 and M0.3 command, matching `CURRENT.json`.

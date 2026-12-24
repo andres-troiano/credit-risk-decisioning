@@ -53,7 +53,19 @@ On the eligible population:
 | Events E | 11,874 | 2,220,703,225.06 |
 | Negatives N | 964,739 | 177,686,556,606.67 |
 | Unresolved U | 1,543 | 270,717,885.23 |
-| Early-payoff negatives | 249,844 | 48,949,249,306.68 |
+| Verified code `01` exits among negatives, months 1–24 inclusive | 249,844 | 48,949,249,306.68 |
+
+The 249,844 figure is the M0.3 inclusive total of verified code `01` exits among negatives. It covers months 1–24, including a verified exit at month 24. A month-24 exit alone cannot establish a negative. The negative still requires complete valid event-free evidence.
+
+### M1.2 reconciliation note · 24 December 2026
+
+The accepted M1.2 development build splits that inclusive total into the two mutually exclusive definitions below. The first two rows partition the third. All three rows are subsets of the 964,739 negatives.
+
+| Verified code `01` exits among negatives | Loans | Entry UPB in USD |
+|---|---:|---:|
+| Months 1–23, M1.2 early payoff or maturity | 237,336 | 46,615,111,480.55 |
+| Month 24, complete event-free horizon | 12,508 | 2,334,137,826.13 |
+| Months 1–24, M0.3 comparison total | 249,844 | 48,949,249,306.68 |
 
 Resolved incidence E/(E+N) is 1.215835% by count and 1.234360% by entry UPB. Identification bounds [E/D, (E+U)/D] are [1.213917%, 1.371663%] by count and [1.232505%, 1.382756%] by entry UPB. These bounds measure label ambiguity. They are not sampling intervals.
 
