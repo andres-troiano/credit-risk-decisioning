@@ -2,7 +2,7 @@
 
 *Model Stability, Delayed Feedback and Adaptation under Distribution Shift*
 
-**Research design v0.2 · 24 December 2026 · Review draft after M0**
+**Research design v0.3 · 24 December 2026 · Development protocol after M0**
 
 > When the risk of serious mortgage delinquency changes, how much predictive accuracy can a portfolio manager recover by recalibrating an existing model? When does retraining improve the loans selected for a portfolio?
 
@@ -19,8 +19,8 @@ We will replay this decision month by month using Freddie Mac loan histories. St
 | Question | Experiment | Main evidence |
 |---|---|---|
 | RQ1. How do model families differ at launch and as they age? | Compare logistic regression, a scorecard and gradient boosting across historical launches. | Monthly discrimination, probability error and calibration over time. |
-| RQ2. How much does each update recover under delayed feedback? | Compare frozen, recalibrated and retrained systems within each family and launch. | Paired changes in log loss on the same loans. |
-| RQ3. When do better probabilities change decisions? | Apply a common risk limit and a fixed-share selection rule to every system. | Loans switched, volume, exposure, observed delinquency and scenario value. |
+| RQ2. How much does each update recover under delayed feedback? | Compare frozen, recalibrated and retrained systems within each family and launch. | Paired changes in log loss and bounds under unresolved outcomes. |
+| RQ3. When do better probabilities change decisions? | Apply a common risk limit and a fixed-share selection rule to every system. | Loans switched, exposure, delinquency and sensitivity of scenario value to unresolved outcomes. |
 
 ### Hypotheses to test
 
@@ -85,6 +85,18 @@ For a January 2015 decision, follow-up covers February 2015 through January 2017
 Use calendar months. Distinguish delinquency status from the zero-balance code. Reconcile duplicate months and special statuses such as `RA` and `XX`. A gap may obscure onset even if a later confirmed pre-exit event establishes a positive. Without an earlier confirmed event, an event and exit in the same month remain unresolved. Never infer their order or recover masked dates. As a sensitivity, treat only these unresolved collisions as positive.
 
 All strategies score every eligible loan. Use resolved labels for supervised fitting. Apply a common resolution mask for strategies evaluated on the same loans. Resolution may be informative. Report counts and entry UPB for events $E$, negatives $N$ and unresolved cases $U$ by cohort and selection group. For $D=E+N+U$, report resolved incidence $E/(E+N)$ and bounds $[E/D,(E+U)/D]$ by count and by balance. Leave zero-denominator results undefined. These bounds describe ambiguity in incidence only. Assess sensitivity of model and portfolio comparisons separately.
+
+### Who has a resolved outcome?
+
+Among mature eligible loans, let $u(x)$ be the probability of an unresolved outcome given entry information $x$. Write $p_O(x)$ and $p_U(x)$ for event risk in the resolved and unresolved groups where both have support. The target risk satisfies
+
+$$
+p(x)-p_O(x)=u(x)\,[p_U(x)-p_O(x)].
+$$
+
+Resolved-only fitting targets $p_O(x)$ under ideal estimation. Even a small overall unresolved share can matter in a segment where ambiguity is concentrated. In M0, the January 2015 calibration window had 111 unresolved cases and 266 confirmed events. Its resolved incidence was 0.541%, with full-window bounds of 0.540% to 0.765%.
+
+In M1, describe resolution by decision year, entry characteristics and reason. Compare selected segments within years to separate calendar composition from within-year patterns. These diagnostics can reveal associations with observed characteristics. They cannot identify $p_U(x)$ or establish conditional independence of resolution and the event. Keep resolution flags out of eligibility, scoring inputs and policy choices. V1 requires no auxiliary missingness model or inverse probability weighting.
 
 ## 4. Historical replay
 
@@ -183,6 +195,8 @@ A positive slope preserves ordering within the update period. C always recalibra
 
 **Calibration support and failure handling.** All 11 development calibration windows have both classes. January 2016 and January 2018 each have 210 confirmed events, the lowest count. M2 will examine class support by month, score dispersion, convergence, separation, slope and intercept stability, and sensitivity to unresolved labels. Compare two-parameter calibration with an intercept-only mapping on later development decisions, keeping those outcomes out of the fit. Set any minimum count and numerical stability criteria from development evidence before the final replay.
 
+**M2 sensitivity to calibration labels.** Hold the base fit and its preprocessing fixed. Alongside the resolved-only mapping, refit the mapping on the same mature calibration dates under three scenarios. Assign unresolved collisions to positive and leave other unresolved labels out, assign all unresolved to negative, or assign all unresolved to positive. Compare parameter changes and log loss on the same later resolved development decisions. Record failed fits. These scenarios explore sensitivity of the fitted mapping. They do not bound the effect of refitting the entire pipeline. Keep the primary mapping unchanged.
+
 The proposed common fallback for a post-launch update is to skip both adaptive updates within the affected family and launch if either calibration fails. C retains its launch score and last accepted calibration. R retains its last accepted preprocessing, base model and matching calibration together. Never apply an old mapping to a newly fitted score. Log the cause and affected periods. Retry at the next scheduled update with the prescribed windows. At launch there is no prior pipeline to carry forward. Flag an unsupported launch separately and resolve the launch rule in M2. Freeze all failure rules before final evaluation.
 
 **Interpretation.** C versus F isolates updating the probability mapping for a fixed score. R versus C measures the additional value of replacing the predictive pipeline and calibrating its output. This second contrast includes changes to rank, preprocessing and how readily the new scores calibrate. It cannot isolate ranking alone.
@@ -202,6 +216,37 @@ $$
 Positive differences favor the update. Negative differences indicate that the update hurt probability accuracy. Report both components even when their signs differ. The primary contrast is $\Delta_{\mathrm{refit}}$ within each family over the reserved period, weighted equally per loan. Show monthly trajectories and an equal-month summary to reveal concentration by period. The launch year is an implementation control and contributes no evidence about the value of later updates.
 
 Only summarize the fraction $\Delta_{\mathrm{cal}}/\Delta_{\mathrm{total}}$ when the denominator is meaningfully positive and stable. This is the share of the observed improvement over F that C captures. It does not measure recovery relative to a hypothetical perfect model.
+
+### Paired bounds for unresolved evaluation outcomes
+
+Can assigning the unknown outcomes differently reverse the sign of the observed comparison? Evaluate this question after freezing predictions. Keep the resolved-only comparison above as primary. Alongside it, bound the mean difference on **all mature eligible loans in the same scoring period**. Exclude immature cohorts from both calculations. Require a prediction from both strategies for every eligible key. A missing prediction is an implementation error.
+
+For an ordered pair $(A,B)$ among $(C,R)$, $(F,C)$ and $(F,R)$, a positive difference favors $B$. Use natural logs and the same safeguarded probabilities $0<p_{Ai},p_{Bi}<1$ as the primary metric. For one loan, compute the loss of A minus the loss of B under each possible shared label.
+
+$$
+d_i(0)=\log\frac{1-p_{Bi}}{1-p_{Ai}},\qquad
+d_i(1)=\log\frac{p_{Bi}}{p_{Ai}}.
+$$
+
+Let $\mathcal O$ and $\mathcal U$ denote resolved and unresolved loans. Let $D=|\mathcal O|+|\mathcal U|$ and $S=\sum_{i\in\mathcal O}d_i(y_i)$. Report the primary difference $S/|\mathcal O|$ when defined. For $D>0$, the full-cohort endpoints are
+
+$$
+\Delta^-_{AB}=\frac{S+\sum_{i\in\mathcal U}\min\{d_i(0),d_i(1)\}}{D},
+\qquad
+\Delta^+_{AB}=\frac{S+\sum_{i\in\mathcal U}\max\{d_i(0),d_i(1)\}}{D}.
+$$
+
+Each loan has one outcome shared by both strategies. The endpoints are attainable when each unresolved loan can take either binary value without further joint restrictions. The minimizing assignment can vary by loan. Setting every unknown to the same class can miss both extremes. Compute each contrast directly because different contrasts can attain their extremes under different assignments. For equal-month comparisons, average the endpoints computed separately for each nonempty month with fixed equal weights. Disclose the contributing months for both summaries.
+
+**How to read the bounds.** A strictly positive lower endpoint favors B under every admissible completion. A strictly negative upper endpoint favors A. An interval touching zero permits a tie at an endpoint. If the endpoints have opposite signs, either strategy can win. Apply prespecified numerical tolerances. Record the magnitude as well as the sign. The width has a useful check.
+
+$$
+\Delta^+_{AB}-\Delta^-_{AB}
+=\frac{1}{D}\sum_{i\in\mathcal U}
+\left|\operatorname{logit}(p_{Bi})-\operatorname{logit}(p_{Ai})\right|.
+$$
+
+If the strategies agree on every unresolved loan, the interval collapses to $S/D$, which can differ from the resolved mean. These are identification bounds for fixed predictions on this sample. They exclude sampling variability and any changes to fitting, calibration or future updates that different historical labels might have caused.
 
 ### Diagnostics
 
@@ -258,11 +303,25 @@ $$
 
 Report the total and value per unit of eligible balance on a common resolved sample, with coverage and bounds for unresolved selections. Show selected exposure alongside value. Do not evaluate policies using their own predicted probabilities as ground truth. The payoff schedule simplifies prepayment, recovery and funding. Scenario results cannot establish realized profit, default loss or a causal effect of buying a loan.
 
+### Paired bounds for portfolio decisions
+
+Freeze membership and common loan-level payoff assumptions before joining outcomes. For the same ordered pair as in Section 6, compare total scenario value of B minus A so positive still favors B. Each loan contributes
+
+$$
+v_i(y)=(a_{Bi}-a_{Ai})\big[(1-y)G_i-yL_i\big].
+$$
+
+Sum observed contributions and add the smaller or larger of $v_i(0),v_i(1)$ for each unresolved loan. For total value use sums directly. For value per unit of eligible balance divide both endpoints by the same positive full-pool balance. The width for total value is $\sum_{i\in\mathcal U}|a_{Bi}-a_{Ai}|(G_i+L_i)$. Only unresolved loans selected by exactly one policy contribute uncertainty. Report their counts and balances in each direction.
+
+For a difference in selected event rates, keep the policy-specific denominators. Let $w_i$ equal one or entry UPB and let $W_j=\sum_i w_i a_{ji}$ over all eligible decisions. For the rate of A minus B, use $w_i(a_{Ai}/W_A-a_{Bi}/W_B)y_i$ in the same paired sum. A loan selected by both policies can matter when denominators differ. Leave this comparison undefined if either selected denominator is zero. Keep resolved-only rates and their denominators visible separately.
+
 ## 8. Final evaluation and reproducibility
 
-Before viewing final outcomes, record a dated protocol covering eligibility, labels, unresolved cases, feature availability, reporting lag, launch dates, fitting windows, fallback rules, model settings, numerical tolerances, policy parameters, payoff scenarios, aggregation and uncertainty. Record any changes since this design and why they were necessary.
+Before viewing final outcomes, record a dated protocol covering eligibility, labels, unresolved cases, paired bounds, feature availability, reporting lag, launch dates, fitting windows, fallback rules, model settings, numerical tolerances, policy parameters, payoff scenarios, aggregation and uncertainty. Record any changes since this design and why they were necessary.
 
 Run the locked historical procedure once for the reserved period. Annual updates may use earlier cohorts only as they mature under the agreed rule. Code must enforce information cutoffs independently of analyst access. Save predictions and decisions before joining the corresponding future outcomes for reporting. Disclose any correction after unblinding and distinguish exploratory reruns from the original evaluation.
+
+In M5, report each primary resolved contrast alongside full-cohort endpoints, unresolved support and whether the preferred strategy can change. Separate label ambiguity from time variation and practical tolerances. A robust sign alone does not establish a material advantage.
 
 ### Checks that must pass
 
@@ -272,6 +331,7 @@ Run the locked historical procedure once for the reserved period. Annual updates
 4. C and R share calibration IDs, candidate IDs and scoring cutoffs. Compare all strategies on the same resolved outcomes.
 5. F and C preserve within-month ordering, valid AUC and fixed-share membership. Track numerical ties separately.
 6. The two log-loss improvements sum to the total. Portfolio totals reconcile to loan-level selections. A constant payoff ratio reproduces the corresponding threshold decisions.
+7. Enumerate all completions on small synthetic pools. Verify both endpoints for log loss, total value and selected rates. Test no unresolved cases, no resolved cases, exact prediction ties, opposite directions of disagreement, unequal selection sizes and zero denominators. Verify the width identities. A common fixed-share selection gives F and C identical scenario value under shared payoffs.
 
 Keep a release manifest, configuration and seed records, per-update data cutoffs, fitted model references, calibration parameters and a prediction ledger keyed by loan, decision month, launch, family and strategy. Store outcomes separately with their availability dates. Keep portfolio membership independent of later outcome availability. Public documentation and code are in English.
 
@@ -280,11 +340,11 @@ Keep a release manifest, configuration and seed records, per-update data cutoffs
 | Stage | Deliverable | Decision to advance |
 |---|---|---|
 | M0 · Feasibility | Development-only audit of access, schema, linkage, loan age, outcome coverage, exits, event counts and release timing. | Identify viable windows and population. Resolve or quantify ambiguities before modeling. |
-| M1 · Analytical dataset | Reproducible entries, labels, availability dates, cohort accounting and temporal splits. | Reconcile counts and pass chronology and leakage checks. |
-| M2 · Predictive benchmark | Three model families with common launch calibration and temporal development comparisons. | Establish reproducible settings and viable calibration windows. |
-| M3 · Temporal robustness | Historical launches, maintenance contrasts, drift diagnostics and uncertainty assessment. | Explain performance changes and lock the update procedure. |
-| M4 · Decision analysis | Monthly policy comparison, switched-loan analysis and economic sensitivity on development data. | Fix the primary policy, metrics and scenario assumptions. Sign off on the final protocol. |
-| M5 · Final evaluation | Reserved-period replay, paired results, limitations and a concise public README. | Answer each research question with supporting evidence or an explicit limit on inference. |
+| M1 · Analytical dataset | Reproducible entries, labels, availability dates, temporal splits and resolution profiles. | Reconcile counts and pass chronology and leakage checks. |
+| M2 · Predictive benchmark | Three model families with common launch calibration and temporal development comparisons. | Check mapping sensitivity and establish viable calibration windows. |
+| M3 · Temporal robustness | Historical launches, maintenance contrasts, drift diagnostics and paired log-loss bounds. | Explain performance changes and lock the update procedure. |
+| M4 · Decision analysis | Monthly policy comparison, switched-loan analysis and paired rate and scenario-value bounds. | Fix the primary policy, metrics and scenario assumptions. Sign off on the final protocol. |
+| M5 · Final evaluation | Reserved replay, robustness to unknown outcomes, limitations and a concise public README. | Answer each research question with supporting evidence or an explicit limit on inference. |
 
 **M0 outcome.** Proceed with revisions. The annual development samples support the revised calendar and population. M1 must reproduce the development reference totals of 978,156 eligible loans, 11,874 confirmed events, 964,739 negatives and 1,543 unresolved outcomes, plus USD 180,177,977,716.96 of reported entry UPB. Recompute from evidence and investigate discrepancies. Never force membership to match these totals. Keep labels, availability dates and features separate. Calibration stability and reserved support remain unverified.
 
