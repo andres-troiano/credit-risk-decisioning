@@ -2,9 +2,9 @@
 
 *Model Stability, Delayed Feedback and Adaptation under Distribution Shift*
 
-**Research design v0.1 · 24 December 2026 · Proposed V1, pending data feasibility**
+**Research design v0.2 · 24 December 2026 · Review draft after M0**
 
-> When the risk of serious mortgage delinquency changes, how much can a lender recover by recalibrating an existing model? When does retraining improve the loans selected for a portfolio?
+> When the risk of serious mortgage delinquency changes, how much predictive accuracy can a portfolio manager recover by recalibrating an existing model? When does retraining improve the loans selected for a portfolio?
 
 ## 1. Research objective
 
@@ -47,19 +47,21 @@ The conclusions apply to selection **within the observed pool**. They do not ide
 
 ### Source and unit of analysis
 
-Use the [Freddie Mac Single-Family Loan-Level Dataset](https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset), initially the annual samples of the Standard Dataset. Each full origination year contributes a random sample of 50,000 loans before filtering. Link origination records to monthly performance records by loan identifier. Use the [General User Guide](https://www.freddiemac.com/fmac-resources/research/pdf/user_guide.pdf) and [Release Notes](https://www.freddiemac.com/fmac-resources/research/pdf/release_notes.pdf) for the downloaded release.
+Use the annual Standard Dataset samples from the [Freddie Mac Single-Family Loan-Level Dataset](https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset). Each full origination year contributes a random sample of 50,000 loans before filtering. Link origination records to monthly performance records by loan identifier. Use the [General User Guide](https://www.freddiemac.com/fmac-resources/research/pdf/user_guide.pdf) and [Release Notes](https://www.freddiemac.com/fmac-resources/research/pdf/release_notes.pdf) for the downloaded release.
 
-M0 will record the release, cutoff dates, file inventory, schema, access conditions and permitted outputs. Keep raw loan records local. Publish reproducible methods and permitted aggregates. Report results for the study sample. Equal sample sizes per origination year do not reproduce historical market volumes.
+The [M0 feasibility report](reports/m0_feasibility_report.md) supports continued development with the annual samples. The opened files match the July 2026 schema. Their exact release and the empirical coverage of reserved cohorts remain unverified. Keep raw data, keys, row-level derivatives and the input manifest local. Publish methods and permitted aggregates only. Annual samples of similar size do not reproduce historical market volumes.
 
-**One row represents one loan at one decision.** The provisional decision month, $t_i$, is the end of the first observed performance month. Monthly history starts around acquisition, which can follow origination. Group loans by decision month, even when their files are organized by origination year. A loan never re-enters the candidate pool.
+**One row represents one loan at one decision.** The decision month, $t_i$, is the end of the earliest observed performance month. Monthly history starts around acquisition, which can follow origination. Group by decision month across origination years. Each loan has a single opportunity to enter. A later report cannot change eligibility.
 
-At entry, require a positive reported balance, an active loan and evidence of less than 30 days of delinquency. Check the first payment date alongside status codes. Some historical current-status codes also cover time before the first payment is due. M0 will measure loan age, pre-first-payment entries, prior modifications, delayed entry and status ambiguity before fixing eligibility.
+Require a consistent key and month, active status, positive reported unpaid principal balance (UPB), delinquency status `00` and no current or prior modification evident at entry. Keep indeterminate cases separate for reconciliation. Include otherwise eligible loans before or during the first scheduled payment month. A pre-payment `00` supplies no evidence of successful repayment. Modifications already evident at entry may invalidate original terms. Later modifications never determine eligibility.
+
+Keep all entry ages in the main population. Use reported loan age at entry as a predictor, checked against contractual dates. Preserve its distinction from the signed gap between entry and the first scheduled payment. Report the sensitivity restricted to age at most six months over the same calendar periods. M0 measured how this restriction affects population size, incidence and event support. Its effect on model performance remains untested.
 
 ### Information available at selection
 
-Start with origination credit score, loan-to-value and debt-to-income ratios, original principal, contractual rate, term, purpose, occupancy and borrower count, subject to historical coverage. Contract terms are known in this selection setting. Use entry status for eligibility and entry unpaid principal balance for exposure accounting. Reserve further performance features for a documented design change.
+Use Classic FICO, original loan-to-value ratio (LTV), original debt-to-income ratio (DTI), original principal, contractual rate, original term, purpose, occupancy, borrower count and entry age. Harmonize borrower count as one, multiple or missing across the 2018 Q2 change. Retain explicit DTI missingness. Its concentration in 2010–2013 has no established explanation in the available fields. Document the 2018 Q2 change in disclosed LTV range. Exclude VantageScore 4.0, which is absent throughout development.
 
-For every input, record its source, effective month, assumed availability and missing-value conventions. Exclude identifiers from modeling, future payments, later modifications, termination reasons and loss fields. Check changes in definitions and disclosure coverage across releases and years. A field present in a modern extract may have been backfilled. Document any residual uncertainty about historical availability.
+Use reported entry UPB for exposure accounting only. Preserve source precision and disclose rounding of early balances. Use entry status for eligibility. Exclude identifiers, future payments, later modifications, termination reasons and loss fields from predictors. For each input, record source, effective month, assumed availability, missing codes and historical definition changes. A modern extract may contain backfilled values.
 
 ### Target and follow-up
 
@@ -72,15 +74,17 @@ $$
 
 For a January 2015 decision, follow-up covers February 2015 through January 2017 inclusive. A subsequent cure leaves an observed event positive. Serious delinquency is a credit-risk indicator. Default, foreclosure and monetary loss are distinct outcomes.
 
-| Observed history | Proposed treatment |
+| Observed history | Treatment |
 |---|---|
-| Valid numeric delinquency status of 03 or higher during follow-up | Positive from the first qualifying report. Preserve the event date. |
+| Valid numeric delinquency status `03`–`99` before exit during follow-up | Positive from the first qualifying report. Preserve the event date. |
 | Complete event-free follow-up through month 24 | Negative. |
-| Verified voluntary payoff or maturity before month 24, with complete event-free history through exit | Negative for this loan-level endpoint. Retain the exit date and reason. |
-| Unresolved sale, defect, foreclosure-related code, missing periods or ambiguous exit without a confirmed event | Flag as unresolved. Audit codes and chronology before assigning any outcome. |
-| Cohort has yet to complete its 24-month horizon | Unavailable for supervised updating, even for known early events or payoffs. |
+| Verified voluntary payoff or maturity (exit code `01`) before month 24, with complete event-free history through exit | Negative for this loan-level endpoint. Retain the exit date and reason. |
+| Unresolved sale, defect, foreclosure-related code, missing periods or ambiguous exit without a confirmed event | Keep unresolved. Exit codes alone do not establish delinquency or a verified payoff. |
+| Cohort has yet to complete its 24-month horizon plus the reporting lag | Unavailable for supervised updating, even for known early events or payoffs. |
 
-Measure time in calendar months, not row counts. Reconcile duplicate months, special statuses such as RA and XX, and event/exit collisions. Use a common outcome mask across strategies. Report unresolved counts and exposure by cohort and selection group. Show how selected delinquency rates change if unresolved outcomes are all negative versus all positive. If ambiguity materially changes conclusions, revise the endpoint or population before final evaluation.
+Use calendar months. Distinguish delinquency status from the zero-balance code. Reconcile duplicate months and special statuses such as `RA` and `XX`. A gap may obscure onset even if a later confirmed pre-exit event establishes a positive. Without an earlier confirmed event, an event and exit in the same month remain unresolved. Never infer their order or recover masked dates. As a sensitivity, treat only these unresolved collisions as positive.
+
+All strategies score every eligible loan. Use resolved labels for supervised fitting. Apply a common resolution mask for strategies evaluated on the same loans. Resolution may be informative. Report counts and entry UPB for events $E$, negatives $N$ and unresolved cases $U$ by cohort and selection group. For $D=E+N+U$, report resolved incidence $E/(E+N)$ and bounds $[E/D,(E+U)/D]$ by count and by balance. Leave zero-denominator results undefined. These bounds describe ambiguity in incidence only. Assess sensitivity of model and portfolio comparisons separately.
 
 ## 4. Historical replay
 
@@ -105,39 +109,47 @@ Define $m=T-H-\delta$ as the latest mature decision month. Use inclusive month b
 
 Update in January and score each month once. The latest base-model training cohort is 12 months older than the latest calibration cohort. This is the cost of an independent calibration window. A 60-month rolling window keeps duration fixed while sample size and case mix may vary.
 
-M0 will distinguish an assumed internal reporting delay from the public release schedule. A current historical extract may contain revisions. Unless historical snapshots are available, describe this as a retrospective replay with explicit availability rules. Record the chosen lag and its justification.
+Use $\delta=3$ months for the primary replay. This allows one quarter for reporting and consolidation after follow-up. It is a scenario assumption about internal operations. The public release schedule does not establish historical availability. Entry information is assumed available at selection. The study is a retrospective replay on a potentially revised extract.
 
 ### Worked example
 
-Assume a January 2015 launch and zero extra delay for illustration. December 2014 is the last closed month. December 2012 is the last mature decision cohort. The first update uses training cohorts from January 2007 through December 2011 and calibrates on 2012.
+For January 2008, the last closed month is December 2007 and the latest mature cohort is September 2005. The first training window starts in October 1999. A January 2007 launch would require October 1998, before the sample begins.
 
-| Scoring year | Base fit for frozen and recalibrated | Base fit for retrained | Frozen calibration | Updated calibration |
+| Scoring year | Frozen and recalibrated base fit | Retrained base fit | Frozen calibration | Updated calibration |
 |---|---|---|---|---|
-| 2015 | 2007–2011 | 2007–2011 | 2012 | 2012 |
-| 2016 | 2007–2011 | 2008–2012 | 2012 | 2013 |
-| 2017 | 2007–2011 | 2009–2013 | 2012 | 2014 |
-| 2018 | 2007–2011 | 2010–2014 | 2012 | 2015 |
-| 2019 | 2007–2011 | 2011–2015 | 2012 | 2016 |
-
-A positive lag shifts both fitting windows backward. For example, three extra months move the January 2015 calibration window to October 2011 through September 2012.
+| 2008 | Oct 1999–Sep 2004 | Oct 1999–Sep 2004 | Oct 2004–Sep 2005 | Oct 2004–Sep 2005 |
+| 2009 | Oct 1999–Sep 2004 | Oct 2000–Sep 2005 | Oct 2004–Sep 2005 | Oct 2005–Sep 2006 |
+| 2010 | Oct 1999–Sep 2004 | Oct 2001–Sep 2006 | Oct 2004–Sep 2005 | Oct 2006–Sep 2007 |
 
 ### Historical launches and the final test
 
-Use several launch dates so that model age and calendar year can be examined separately. These provisional periods assume sufficient history and mature outcomes.
-
-| Launch | Scoring years | Role |
+| Launch | Scoring period | Role |
 |---|---|---|
-| 2007 | 2007–2011 | Early development replay, subject to available history. |
-| 2010 | 2010–2014 | Development replay. |
-| 2013 | 2013–2017 | Development replay. |
-| 2016 | 2016–2018 | Shorter development replay. |
-| 2019 | 2019–2023 | Final replay with 2019–2020 as run-in and 2021–2023 as the reserved evaluation. |
+| 2008 | Jan 2008–Dec 2012 | First supported development launch. |
+| 2010 | Jan 2010–Dec 2014 | Development. |
+| 2013 | Jan 2013–Dec 2017 | Development. |
+| 2016 | Jan 2016–Sep 2018 | Development through the maturity cutoff. |
+| 2019 | Jan 2019–Dec 2023 | Locked replay with 2019–2020 as run-in and 2021–2023 as reserved evaluation. |
 
-Use 2007–2018 decision cohorts for development only to the extent their outcomes are available by the pre-test cutoff. With a positive lag, trim the end of development accordingly. If a full six years of fitting data plus the maturity gap are unavailable for the first launch, move that launch forward. Never shorten its training window silently.
+The December 2020 pre-test information cutoff admits development decisions through September 2018 and their follow-up through September 2020. Each historical update also enforces its own earlier information cutoff. M1–M4 use development records only. Use synthetic examples and calendar arithmetic for later decisions. Protect decisions by entry month across all archives.
 
-Do not use run-in performance to select the design. Reconstruct the 2019 launch and subsequent updates with the locked recipe, using only data eligible at each step. Treat the run-in as historical initialization. For the proposed final window, follow-up for the last decision in December 2023 ends in December 2025. Score test loans only once, including when multiple launches were examined during development. The eventual maturity of 2019–2020 cohorts can legitimately affect later annual updates.
+**October–December 2018** are outside development. They supply fitting history in the locked replay and have no scoring role in the final launch. Do not discard these cohorts or inspect their records during development.
 
-Overlapping launches share loans and economic conditions. Report them separately. Avoid counting the same loan multiple times in a headline estimate.
+| January update | Training | Calibration | Scoring role |
+|---|---|---|---|
+| 2019 | Oct 2010–Sep 2015 | Oct 2015–Sep 2016 | Run-in |
+| 2020 | Oct 2011–Sep 2016 | Oct 2016–Sep 2017 | Run-in |
+| 2021 | Oct 2012–Sep 2017 | Oct 2017–Sep 2018 | Reserved evaluation |
+| 2022 | Oct 2013–Sep 2018 | Oct 2018–Sep 2019 | Reserved evaluation |
+| 2023 | Oct 2014–Sep 2019 | Oct 2019–Sep 2020 | Reserved evaluation |
+
+These are structural requirements. M0 did not verify reserved records. Reconstruct the 2019 launch and subsequent updates with the locked recipe. Run-in performance cannot inform design selection. Earlier run-in labels can enter the 2022 and 2023 updates as they mature. Decisions from October 2020 onward supply no fitting labels through the January 2023 update. December 2023 decisions require follow-up through December 2025 and mature in March 2026. Verify sufficient coverage and review the documented October 2025 reporting change under the locked protocol.
+
+Overlapping development launches share loans and economic conditions. Report launches separately and avoid counting the same loan multiple times in a headline estimate. Score each reserved decision once per family and strategy under the 2019 launch.
+
+### Optional M3 sensitivity to reporting delay
+
+After the primary development replay works, consider delaying subsequent updates by one more annual cycle ($\delta=15$). Start both arms with the same fitted and calibrated launch pipeline under the primary lag. Apply the extra delay only after launch. The first delayed update then sees the same latest mature month as the primary launch. This isolates a change in feedback speed after deployment. It cannot establish the effect of a longer delay at initial deployment. Use the same scoring cohorts and target. Enforce the delayed cutoff in code and disclose prior analyst exposure to the primary development range. Keep this extension separate from final evaluation unless explicitly included before protocol lock.
 
 ## 5. Controlled comparison of maintenance strategies
 
@@ -169,7 +181,9 @@ $$
 
 A positive slope preserves ordering within the update period. C always recalibrates the original score directly. R uses its own new scores. Both fit their mappings independently on identical observations. The optional intercept-only comparison fixes the slope at one on the original log-odds scale.
 
-Specify a minimum event count and a common response to unstable fits during development. If a calibration window cannot support the planned comparison, flag the update and apply the predeclared rule to both adaptive strategies. Never silently extend one strategy's window or use future outcomes.
+**Calibration support and failure handling.** All 11 development calibration windows have both classes. January 2016 and January 2018 each have 210 confirmed events, the lowest count. M2 will examine class support by month, score dispersion, convergence, separation, slope and intercept stability, and sensitivity to unresolved labels. Compare two-parameter calibration with an intercept-only mapping on later development decisions, keeping those outcomes out of the fit. Set any minimum count and numerical stability criteria from development evidence before the final replay.
+
+The proposed common fallback for a post-launch update is to skip both adaptive updates within the affected family and launch if either calibration fails. C retains its launch score and last accepted calibration. R retains its last accepted preprocessing, base model and matching calibration together. Never apply an old mapping to a newly fitted score. Log the cause and affected periods. Retry at the next scheduled update with the prescribed windows. At launch there is no prior pipeline to carry forward. Flag an unsupported launch separately and resolve the launch rule in M2. Freeze all failure rules before final evaluation.
 
 **Interpretation.** C versus F isolates updating the probability mapping for a fixed score. R versus C measures the additional value of replacing the predictive pipeline and calibrating its output. This second contrast includes changes to rank, preprocessing and how readily the new scores calibrate. It cannot isolate ranking alone.
 
@@ -246,7 +260,7 @@ Report the total and value per unit of eligible balance on a common resolved sam
 
 ## 8. Final evaluation and reproducibility
 
-Before viewing final outcomes, record a dated protocol covering eligibility, labels, unresolved cases, feature availability, reporting lag, launch dates, fitting windows, fallback rules, model settings, numerical tolerances, policy parameters, payoff scenarios, aggregation and uncertainty. Record any changes since this proposal and why they were necessary.
+Before viewing final outcomes, record a dated protocol covering eligibility, labels, unresolved cases, feature availability, reporting lag, launch dates, fitting windows, fallback rules, model settings, numerical tolerances, policy parameters, payoff scenarios, aggregation and uncertainty. Record any changes since this design and why they were necessary.
 
 Run the locked historical procedure once for the reserved period. Annual updates may use earlier cohorts only as they mature under the agreed rule. Code must enforce information cutoffs independently of analyst access. Save predictions and decisions before joining the corresponding future outcomes for reporting. Disclose any correction after unblinding and distinguish exploratory reruns from the original evaluation.
 
@@ -272,8 +286,8 @@ Keep a release manifest, configuration and seed records, per-update data cutoffs
 | M4 · Decision analysis | Monthly policy comparison, switched-loan analysis and economic sensitivity on development data. | Fix the primary policy, metrics and scenario assumptions. Sign off on the final protocol. |
 | M5 · Final evaluation | Reserved-period replay, paired results, limitations and a concise public README. | Answer each research question with supporting evidence or an explicit limit on inference. |
 
-**M0 decisions still open.** Confirm the first usable decision month, treatment of pre-first-payment and seasoned loans, reliable feature set, reporting lag, exit-code mapping, minimum event support and final cohort boundaries. Check reserved-period file coverage from metadata without exploring its targets. If annual samples are too sparse, consider a larger development extract or fewer launches before adding complexity.
+**M0 outcome.** Proceed with revisions. The annual development samples support the revised calendar and population. M1 must reproduce the development reference totals of 978,156 eligible loans, 11,874 confirmed events, 964,739 negatives and 1,543 unresolved outcomes, plus USD 180,177,977,716.96 of reported entry UPB. Recompute from evidence and investigate discrepancies. Never force membership to match these totals. Keep labels, availability dates and features separate. Calibration stability and reserved support remain unverified.
 
-**V1 boundaries.** Defer separate PD/LGD/EAD models, survival and competing-risk models, reject inference, pricing, macroeconomic covariates, deep learning, production serving and adaptive update triggers. Consider intercept-only calibration or extra label delays only after the core comparison is sound.
+**V1 boundaries.** Defer separate PD/LGD/EAD models, survival and competing-risk models, reject inference, pricing, macroeconomic covariates, deep learning, production serving and adaptive update triggers. Use intercept-only calibration as a diagnostic and keep extra label delays optional.
 
 **Definition of done.** The public report should show when a model's probabilities deteriorated, what each update changed, which loans crossed the decision boundary and how outcomes varied across periods. Include one time-series comparison, one calibration diagnostic and one portfolio table. A strong frozen baseline, a harmful update or an inconclusive economic advantage are valid findings. Close the study once the evidence supports those conclusions and the limitations are clear.
