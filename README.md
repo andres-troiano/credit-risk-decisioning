@@ -156,6 +156,24 @@ score = access.monthly_scoring(MonthlyScoringRequest(launch=2013, scoring_month=
 # Keys and entry balances stay in .keys and .exposure.
 ```
 
+## M1.4 reconciliation
+
+These commands pin the accepted development run and the current M1.1–M1.3 contracts. They print aggregates only. Public tests use synthetic tables. The reconciliation reuses accepted M1 row-level outputs and matching M0 aggregates as read-only reference evidence. It does not rebuild earlier milestones or open sample archives.
+
+Historical accepted run:
+
+```bash
+uv run credit-risk m14 preflight --root . --expected-run-id 20261224T165250Z_full
+uv run credit-risk m14 reconcile --root . --expected-run-id 20261224T165250Z_full
+```
+
+A later accepted full run still requires the matching M1 dataset versions for that identifier:
+
+```bash
+uv run credit-risk m14 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m14 reconcile --root . --expected-run-id <accepted-run-id>
+```
+
 ## Reproduction
 
 The historical M0 audit used run `20261224T165250Z_full` and index `m0.1-entry-v2`. Those identifiers remain the provenance of the accepted feasibility result. A rebuilt extract receives a new timestamp. Reproduction of that later accepted full run requires `--expected-run-id` on every M0.2 and M0.3 command, matching `CURRENT.json`.
