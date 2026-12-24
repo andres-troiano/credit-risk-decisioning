@@ -1,0 +1,29 @@
+[project]
+name = "credit-risk-decisioning"
+version = "0.1.0"
+description = "Local access, cutoff enforcement, and feasibility tooling for the credit-risk decisioning study."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openpyxl>=3.1",
+    "pypdf>=5.0",
+]
+
+[project.scripts]
+credit-risk = "credit_risk.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
