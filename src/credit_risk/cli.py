@@ -1,4 +1,4 @@
-"""Command-line entry point for M0.1."""
+"""Command-line entry point for M0.1 and M0.2."""
 
 from __future__ import annotations
 
@@ -284,23 +284,69 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument("--years", default=None, help="Comma-separated development years")
     build.add_argument("--label", default="full")
 
+    m02 = sub.add_parser("m02")
+    m02_sub = m02.add_subparsers(dest="m02_command", required=True)
+    for name in ("preflight", "population", "follow-up", "integrate"):
+        cmd = m02_sub.add_parser(name)
+        cmd.add_argument("--root", default=".")
+
     args = parser.parse_args(argv)
-    if args.command != "m01":
-        return 2
     root = _root(args.root)
-    if args.m01_command == "inventory":
-        return cmd_inventory(root)
-    if args.m01_command == "freeze-config":
-        return cmd_freeze_config(root, args.coverage_end, args.coverage_basis)
-    if args.m01_command == "schema-check":
-        return cmd_schema_check(root)
-    if args.m01_command == "coverage-scan":
-        return cmd_coverage(root)
-    if args.m01_command == "boundary-checks":
-        return cmd_boundary_checks(root)
-    if args.m01_command == "build":
-        years = None
-        if args.years:
-            years = [int(item) for item in args.years.split(",")]
-        return cmd_build(root, years, args.label)
+    if args.command == "m01":
+        if args.m01_command == "inventory":
+            return cmd_inventory(root)
+        if args.m01_command == "freeze-config":
+            return cmd_freeze_config(root, args.coverage_end, args.coverage_basis)
+        if args.m01_command == "schema-check":
+            return cmd_schema_check(root)
+        if args.m01_command == "coverage-scan":
+            return cmd_coverage(root)
+        if args.m01_command == "boundary-checks":
+            return cmd_boundary_checks(root)
+        if args.m01_command == "build":
+            years = None
+            if args.years:
+                years = [int(item) for item in args.years.split(",")]
+            return cmd_build(root, years, args.label)
+        return 2
+    if args.command == "m02":
+        return cmd_m02(root, args.m02_command)
+    return 2
+
+
+def cmd_m02(root: Path, command: str) -> int:
+    from credit_risk.m02_io import M02IOError, write_json
+    from credit_risk.m02_preflight import run_preflight
+
+    try:
+        if command == "preflight":
+            report = run_preflight(root)
+            out = root / "artifacts/m0_2/preflight.json"
+            write_json(out, report)
+            print(f"wrote {out.relative_to(root)}")
+            print(f"preflight_ok={report['ok']}")
+            failed = [item["id"] for item in report["checks"] if not item["passed"]]
+            if failed:
+                print("failed_checks=" + ",".join(failed))
+            return 0 if report["ok"] else 1
+        from credit_risk.m02_run import run_followup_audit, run_integration, run_population_audit
+
+        if command == "population":
+            payload = run_population_audit(root)
+            print(f"n_evidence={payload['n_evidence']}")
+            print(f"elapsed_seconds={payload['elapsed_seconds']}")
+            return 0
+        if command == "follow-up":
+            payload = run_followup_audit(root)
+            print(f"n_evidence={payload['n_evidence']}")
+            print(f"elapsed_seconds={payload['elapsed_seconds']}")
+            return 0
+        if command == "integrate":
+            payload = run_integration(root)
+            print(f"n_integrated={payload['summary']['n_integrated']}")
+            print(f"elapsed_seconds={payload['elapsed_seconds']}")
+            return 0
+    except M02IOError as exc:
+        print(f"m02_error={exc}")
+        return 1
     return 2
