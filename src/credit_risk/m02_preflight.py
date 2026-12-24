@@ -251,7 +251,7 @@ def run_preflight(
     ignore_targets = (
         "data/interim/m0/CURRENT.json",
         "artifacts/m0_2/placeholder",
-        "internal/reports/m0_2_audit_report.md",
+        "internal/reports/m0_2_audit_internal_report.md",
     )
     ignored = {target: _ignored(root, target) for target in ignore_targets}
     record("private_destinations_ignored", True, ignored, all(ignored.values()))
