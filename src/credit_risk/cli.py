@@ -1,4 +1,4 @@
-"""Command-line entry point for M0.1, M0.2 and M0.3."""
+"""Command-line entry point for M0.1, M0.2, M0.3 and M1.1."""
 
 from __future__ import annotations
 
@@ -312,6 +312,20 @@ def main(argv: list[str] | None = None) -> int:
             ),
         )
 
+    m11 = sub.add_parser("m11")
+    m11_sub = m11.add_subparsers(dest="m11_command", required=True)
+    for name in ("preflight", "build"):
+        cmd = m11_sub.add_parser(name)
+        cmd.add_argument("--root", default=".")
+        cmd.add_argument(
+            "--expected-run-id",
+            default=None,
+            help=(
+                "Independently expected accepted full-run identifier. "
+                "Defaults to the historical run 20261224T165250Z_full."
+            ),
+        )
+
     args = parser.parse_args(argv)
     root = _root(args.root)
     if args.command == "m01":
@@ -335,6 +349,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_m02(root, args.m02_command, args.expected_run_id)
     if args.command == "m03":
         return cmd_m03(root, args.m03_command, args.expected_run_id)
+    if args.command == "m11":
+        return cmd_m11(root, args.m11_command, args.expected_run_id)
     return 2
 
 
@@ -405,5 +421,38 @@ def cmd_m03(root: Path, command: str, expected_run_id: str | None = None) -> int
             return 0
     except (M02IOError, M03AuditError) as exc:
         print(f"m03_error={exc}")
+        return 1
+    return 2
+
+
+def cmd_m11(root: Path, command: str, expected_run_id: str | None = None) -> int:
+    from credit_risk.m02_io import M02IOError, write_json
+    from credit_risk.m1_run import M1RunError, artifact_root, run_m11_build, run_m11_preflight
+
+    try:
+        if command == "preflight":
+            report = run_m11_preflight(root, expected_run_id=expected_run_id)
+            run_id = (report.get("pinned") or {}).get("run_id") or "unpinned"
+            out = artifact_root(root, run_id) / "preflight.json"
+            write_json(out, report)
+            print(f"wrote {out.relative_to(root)}")
+            print(f"preflight_ok={report['ok']}")
+            failed = [item["id"] for item in report["checks"] if not item["passed"]]
+            if failed:
+                print("failed_checks=" + ",".join(failed))
+            return 0 if report["ok"] else 1
+        if command == "build":
+            payload = run_m11_build(root, expected_run_id=expected_run_id)
+            summary = payload["summary"]
+            print(f"n_index={summary['n_index']}")
+            print(f"n_eligible={summary['n_eligible']}")
+            print(f"n_excluded={summary['n_excluded']}")
+            print(f"n_pending={summary['n_pending']}")
+            print(f"eligible_upb={summary['eligible_upb']}")
+            print(f"n_age_le_6={summary['n_age_le_6']}")
+            print(f"elapsed_seconds={payload['elapsed_seconds']}")
+            return 0
+    except (M02IOError, M1RunError) as exc:
+        print(f"m11_error={exc}")
         return 1
     return 2

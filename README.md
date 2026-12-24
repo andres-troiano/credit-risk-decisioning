@@ -81,6 +81,24 @@ uv run credit-risk m03 preflight --root . --expected-run-id <accepted-run-id>
 uv run credit-risk m03 audit --root . --expected-run-id <accepted-run-id>
 ```
 
+## M1.1 entry commands
+
+These commands pin the accepted development run, read only the entry index and population view for construction, and print aggregates. Row-level outputs stay under ignored `data/interim/m1/<run_id>/` and `artifacts/m1_1/<run_id>/`.
+
+Historical accepted run:
+
+```bash
+uv run credit-risk m11 preflight --root .
+uv run credit-risk m11 build --root .
+```
+
+A later accepted full run:
+
+```bash
+uv run credit-risk m11 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m11 build --root . --expected-run-id <accepted-run-id>
+```
+
 ## Reproduction
 
 The historical M0 audit used run `20261224T165250Z_full` and index `m0.1-entry-v2`. Those identifiers remain the provenance of the accepted feasibility result. A rebuilt extract receives a new timestamp. Reproduction of that later accepted full run requires `--expected-run-id` on every M0.2 and M0.3 command, matching `CURRENT.json`.
