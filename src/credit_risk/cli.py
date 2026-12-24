@@ -1,4 +1,4 @@
-"""Command-line entry point for M0.1, M0.2, M0.3, M1.1 and M1.2."""
+"""Command-line entry point for M0.1, M0.2, M0.3, M1.1, M1.2 and M1.3."""
 
 from __future__ import annotations
 
@@ -340,6 +340,20 @@ def main(argv: list[str] | None = None) -> int:
             ),
         )
 
+    m13 = sub.add_parser("m13")
+    m13_sub = m13.add_subparsers(dest="m13_command", required=True)
+    for name in ("preflight", "smoke"):
+        cmd = m13_sub.add_parser(name)
+        cmd.add_argument("--root", default=".")
+        cmd.add_argument(
+            "--expected-run-id",
+            default=None,
+            help=(
+                "Independently expected accepted full-run identifier. "
+                "Defaults to the historical run 20261224T165250Z_full."
+            ),
+        )
+
     args = parser.parse_args(argv)
     root = _root(args.root)
     if args.command == "m01":
@@ -367,6 +381,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_m11(root, args.m11_command, args.expected_run_id)
     if args.command == "m12":
         return cmd_m12(root, args.m12_command, args.expected_run_id)
+    if args.command == "m13":
+        return cmd_m13(root, args.m13_command, args.expected_run_id)
     return 2
 
 
@@ -506,5 +522,51 @@ def cmd_m12(root: Path, command: str, expected_run_id: str | None = None) -> int
             return 0
     except (M02IOError, M12RunError) as exc:
         print(f"m12_error={exc}")
+        return 1
+    return 2
+
+
+def cmd_m13(root: Path, command: str, expected_run_id: str | None = None) -> int:
+    from credit_risk.m02_io import M02IOError, write_json
+    from credit_risk.m13_run import M13RunError, artifact_root, run_m13_preflight, run_m13_smoke
+
+    try:
+        if command == "preflight":
+            report = run_m13_preflight(root, expected_run_id=expected_run_id)
+            run_id = (report.get("pinned") or {}).get("run_id") or "unpinned"
+            out = artifact_root(root, run_id) / "preflight.json"
+            write_json(out, report)
+            print(f"wrote {out.relative_to(root)}")
+            print(f"preflight_ok={report['ok']}")
+            failed = [item["id"] for item in report["checks"] if not item["passed"]]
+            if failed:
+                print("failed_checks=" + ",".join(failed))
+            return 0 if report["ok"] else 1
+        if command == "smoke":
+            payload = run_m13_smoke(root, expected_run_id=expected_run_id)
+            first = payload["first_update"]
+            last = payload["last_update"]
+            overlap = payload["overlap"]
+            print(f"run_id={payload['run_id']}")
+            print(f"first_update={first['update_year']}")
+            print(f"first_train={first['train_start']}..{first['train_end']}")
+            print(f"first_cal={first['cal_start']}..{first['cal_end']}")
+            print(f"first_training_n={first['training']['n_keys']}")
+            print(f"first_calibration_n={first['calibration']['n_keys']}")
+            print(f"first_scoring_n={first['scoring_2008_01']['n_keys']}")
+            print(f"last_update={last['update_year']}")
+            print(f"last_train={last['train_start']}..{last['train_end']}")
+            print(f"last_cal={last['cal_start']}..{last['cal_end']}")
+            print(f"last_training_n={last['training']['n_keys']}")
+            print(f"last_calibration_n={last['calibration']['n_keys']}")
+            print(f"last_scoring_2018_01_n={last['scoring_2018_01']['n_keys']}")
+            print(f"last_scoring_2018_09_n={last['scoring_2018_09']['n_keys']}")
+            print(f"overlap_month={overlap['scoring_month']}")
+            print(f"overlap_keys_match={overlap['keys_match']}")
+            print(f"overlap_n={overlap['n_keys_launch_2013']}")
+            print(f"elapsed_seconds={payload['elapsed_seconds']}")
+            return 0
+    except (M02IOError, M13RunError) as exc:
+        print(f"m13_error={exc}")
         return 1
     return 2

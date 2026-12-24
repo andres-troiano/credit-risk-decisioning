@@ -119,6 +119,43 @@ uv run credit-risk m12 preflight --root . --expected-run-id <accepted-run-id>
 uv run credit-risk m12 build --root . --expected-run-id <accepted-run-id>
 ```
 
+## M1.3 temporal access
+
+These commands pin the accepted development run and the current M1.1 and M1.2 datasets. They print aggregates only. Public tests use synthetic tables. Scoring reads candidates and features. Fitting and later assessment also read outcomes. The interface never rebuilds M1.1 or M1.2 and never opens sample archives.
+
+Historical accepted run:
+
+```bash
+uv run credit-risk m13 preflight --root . --expected-run-id 20261224T165250Z_full
+uv run credit-risk m13 smoke --root . --expected-run-id 20261224T165250Z_full
+```
+
+A later accepted full run still requires matching `m1.1-entries-v1.1` and `m1.2-outcomes-v1` for that identifier:
+
+```bash
+uv run credit-risk m13 preflight --root . --expected-run-id <accepted-run-id>
+uv run credit-risk m13 smoke --root . --expected-run-id <accepted-run-id>
+```
+
+Python callers use typed requests. The reader recomputes the canonical window and rejects a widened schedule or a later cutoff.
+
+```python
+from credit_risk.m13_access import (
+    MonthlyScoringRequest,
+    PrimaryCalibrationRequest,
+    TemporalAccess,
+    TrainingRequest,
+)
+
+access = TemporalAccess(root, expected_run_id="20261224T165250Z_full")
+train = access.training(TrainingRequest(update_year=2015))
+cal = access.primary_calibration(PrimaryCalibrationRequest(update_year=2015))
+score = access.monthly_scoring(MonthlyScoringRequest(launch=2013, scoring_month="2015-01"))
+# January 2015: train 2006-10..2011-09, calibrate 2011-10..2012-09.
+# Estimator inputs are train.predictors / cal.predictors / score.predictors.
+# Keys and entry balances stay in .keys and .exposure.
+```
+
 ## Reproduction
 
 The historical M0 audit used run `20261224T165250Z_full` and index `m0.1-entry-v2`. Those identifiers remain the provenance of the accepted feasibility result. A rebuilt extract receives a new timestamp. Reproduction of that later accepted full run requires `--expected-run-id` on every M0.2 and M0.3 command, matching `CURRENT.json`.
