@@ -178,6 +178,14 @@ uv run credit-risk m14 reconcile --root . --expected-run-id <accepted-run-id>
 
 The historical M0 audit used run `20261224T165250Z_full` and index `m0.1-entry-v2`. Those identifiers remain the provenance of the accepted feasibility result. A rebuilt extract receives a new timestamp. Reproduction of that later accepted full run requires `--expected-run-id` on every M0.2 and M0.3 command, matching `CURRENT.json`.
 
+## M2.5 development preflight
+
+This command pins the accepted development run, checks calendar membership, feature domains and training-only term support, and stops before fitting. It prints aggregates only. Detailed outputs stay under ignored `artifacts/m2_5/<run_id>/`. Public tests use synthetic tables.
+
+```bash
+uv run credit-risk m25 preflight --root . --expected-run-id 20261224T165250Z_full
+```
+
 The same schema, field restrictions, index version, full-run status, file hashes, development boundaries, monthly offsets and published reference totals still apply. The December 2020 information cutoff, September 2018 decision cutoff, September 2020 follow-up limit, 24-month horizon and three-month allowance remain required. A different release or changed totals fail preflight. Input identity is established from the accepted pointer hashes and the corresponding accepted files.
 
 This patch did not rebuild the historical extract and did not rerun M0.2 or M0.3 on real views.

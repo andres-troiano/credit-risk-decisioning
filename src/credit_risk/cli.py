@@ -1,4 +1,4 @@
-"""Command-line entry point for M0.1, M0.2, M0.3, M1.1, M1.2, M1.3 and M1.4."""
+"""Command-line entry point for M0.1, M0.2, M0.3, M1.1, M1.2, M1.3, M1.4 and M2.5."""
 
 from __future__ import annotations
 
@@ -368,6 +368,16 @@ def main(argv: list[str] | None = None) -> int:
             ),
         )
 
+    m25 = sub.add_parser("m25")
+    m25_sub = m25.add_subparsers(dest="m25_command", required=True)
+    preflight_m25 = m25_sub.add_parser("preflight")
+    preflight_m25.add_argument("--root", default=".")
+    preflight_m25.add_argument(
+        "--expected-run-id",
+        required=True,
+        help="Independently expected accepted full-run identifier. Required for M2.5.",
+    )
+
     args = parser.parse_args(argv)
     root = _root(args.root)
     if args.command == "m01":
@@ -399,6 +409,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_m13(root, args.m13_command, args.expected_run_id)
     if args.command == "m14":
         return cmd_m14(root, args.m14_command, args.expected_run_id)
+    if args.command == "m25":
+        return cmd_m25(root, args.m25_command, args.expected_run_id)
     return 2
 
 
@@ -618,5 +630,37 @@ def cmd_m14(root: Path, command: str, expected_run_id: str | None = None) -> int
             return 0
     except (M02IOError, M14RunError) as exc:
         print(f"m14_error={exc}")
+        return 1
+    return 2
+
+
+def cmd_m25(root: Path, command: str, expected_run_id: str | None = None) -> int:
+    from credit_risk.m25_preflight import PreflightError, persist_preflight, run_m25_preflight
+
+    try:
+        if command == "preflight":
+            payload = run_m25_preflight(root, expected_run_id=expected_run_id)
+            out_dir = persist_preflight(root, payload)
+            print(f"wrote {out_dir.relative_to(root)}")
+            print(f"status={payload['status']}")
+            if payload.get("cause"):
+                print(f"cause={payload['cause']}")
+            identity = payload.get("identity") or {}
+            if identity:
+                print(f"run_id={identity.get('run_id')}")
+                print(f"index_version={identity.get('index_version')}")
+            scoring = payload.get("scoring") or {}
+            if scoring:
+                print(f"scoring_unique_keys={scoring.get('n_distinct_eligible_keys')}")
+            domain = payload.get("domain") or {}
+            if domain:
+                print(f"domain_ok={domain.get('ok')}")
+            vocab = payload.get("term_vocabulary") or {}
+            if vocab:
+                print(f"recommended_vocabulary={vocab.get('recommended_vocabulary')}")
+            print(f"elapsed_seconds={payload.get('elapsed_seconds')}")
+            return 0 if payload.get("ok") else 1
+    except PreflightError as exc:
+        print(f"m25_error={exc}")
         return 1
     return 2
