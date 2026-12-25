@@ -58,10 +58,18 @@ PREDICTION_FIELDS: tuple[str, ...] = (
 )
 RAW_SIDE_FIELDS: tuple[str, ...] = PREDICTION_FIELDS + ("safeguard_version",)
 SEAL_SOURCE_FILES: tuple[str, ...] = IMPLEMENTATION_FILES + (
+    "src/credit_risk/m13_calendar.py",
     "src/credit_risk/m21_access.py",
+    "src/credit_risk/m21_predictions.py",
     "src/credit_risk/m24_calibration_run.py",
     "src/credit_risk/m25_benchmark.py",
     "src/credit_risk/m25_fitted.py",
+    "src/credit_risk/m25_preflight.py",
+    "src/credit_risk/m26_benchmark.py",
+    "src/credit_risk/m26_calibration.py",
+    "src/credit_risk/m26_calibration_fit.py",
+    "src/credit_risk/m26_calibration_run.py",
+    "src/credit_risk/m26_manifest.py",
     "src/credit_risk/m26_seal.py",
 )
 ABSENCE_BASE_FAILURE = "base_fit_failure"
@@ -546,6 +554,11 @@ def _inspect_unit(
         raise SealIntegrityError("unit candidate identity does not match the schedule")
     if str(unit.get("family") or "") != candidate.family or str(unit.get("specification") or "") != candidate.specification:
         raise SealIntegrityError("unit specification does not match the schedule")
+    if schedule.production:
+        if str(unit.get("executor_version") or "") != "m2.6-benchmark-executor-v1":
+            raise SealIntegrityError("unit executor version is not the corrected path")
+        if str(unit.get("mapping_settings_version") or "") != "m2.6-calibration-mapping-v1":
+            raise SealIntegrityError("unit mapping settings are not the corrected version")
     expected_months = schedule.months_for(year)
     recorded_months = tuple(str(month) for month in (unit.get("scoring_months") or []))
     if recorded_months != expected_months:
