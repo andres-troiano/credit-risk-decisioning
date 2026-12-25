@@ -10,6 +10,7 @@ from credit_risk.m1_contract import ESTIMATOR_FIELDS, FORBIDDEN_ESTIMATOR_FIELDS
 from credit_risk.m13_access import KeyRow
 from credit_risk.m13_contract import EXPOSURE_FIELDS, FORBIDDEN_PREDICTOR_FIELDS, PREDICTOR_FIELDS
 from credit_risk.m21_contract import PREDICTOR_FIELDS as M21_PREDICTOR_FIELDS
+from credit_risk.m21_identity import CandidateIdentity, UpdateFitRef
 
 
 class EstimatorContractError(Exception):
@@ -116,6 +117,30 @@ def validate_margins(margins: Sequence[Any], n_expected: int) -> tuple[float, ..
             raise EstimatorContractError("margin is not finite")
         values.append(value)
     return tuple(values)
+
+
+def fitted_candidate_identity(fitted: Any) -> CandidateIdentity:
+    """Read the candidate identity from any accepted M2 fitted base."""
+    identity = getattr(fitted, "identity", None)
+    if isinstance(identity, CandidateIdentity):
+        return identity
+    candidate = getattr(fitted, "candidate", None)
+    if isinstance(candidate, CandidateIdentity):
+        return candidate
+    raise EstimatorContractError("fitted base is missing candidate identity")
+
+
+def fitted_raw_fit_ref(fitted: Any) -> UpdateFitRef:
+    """Read the raw fit reference from any accepted M2 fitted base."""
+    fit_ref = getattr(fitted, "fit_ref", None)
+    if isinstance(fit_ref, UpdateFitRef):
+        return fit_ref
+    raw = getattr(fitted, "raw_fit_ref", None)
+    if callable(raw):
+        resolved = raw()
+        if isinstance(resolved, UpdateFitRef):
+            return resolved
+    raise EstimatorContractError("fitted base is missing a raw fit reference")
 
 
 def emit_margins(

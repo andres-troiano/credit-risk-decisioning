@@ -1063,6 +1063,14 @@ class FittedScorecard:
         if self.coef[FICO_INDEX] < 0.0:
             raise ScorecardError("FICO evidence coefficient violated the nonnegative bound")
 
+    @property
+    def identity(self) -> CandidateIdentity:
+        return self.candidate
+
+    @property
+    def fit_ref(self) -> UpdateFitRef:
+        return self.raw_fit_ref()
+
     def raw_fit_ref(self) -> UpdateFitRef:
         return UpdateFitRef(
             lineage=self.candidate.lineage,

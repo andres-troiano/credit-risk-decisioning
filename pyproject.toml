@@ -5,6 +5,7 @@ description = "Local access, cutoff enforcement, and feasibility tooling for the
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "lightgbm>=4.7",
     "numpy>=1.26",
     "openpyxl>=3.1",
     "pypdf>=5.0",
