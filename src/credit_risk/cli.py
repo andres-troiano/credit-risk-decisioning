@@ -384,6 +384,25 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="Independently expected accepted full-run identifier. Required for M2.5.",
     )
+    freeze_m25 = m25_sub.add_parser("freeze-manifest")
+    freeze_m25.add_argument("--root", default=".")
+    freeze_m25.add_argument(
+        "--expected-run-id",
+        required=True,
+        help="Independently expected accepted full-run identifier. Required for M2.5.",
+    )
+    validate_m25 = m25_sub.add_parser("validate-manifest")
+    validate_m25.add_argument("--root", default=".")
+    validate_m25.add_argument(
+        "--manifest",
+        required=True,
+        help="Path to the frozen machine-readable manifest.",
+    )
+    validate_m25.add_argument(
+        "--expected-manifest-digest",
+        required=True,
+        help="Independently supplied expected content digest. Required for later execution.",
+    )
 
     args = parser.parse_args(argv)
     root = _root(args.root)
@@ -417,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "m14":
         return cmd_m14(root, args.m14_command, args.expected_run_id)
     if args.command == "m25":
-        return cmd_m25(root, args.m25_command, args.expected_run_id)
+        return cmd_m25(root, args)
     return 2
 
 
@@ -641,11 +660,35 @@ def cmd_m14(root: Path, command: str, expected_run_id: str | None = None) -> int
     return 2
 
 
-def cmd_m25(root: Path, command: str, expected_run_id: str | None = None) -> int:
+def cmd_m25(root: Path, args: argparse.Namespace) -> int:
     from credit_risk.m25_preflight import PreflightError, persist_preflight, run_m25_preflight
     from credit_risk.m25_pilot import PilotError, run_m25_pilot
+    from credit_risk.m25_manifest import ManifestError, freeze_manifest, load_frozen_manifest
 
+    command = args.m25_command
+    expected_run_id = getattr(args, "expected_run_id", None)
     try:
+        if command == "freeze-manifest":
+            payload = freeze_manifest(root, expected_run_id=expected_run_id)
+            print(f"wrote {payload.get('output_dir')}")
+            print(f"status={payload['status']}")
+            print(f"manifest_version={payload['manifest_version']}")
+            print(f"content_digest={payload['content_digest']}")
+            print(f"n_base_recipes={payload['n_base_recipes']}")
+            print(f"n_scheduled_fits={payload['n_scheduled_fits']}")
+            return 0
+        if command == "validate-manifest":
+            manifest_path = Path(args.manifest)
+            if not manifest_path.is_absolute():
+                manifest_path = (root / manifest_path).resolve()
+            payload = load_frozen_manifest(
+                manifest_path,
+                expected_digest=args.expected_manifest_digest,
+            )
+            print(f"manifest_version={payload['manifest_version']}")
+            print(f"content_digest={payload['content_digest']}")
+            print("manifest_ok=true")
+            return 0
         if command == "pilot":
             payload = run_m25_pilot(root, expected_run_id=expected_run_id)
             print(f"wrote {payload.get('output_dir')}")
@@ -681,7 +724,7 @@ def cmd_m25(root: Path, command: str, expected_run_id: str | None = None) -> int
                 print(f"recommended_vocabulary={vocab.get('recommended_vocabulary')}")
             print(f"elapsed_seconds={payload.get('elapsed_seconds')}")
             return 0 if payload.get("ok") else 1
-    except (PreflightError, PilotError) as exc:
+    except (PreflightError, PilotError, ManifestError) as exc:
         print(f"m25_error={exc}")
         return 1
     return 2
