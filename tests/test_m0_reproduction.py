@@ -31,10 +31,6 @@ ALT_RUN = "20261224T180000Z_full"
 INDEX = PINNED_INDEX_VERSION
 
 
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[1]
-
-
 def _write_access_config(root: Path, **overrides) -> None:
     payload = {
         "pretest_information_cutoff": "2020-12",
@@ -200,12 +196,13 @@ def _write_m02_summaries(root: Path, run_id: str, index_version: str = INDEX) ->
         write_csv_gz(base / name / "evidence.csv.gz", fields, [])
 
 
-def test_historical_default_pins_current_accepted_run() -> None:
-    pinned = pin_accepted_run(_repo_root())
+def test_historical_default_pins_current_accepted_run(tmp_path: Path) -> None:
+    write_accepted_run(tmp_path, HISTORICAL)
+    pinned = pin_accepted_run(tmp_path)
     assert pinned["run_id"] == HISTORICAL
     assert pinned["index_version"] == INDEX
     assert pinned["manifest_label"] == "full"
-    pointer = json.loads((_repo_root() / "data/interim/m0/CURRENT.json").read_text())
+    pointer = json.loads((tmp_path / "data/interim/m0/CURRENT.json").read_text())
     assert pointer["run_id"] == HISTORICAL
 
 
@@ -367,9 +364,10 @@ def test_equivalent_inputs_match_across_run_ids() -> None:
     assert rows_a[0]["run_id"] != rows_b[0]["run_id"]
 
 
-def test_expected_run_id_rejects_paths() -> None:
+def test_expected_run_id_rejects_paths(tmp_path: Path) -> None:
+    write_accepted_run(tmp_path, HISTORICAL)
     with pytest.raises(M02IOError, match="must not be a path"):
-        pin_accepted_run(_repo_root(), "../accepted")
+        pin_accepted_run(tmp_path, "../accepted")
 
 
 def test_unexpected_accepted_path_fails(tmp_path: Path) -> None:

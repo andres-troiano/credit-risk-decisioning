@@ -2,7 +2,7 @@
 
 *Model Stability, Delayed Feedback and Adaptation under Distribution Shift*
 
-**Research design v0.3 · 24 December 2026 · Development protocol after M0**
+**Research design v0.4 · 25 December 2026 · After M1, before predictive fitting**
 
 > When the risk of serious mortgage delinquency changes, how much predictive accuracy can a portfolio manager recover by recalibrating an existing model? When does retraining improve the loans selected for a portfolio?
 
@@ -18,7 +18,7 @@ We will replay this decision month by month using Freddie Mac loan histories. St
 
 | Question | Experiment | Main evidence |
 |---|---|---|
-| RQ1. How do model families differ at launch and as they age? | Compare logistic regression, a scorecard and gradient boosting across historical launches. | Monthly discrimination, probability error and calibration over time. |
+| RQ1. How do model families differ at launch and as they age? | Compare spline logistic regression, a WoE scorecard and LightGBM across historical launches. | Monthly discrimination, probability error and calibration over time. |
 | RQ2. How much does each update recover under delayed feedback? | Compare frozen, recalibrated and retrained systems within each family and launch. | Paired changes in log loss and bounds under unresolved outcomes. |
 | RQ3. When do better probabilities change decisions? | Apply a common risk limit and a fixed-share selection rule to every system. | Loans switched, exposure, delinquency and sensitivity of scenario value to unresolved outcomes. |
 
@@ -55,11 +55,11 @@ The [M0 feasibility report](reports/m0_feasibility_report.md) supports continued
 
 Require a consistent key and month, active status, positive reported unpaid principal balance (UPB), delinquency status `00` and no current or prior modification evident at entry. Keep indeterminate cases separate for reconciliation. Include otherwise eligible loans before or during the first scheduled payment month. A pre-payment `00` supplies no evidence of successful repayment. Modifications already evident at entry may invalidate original terms. Later modifications never determine eligibility.
 
-Keep all entry ages in the main population. Use reported loan age at entry as a predictor, checked against contractual dates. Preserve its distinction from the signed gap between entry and the first scheduled payment. Report the sensitivity restricted to age at most six months over the same calendar periods. M0 measured how this restriction affects population size, incidence and event support. Its effect on model performance remains untested.
+Keep all entry ages in the main population. Use reported loan age at entry as a predictor, checked against contractual dates. Preserve its distinction from the signed gap between entry and the first scheduled payment. For the predictive age sensitivity, restrict assessment to loans aged at most six months over the same months. Keep the original fits, calibration and saved predictions. Age counts scheduled installments. It does not certify payments made. Age zero precedes the first scheduled payment and age one is the first scheduled payment month.
 
 ### Information available at selection
 
-Use Classic FICO, original loan-to-value ratio (LTV), original debt-to-income ratio (DTI), original principal, contractual rate, original term, purpose, occupancy, borrower count and entry age. Harmonize borrower count as one, multiple or missing across the 2018 Q2 change. Retain explicit DTI missingness. Its concentration in 2010–2013 has no established explanation in the available fields. Document the 2018 Q2 change in disclosed LTV range. Exclude VantageScore 4.0, which is absent throughout development.
+Use Classic FICO, original loan-to-value ratio (LTV), original debt-to-income ratio (DTI), original principal, contractual rate, original term, purpose, occupancy, borrower count and entry age. Harmonize borrower count as one, multiple or missing across the 2018 Q2 change. Retain explicit DTI missingness. Missing DTI is concentrated in 2010–2013. The General User Guide describes suppression above 65%, and the [Freddie Mac FAQ](https://www.freddiemac.com/fmac-resources/research/pdf/faq.pdf) describes masking for Relief Refinance. These disclosure rules do not identify the mechanism for any individual missing value or explain the observed mix on their own. Document the 2018 Q2 change in disclosed LTV range. Exclude VantageScore 4.0, which is absent throughout development.
 
 Use reported entry UPB for exposure accounting only. Preserve source precision and disclose rounding of early balances. Use entry status for eligibility. Exclude identifiers, future payments, later modifications, termination reasons and loss fields from predictors. For each input, record source, effective month, assumed availability, missing codes and historical definition changes. A modern extract may contain backfilled values.
 
@@ -96,7 +96,7 @@ $$
 
 Resolved-only fitting targets $p_O(x)$ under ideal estimation. Even a small overall unresolved share can matter in a segment where ambiguity is concentrated. In M0, the January 2015 calibration window had 111 unresolved cases and 266 confirmed events. Its resolved incidence was 0.541%, with full-window bounds of 0.540% to 0.765%.
 
-In M1, describe resolution by decision year, entry characteristics and reason. Compare selected segments within years to separate calendar composition from within-year patterns. These diagnostics can reveal associations with observed characteristics. They cannot identify $p_U(x)$ or establish conditional independence of resolution and the event. Keep resolution flags out of eligibility, scoring inputs and policy choices. V1 requires no auxiliary missingness model or inverse probability weighting.
+The [M1 analytical dataset report](reports/m1_analytical_dataset_report.md) shows that resolution varies by year and profile. For example, 0.659% of loans below FICO 620 were unresolved, compared with 0.088% at 780 or above. These associations cannot identify $p_U(x)$ or establish conditional independence of resolution and the event. A missing predictor can be known at entry. Outcome resolution is learned later and stays out of eligibility, prediction and policies. V1 uses neither an auxiliary resolution model nor inverse probability weighting.
 
 ## 4. Historical replay
 
@@ -165,15 +165,29 @@ After the primary development replay works, consider delaying subsequent updates
 
 ## 5. Controlled comparison of maintenance strategies
 
-### Model families
+### Model families and the linear control
 
-| Family | Role | Fitting constraints |
+Compare three complete predictive procedures on the same underlying information. Each gets the same resolved fitting loans, calibration keys, decision pools and cutoffs. A difference between families can reflect transformations, regularization, approximation error or interactions. It cannot identify the effect of one of those components in isolation.
+
+| Procedure | Scientific role | Main restrictions |
 |---|---|---|
-| Regularized logistic regression | Interpretable reference | Fit imputation, encoding and scaling inside each training window. |
-| Weight of Evidence (WoE) scorecard | Traditional credit modeling benchmark | Learn bins, smoothing, WoE mappings and any feature screening from training labels alone. |
-| LightGBM | Nonlinear challenger | Use a limited search budget. Keep any early stopping split inside the training window. |
+| Regularized logistic regression with restricted cubic splines | Flexible additive reference | Smooth univariate contributions to log odds. No interactions. Learn knots from observed training values. |
+| Weight of Evidence (WoE) scorecard | Traditional additive credit model | Constrained supervised binning, smoothed marginal log evidence and a regularized logistic fit. Estimate all supervised components on training labels only. |
+| LightGBM | Flexible multivariate challenger | Regularized trees may learn interactions. Use a small set of fixed iteration counts without early stopping. |
 
-Use the same eligible loans and underlying candidate information for all families. Fix the feature definitions, fitting procedure and hyperparameters within each family before the final replay. Any tuning inside a simulated fit must respect chronological label availability. Keep calibration data out of model selection. Use the natural event prevalence for calibration and evaluation.
+A fourth specification, regularized linear logistic regression, replaces the five smooth terms with linear terms on the same input scales. Keep the other transformations and fitting conventions aligned. This is a control for functional form in M2 and a sensitivity in M3. Only the three primary procedures continue to M4 and M5. A difference between independently tuned logistic specifications includes the effect of regularization selection. Use matched penalties for a closer comparison.
+
+**Inputs.** Use FICO, LTV, DTI, log original principal and contractual rate as continuous terms in both logistic specifications. The scorecard and trees may operate on original scales. Use fixed product groups for term and nominal levels for purpose, occupancy and harmonized borrower count. Represent entry age as 0, 1, 2–6, 7–12 and 13+ scheduled payments in both additive families. The trees receive exact age. Record support for each representation. Keep missingness separate from valid zero values. Define fallbacks for unsupported values before comparing candidates.
+
+A frozen score depends only on the loan's ten permitted fields and the original fitted artifacts. Do not update centers, scales, bins or mappings from the scoring pool. V1 excludes contemporaneous ranks, external market adjustments and derived installment features. Track drift on the original fields even when the model limits extrapolation.
+
+### M2 development benchmark and selection
+
+Fit at natural prevalence with unweighted binary log loss and family-specific regularization. Keep class balancing, exposure weighting and policy thresholds out of fitting. For each candidate, fit one fresh base pipeline at each January update in 2008–2018. Fit the common logistic mapping on the next 12 mature months. Evaluate on the ensuing decision months, ending in September 2018. Across the 11 updates, each of the 129 scoring months enters once per candidate. The 213 launch-month pairs belong to the M3 replay.
+
+Select one configuration per specification by calibrated log loss, with equal weight per resolved evaluation loan. Compare only complete, valid runs on identical support. Predeclare the grid, tie rule, safeguards and handling of failures before the comparison. Within each update the primary calibration labels fit only the mapping. Compare candidates on later decisions. Those same cohorts can legitimately enter later training windows as the calendar advances. Report raw and intercept-only diagnostics, monthly and annual results, calibration reliability and label sensitivity. Keep each viable family regardless of its rank. Never select on the size or sign of the maintenance benefit.
+
+**Interpretation.** Every candidate follows its historical information cutoff. Researchers select a common recipe retrospectively across development years. Those choices would not all have been known at the first launch. M2 and M3 results are development evidence. Lock recipes before M3 and record any subsequent correction. The independent assessment is the locked M5 replay. In M3 the accepted retraining state can differ from the newly fitted M2 candidate after a failed update.
 
 ### Updating the score and the probabilities
 
@@ -193,11 +207,11 @@ $$
 
 A positive slope preserves ordering within the update period. C always recalibrates the original score directly. R uses its own new scores. Both fit their mappings independently on identical observations. The optional intercept-only comparison fixes the slope at one on the original log-odds scale.
 
-**Calibration support and failure handling.** All 11 development calibration windows have both classes. January 2016 and January 2018 each have 210 confirmed events, the lowest count. M2 will examine class support by month, score dispersion, convergence, separation, slope and intercept stability, and sensitivity to unresolved labels. Compare two-parameter calibration with an intercept-only mapping on later development decisions, keeping those outcomes out of the fit. Set any minimum count and numerical stability criteria from development evidence before the final replay.
+**Calibration support and failure handling.** All 11 development calibration windows have both classes. January 2016 and January 2018 each have 210 confirmed events, the lowest count. M2 will examine class support by month, score dispersion, convergence, separation, slope and intercept stability, and sensitivity to unresolved labels. Compare two-parameter calibration with an intercept-only mapping on later development decisions, keeping those outcomes out of the fit. Set numerical tolerances and any justified support rule before the full candidate comparison. Check the rule during M2 and document any revision before M3. Event counts alone cannot establish stability.
 
 **M2 sensitivity to calibration labels.** Hold the base fit and its preprocessing fixed. Alongside the resolved-only mapping, refit the mapping on the same mature calibration dates under three scenarios. Assign unresolved collisions to positive and leave other unresolved labels out, assign all unresolved to negative, or assign all unresolved to positive. Compare parameter changes and log loss on the same later resolved development decisions. Record failed fits. These scenarios explore sensitivity of the fitted mapping. They do not bound the effect of refitting the entire pipeline. Keep the primary mapping unchanged.
 
-The proposed common fallback for a post-launch update is to skip both adaptive updates within the affected family and launch if either calibration fails. C retains its launch score and last accepted calibration. R retains its last accepted preprocessing, base model and matching calibration together. Never apply an old mapping to a newly fitted score. Log the cause and affected periods. Retry at the next scheduled update with the prescribed windows. At launch there is no prior pipeline to carry forward. Flag an unsupported launch separately and resolve the launch rule in M2. Freeze all failure rules before final evaluation.
+The proposed common fallback for a post-launch update is to skip both adaptive updates within the affected family and launch if either calibration fails. C retains its launch score and last accepted calibration. R retains its last accepted preprocessing, base model and matching calibration together. Never apply an old mapping to a newly fitted score. Log the cause and affected periods. Retry at the next scheduled update with the prescribed windows. At launch there is no prior pipeline to carry forward. Mark that family and launch unsupported if its initial fit fails. Report the coverage gap and do not substitute an intercept-only mapping. Stop the affected procedure for an integrity or chronology failure. Freeze all failure rules before final evaluation.
 
 **Interpretation.** C versus F isolates updating the probability mapping for a fixed score. R versus C measures the additional value of replacing the predictive pipeline and calibrating its output. This second contrast includes changes to rank, preprocessing and how readily the new scores calibrate. It cannot isolate ranking alone.
 
@@ -326,14 +340,14 @@ In M5, report each primary resolved contrast alongside full-cohort endpoints, un
 ### Checks that must pass
 
 1. One entry per loan. All follow-up months lie in the specified calendar window. Test month 24 versus month 25, early cures, payoffs, missing months and ambiguous exits.
-2. Training and calibration are disjoint and fully mature. Changing future outcomes cannot change earlier predictions, transformations or decisions.
+2. Training and calibration are disjoint and fully mature. For a fixed recipe, changing future outcomes cannot change earlier predictions, transformations or decisions. Changing other scoring loans cannot change a given frozen loan score.
 3. F, C and R give identical predictions at launch. Frozen artifacts remain unchanged across updates.
 4. C and R share calibration IDs, candidate IDs and scoring cutoffs. Compare all strategies on the same resolved outcomes.
 5. F and C preserve within-month ordering, valid AUC and fixed-share membership. Track numerical ties separately.
 6. The two log-loss improvements sum to the total. Portfolio totals reconcile to loan-level selections. A constant payoff ratio reproduces the corresponding threshold decisions.
 7. Enumerate all completions on small synthetic pools. Verify both endpoints for log loss, total value and selected rates. Test no unresolved cases, no resolved cases, exact prediction ties, opposite directions of disagreement, unequal selection sizes and zero denominators. Verify the width identities. A common fixed-share selection gives F and C identical scenario value under shared payoffs.
 
-Keep a release manifest, configuration and seed records, per-update data cutoffs, fitted model references, calibration parameters and a prediction ledger keyed by loan, decision month, launch, family and strategy. Store outcomes separately with their availability dates. Keep portfolio membership independent of later outcome availability. Public documentation and code are in English.
+Keep a release manifest, configuration and seed records, per-update data cutoffs, fitted model references, calibration parameters and a replay prediction ledger keyed by loan, decision month, launch, family, specification and strategy. For M2, use update, candidate and mapping identifiers instead of maintenance strategies and overlapping launch assignments. Store outcomes separately with their availability dates. Keep portfolio membership independent of later outcome availability. Public documentation and code are in English.
 
 ## 9. Milestones and completion criteria
 
@@ -341,12 +355,14 @@ Keep a release manifest, configuration and seed records, per-update data cutoffs
 |---|---|---|
 | M0 · Feasibility | Development-only audit of access, schema, linkage, loan age, outcome coverage, exits, event counts and release timing. | Identify viable windows and population. Resolve or quantify ambiguities before modeling. |
 | M1 · Analytical dataset | Reproducible entries, labels, availability dates, temporal splits and resolution profiles. | Reconcile counts and pass chronology and leakage checks. |
-| M2 · Predictive benchmark | Three model families with common launch calibration and temporal development comparisons. | Check mapping sensitivity and establish viable calibration windows. |
+| M2 · Predictive benchmark | Three primary procedures and a linear control across 11 fresh fits per configuration. | Verify calibration, sensitivity and coverage. Freeze one recipe per viable specification for M3. |
 | M3 · Temporal robustness | Historical launches, maintenance contrasts, drift diagnostics and paired log-loss bounds. | Explain performance changes and lock the update procedure. |
 | M4 · Decision analysis | Monthly policy comparison, switched-loan analysis and paired rate and scenario-value bounds. | Fix the primary policy, metrics and scenario assumptions. Sign off on the final protocol. |
 | M5 · Final evaluation | Reserved replay, robustness to unknown outcomes, limitations and a concise public README. | Answer each research question with supporting evidence or an explicit limit on inference. |
 
-**M0 outcome.** Proceed with revisions. The annual development samples support the revised calendar and population. M1 must reproduce the development reference totals of 978,156 eligible loans, 11,874 confirmed events, 964,739 negatives and 1,543 unresolved outcomes, plus USD 180,177,977,716.96 of reported entry UPB. Recompute from evidence and investigate discrepancies. Never force membership to match these totals. Keep labels, availability dates and features separate. Calibration stability and reserved support remain unverified.
+**Status at v0.4.** M0 supported development with the revised calendar. M1 reconciled 978,156 eligible loans, 11,874 confirmed events, 964,739 negatives and 1,543 unresolved outcomes, plus USD 180,177,977,716.96 of entry UPB. The 129 unique scoring months contain 537,925 eligible loans, including 5,761 events and 820 unresolved outcomes. M1 tested assessment with synthetic predictions only. No model performance, calibration stability or reserved support has been established.
+
+**Changes since v0.3.** This revision sets the three primary specifications, adds a linear control, defines the retrospective development comparison and clarifies age sensitivity and launch failure. The endpoint, information lag, cohort boundaries, maintenance contrasts, paired identification bounds and portfolio rules are unchanged.
 
 **V1 boundaries.** Defer separate PD/LGD/EAD models, survival and competing-risk models, reject inference, pricing, macroeconomic covariates, deep learning, production serving and adaptive update triggers. Use intercept-only calibration as a diagnostic and keep extra label delays optional.
 
