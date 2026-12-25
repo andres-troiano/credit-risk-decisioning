@@ -28,11 +28,16 @@ from credit_risk.m22_logistic import LogisticContractError, parse_predictor_row 
 from credit_risk.m22_scorecard import ScorecardError, parse_predictor_row as parse_scorecard
 from credit_risk.m23_lightgbm_features import LightGBMContractError, parse_predictor_row as parse_lightgbm
 from credit_risk.m24_calibration_run import scenario_labels
+from credit_risk.m02_io import write_json
+from credit_risk.m14_contract import RECONCILIATION_VERSION
 from credit_risk.m25_preflight import (
+    M1_CALIBRATION_REFERENCE,
     REQUIRED_DEVELOPMENT_RUN_ID,
     PreflightError,
     calendar_contract_summary,
+    calibration_reference_matches,
     comparable_scenario_support,
+    open_bulk_session,
     request_local_primary_counts,
     require_development_run_id,
     run_preflight_on_access,
@@ -252,6 +257,149 @@ def test_invalid_domains_distinguish_zero_missing_and_term_zero() -> None:
     assert misaligned["ok"] is False
 
 
+def _rewrite_run_id(tables: TemporalTables, run_id: str) -> TemporalTables:
+    def rewrite(rows):
+        out = []
+        for row in rows:
+            item = dict(row)
+            item["run_id"] = run_id
+            out.append(item)
+        return out
+
+    return TemporalTables(
+        candidates=rewrite(tables.candidates),
+        features=rewrite(tables.features),
+        outcomes=rewrite(tables.outcomes or []),
+        run_id=run_id,
+        index_version=tables.index_version,
+    )
+
+
+def _write_development_session(root: Path) -> None:
+    run_id = REQUIRED_DEVELOPMENT_RUN_ID
+    tables = _rewrite_run_id(_tables([("PIN1", "2015-01", "N", "40.00")]), run_id)
+    accepted = root / "data/interim/m0/accepted"
+    accepted.mkdir(parents=True, exist_ok=True)
+    from credit_risk.m13_contract import (
+        CANDIDATE_TABLE_FIELDS,
+        FEATURE_TABLE_FIELDS,
+        OUTCOME_TABLE_FIELDS,
+    )
+    from credit_risk.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
+    from credit_risk.m02_io import write_csv_gz
+    from credit_risk.inventory import sha256_file
+
+    index_row = {name: "" for name in ENTRY_INDEX_FIELDS}
+    index_row.update({"index_version": INDEX, "loan_identifier": "PIN1", "entry_month": "2015-01", "source_vintage": "2015"})
+    pop_row = {name: "" for name in POPULATION_VIEW_FIELDS}
+    pop_row.update({"index_version": INDEX, "loan_identifier": "PIN1", "entry_month": "2015-01"})
+    follow_row = {name: "" for name in FOLLOWUP_VIEW_FIELDS}
+    follow_row.update(
+        {
+            "index_version": INDEX,
+            "loan_identifier": "PIN1",
+            "entry_month": "2015-01",
+            "period": "2015-02",
+            "months_since_entry": "1",
+        }
+    )
+    write_csv_gz(accepted / "entry_index.csv.gz", ENTRY_INDEX_FIELDS, [index_row])
+    write_csv_gz(accepted / "population_view.csv.gz", POPULATION_VIEW_FIELDS, [pop_row])
+    write_csv_gz(accepted / "followup_view.csv.gz", FOLLOWUP_VIEW_FIELDS, [follow_row])
+    write_csv_gz(
+        accepted / "followup_coverage.csv.gz",
+        ("index_version", "loan_identifier", "entry_month", "n_followup_rows"),
+        [{"index_version": INDEX, "loan_identifier": "PIN1", "entry_month": "2015-01", "n_followup_rows": "1"}],
+    )
+    write_json(accepted / "run_manifest.json", {"run_id": run_id, "label": "full", "index_version": INDEX, "years_read": [2015]})
+    write_json(
+        root / "data/interim/m0/CURRENT.json",
+        {
+            "accepted_path": "data/interim/m0/accepted",
+            "run_id": run_id,
+            "index_version": INDEX,
+            "files": {
+                name: sha256_file(accepted / name)
+                for name in (
+                    "entry_index.csv.gz",
+                    "population_view.csv.gz",
+                    "followup_view.csv.gz",
+                    "followup_coverage.csv.gz",
+                    "run_manifest.json",
+                )
+            },
+        },
+    )
+    write_json(
+        root / "artifacts/m0_1/access_config.json",
+        {
+            "pretest_information_cutoff": "2020-12",
+            "extraction_allowance_months": 3,
+            "horizon_months": 24,
+            "latest_allowed_decision": "2018-09",
+            "followup_start_offset": 1,
+            "followup_end_offset": 24,
+        },
+    )
+    interim = root / "data/interim/m1" / run_id
+    write_csv_gz(interim / "candidates.csv.gz", CANDIDATE_TABLE_FIELDS, tables.candidates)
+    write_csv_gz(interim / "features.csv.gz", FEATURE_TABLE_FIELDS, tables.features)
+    write_csv_gz(interim / "outcomes.csv.gz", OUTCOME_TABLE_FIELDS, tables.outcomes or [])
+    write_json(interim / "run_manifest.json", {"dataset_version": "m1.1-entries-v1.1", "run_id": run_id, "index_version": INDEX})
+    write_json(
+        interim / "outcomes_manifest.json",
+        {
+            "dataset_version": "m1.2-outcomes-v1",
+            "interface_version": "m1.2-outcome-fn-v1",
+            "m11_dataset_version": "m1.1-entries-v1.1",
+            "run_id": run_id,
+            "index_version": INDEX,
+            "files": {
+                "m11_candidates_sha256": sha256_file(interim / "candidates.csv.gz"),
+                "m11_features_sha256": sha256_file(interim / "features.csv.gz"),
+            },
+        },
+    )
+    write_json(
+        root / "artifacts" / "m1_4" / run_id / "run_manifest.json",
+        {"run_id": run_id, "reconciliation_version": RECONCILIATION_VERSION, "ok": True},
+    )
+
+
+def test_bulk_session_end_recheck_detects_changed_pin_and_artifact(tmp_path: Path) -> None:
+    _write_development_session(tmp_path)
+    session, access, identity = open_bulk_session(tmp_path, REQUIRED_DEVELOPMENT_RUN_ID)
+    assert identity["run_id"] == REQUIRED_DEVELOPMENT_RUN_ID
+    assert isinstance(access.source, TemporalReader)
+    scored = access.monthly_scoring("2015-01")
+    assert [key.loan_identifier for key in scored.keys] == ["PIN1"]
+    session.recheck()
+
+    pointer = tmp_path / "data/interim/m0/CURRENT.json"
+    original_pointer = pointer.read_text()
+    pointer.write_text(original_pointer.replace(REQUIRED_DEVELOPMENT_RUN_ID, "20261224T180001Z_full"))
+    still_served = access.monthly_scoring("2015-01")
+    assert [key.loan_identifier for key in still_served.keys] == ["PIN1"]
+    with pytest.raises(TemporalAccessError, match="changed after pin"):
+        session.recheck()
+    pointer.write_text(original_pointer)
+    session.recheck()
+
+    from credit_risk.m13_contract import CANDIDATE_TABLE_FIELDS
+    from credit_risk.m02_io import write_csv_gz
+
+    candidate = dict(_rewrite_run_id(_tables([("PIN1", "2015-01", "N", "41.00")]), REQUIRED_DEVELOPMENT_RUN_ID).candidates[0])
+    write_csv_gz(
+        tmp_path / "data/interim/m1" / REQUIRED_DEVELOPMENT_RUN_ID / "candidates.csv.gz",
+        CANDIDATE_TABLE_FIELDS,
+        [candidate],
+    )
+    served_after_disk_change = access.monthly_scoring("2015-01")
+    assert [key.loan_identifier for key in served_after_disk_change.keys] == ["PIN1"]
+    with pytest.raises(TemporalAccessError, match="candidate identity"):
+        session.recheck()
+
+
 def test_changed_pin_is_rejected(tmp_path: Path) -> None:
     _write_m0_pin(tmp_path)
     tables = _tables([("PIN1", "2015-01", "N", "40.00")])
@@ -265,6 +413,29 @@ def test_changed_pin_is_rejected(tmp_path: Path) -> None:
         access.recheck()
     with pytest.raises(TemporalAccessError):
         TemporalAccess(tmp_path, expected_run_id=RUN)
+
+
+def test_calibration_reference_fails_on_genuine_mismatch() -> None:
+    expected = dict(M1_CALIBRATION_REFERENCE[2008])
+    observed = {
+        "eligible": expected["eligible"],
+        "E": expected["E"],
+        "N": expected["resolved"] - expected["E"],
+        "U": expected["U"],
+        "resolved": expected["resolved"],
+        "collisions": expected["collisions"],
+    }
+    assert calibration_reference_matches(observed, expected) is True
+    mismatched = dict(observed)
+    mismatched["E"] = expected["E"] + 1
+    assert calibration_reference_matches(mismatched, expected) is False
+    access = BenchmarkAccess(TemporalReader(_development_tables()))
+    payload = run_preflight_on_access(access, require_real_references=True)
+    assert payload["ok"] is False
+    assert payload["status"] == "BLOCKED"
+    update_2008 = next(row for row in payload["updates"] if row["update_year"] == 2008)
+    assert update_2008["reference_ok"] is False
+    assert update_2008["calibration"]["eligible"] != expected["eligible"]
 
 
 def test_calendar_membership_counts() -> None:

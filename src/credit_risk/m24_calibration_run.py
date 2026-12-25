@@ -604,31 +604,65 @@ def _raw_rows(keys: Sequence[KeyRow], margins: Sequence[float]) -> tuple[Applied
     return tuple(rows)
 
 
+class _Fenwick:
+    def __init__(self, size: int) -> None:
+        self._size = size
+        self._tree = [0] * (size + 1)
+
+    def add(self, index: int, delta: int = 1) -> None:
+        while index <= self._size:
+            self._tree[index] += delta
+            index += index & -index
+
+    def prefix(self, index: int) -> int:
+        total = 0
+        while index > 0:
+            total += self._tree[index]
+            index -= index & -index
+        return total
+
+
 def ranking_report(margins: Sequence[float], probabilities: Sequence[float]) -> dict[str, Any]:
     if len(margins) != len(probabilities):
         raise CalibrationRequestError("ranking inputs are not aligned")
+    checked = [require_m24_probability(value) for value in probabilities]
+    margin_values = [float(value) for value in margins]
+    by_margin: dict[float, list[float]] = {}
+    for margin, probability in zip(margin_values, checked, strict=True):
+        by_margin.setdefault(margin, []).append(probability)
+
     pre_existing_ties = 0
-    numerical_ties = 0
     reversals = 0
-    for i in range(len(margins)):
-        require_m24_probability(probabilities[i])
-        for j in range(i + 1, len(margins)):
-            left_margin = float(margins[i])
-            right_margin = float(margins[j])
-            left_p = float(probabilities[i])
-            right_p = float(probabilities[j])
-            if left_margin == right_margin:
-                pre_existing_ties += 1
-                if left_p != right_p:
-                    reversals += 1
-                continue
-            if left_p == right_p:
-                numerical_ties += 1
-            ordered = (left_margin < right_margin and left_p <= right_p) or (
-                left_margin > right_margin and left_p >= right_p
-            )
-            if not ordered:
-                reversals += 1
+    same_margin_same_probability = 0
+    for grouped in by_margin.values():
+        count = len(grouped)
+        pairs = count * (count - 1) // 2
+        pre_existing_ties += pairs
+        probability_counts: dict[float, int] = {}
+        for probability in grouped:
+            probability_counts[probability] = probability_counts.get(probability, 0) + 1
+        tied = sum(value * (value - 1) // 2 for value in probability_counts.values())
+        same_margin_same_probability += tied
+        reversals += pairs - tied
+
+    probability_counts = {}
+    for probability in checked:
+        probability_counts[probability] = probability_counts.get(probability, 0) + 1
+    same_probability_pairs = sum(value * (value - 1) // 2 for value in probability_counts.values())
+    numerical_ties = same_probability_pairs - same_margin_same_probability
+
+    unique_probabilities = sorted(probability_counts)
+    ranks = {probability: index + 1 for index, probability in enumerate(unique_probabilities)}
+    tree = _Fenwick(len(unique_probabilities))
+    seen = 0
+    for margin in sorted(by_margin):
+        grouped = by_margin[margin]
+        for probability in grouped:
+            # Rows already inserted have a strictly smaller original margin.
+            reversals += seen - tree.prefix(ranks[probability])
+        for probability in grouped:
+            tree.add(ranks[probability])
+            seen += 1
     return {
         "pre_existing_score_ties": pre_existing_ties,
         "numerical_ties": numerical_ties,

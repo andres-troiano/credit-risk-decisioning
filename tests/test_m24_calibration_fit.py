@@ -190,3 +190,84 @@ def test_nonconvergence_and_malformed_requests_are_distinct() -> None:
     recovered = fit_primary_logistic(scores, labels)
     assert recovered.slope > 0.0
     assert sigmoid(0.0) == pytest.approx(0.5)
+
+
+def _exhaustive_ranking(margins, probabilities):
+    pre_existing_ties = 0
+    numerical_ties = 0
+    reversals = 0
+    for i in range(len(margins)):
+        require_m24_probability(probabilities[i])
+        for j in range(i + 1, len(margins)):
+            left_margin = float(margins[i])
+            right_margin = float(margins[j])
+            left_p = float(probabilities[i])
+            right_p = float(probabilities[j])
+            if left_margin == right_margin:
+                pre_existing_ties += 1
+                if left_p != right_p:
+                    reversals += 1
+                continue
+            if left_p == right_p:
+                numerical_ties += 1
+            ordered = (left_margin < right_margin and left_p <= right_p) or (
+                left_margin > right_margin and left_p >= right_p
+            )
+            if not ordered:
+                reversals += 1
+    return {
+        "pre_existing_score_ties": pre_existing_ties,
+        "numerical_ties": numerical_ties,
+        "reversals": reversals,
+        "order_preserved": reversals == 0,
+    }
+
+
+def test_ranking_report_matches_exhaustive_pair_counts() -> None:
+    scores = [-1.5, -1.5, -0.2, 0.0, 0.4, 1.25, 40.0, -40.0]
+    labels = [0, 0, 1, 0, 1, 1, 1, 0]
+    fitted = fit_primary_logistic(scores, labels)
+    applied = [apply_primary_mapping(score, fitted.intercept, fitted.slope).predicted_probability for score in scores]
+    assert ranking_report(scores, applied) == _exhaustive_ranking(scores, applied)
+
+    collapsed = [
+        apply_primary_mapping(30.0, 0.0, 1.0).predicted_probability,
+        apply_primary_mapping(40.0, 0.0, 1.0).predicted_probability,
+        apply_primary_mapping(-1.0, 0.0, 1.0).predicted_probability,
+    ]
+    assert collapsed[0] == collapsed[1]
+    assert ranking_report([30.0, 40.0, -1.0], collapsed) == _exhaustive_ranking([30.0, 40.0, -1.0], collapsed)
+    assert ranking_report([30.0, 40.0, -1.0], collapsed)["numerical_ties"] >= 1
+
+    reversed_probs = [0.6, 0.4, 0.4, 0.8]
+    reversed_margins = [0.0, 1.0, 1.0, -1.0]
+    report = ranking_report(reversed_margins, reversed_probs)
+    assert report == _exhaustive_ranking(reversed_margins, reversed_probs)
+    assert report["reversals"] > 0
+    assert report["pre_existing_score_ties"] == 1
+
+    rng = np.random.default_rng(7)
+    for _ in range(25):
+        n = int(rng.integers(2, 40))
+        margins = rng.normal(size=n)
+        margins[: max(1, n // 5)] = margins[0]
+        probabilities = [
+            apply_primary_mapping(float(margin), 0.05, 1.1).predicted_probability for margin in margins
+        ]
+        order = rng.permutation(n)
+        shuffled_margins = [float(margins[i]) for i in order]
+        shuffled_probs = [probabilities[i] for i in order]
+        assert ranking_report(shuffled_margins, shuffled_probs) == _exhaustive_ranking(
+            shuffled_margins, shuffled_probs
+        )
+        january = ranking_report(shuffled_margins[: n // 2], shuffled_probs[: n // 2])
+        february = ranking_report(shuffled_margins[n // 2 :], shuffled_probs[n // 2 :])
+        assert january == _exhaustive_ranking(shuffled_margins[: n // 2], shuffled_probs[: n // 2])
+        assert february == _exhaustive_ranking(shuffled_margins[n // 2 :], shuffled_probs[n // 2 :])
+
+    with pytest.raises(CalibrationRequestError, match="aligned"):
+        ranking_report([0.0, 1.0], [0.4])
+    with pytest.raises(CalibrationRequestError, match="unsafeguarded"):
+        ranking_report([0.0, 1.0], [0.4, 1.0])
+    with pytest.raises(CalibrationRequestError, match="not finite"):
+        ranking_report([0.0], [math.nan])

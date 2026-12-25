@@ -377,6 +377,13 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="Independently expected accepted full-run identifier. Required for M2.5.",
     )
+    pilot_m25 = m25_sub.add_parser("pilot")
+    pilot_m25.add_argument("--root", default=".")
+    pilot_m25.add_argument(
+        "--expected-run-id",
+        required=True,
+        help="Independently expected accepted full-run identifier. Required for M2.5.",
+    )
 
     args = parser.parse_args(argv)
     root = _root(args.root)
@@ -636,8 +643,22 @@ def cmd_m14(root: Path, command: str, expected_run_id: str | None = None) -> int
 
 def cmd_m25(root: Path, command: str, expected_run_id: str | None = None) -> int:
     from credit_risk.m25_preflight import PreflightError, persist_preflight, run_m25_preflight
+    from credit_risk.m25_pilot import PilotError, run_m25_pilot
 
     try:
+        if command == "pilot":
+            payload = run_m25_pilot(root, expected_run_id=expected_run_id)
+            print(f"wrote {payload.get('output_dir')}")
+            print(f"status={payload['status']}")
+            if payload.get("cause"):
+                print(f"cause={payload['cause']}")
+            identity = payload.get("identity") or {}
+            if identity:
+                print(f"run_id={identity.get('run_id')}")
+            print(f"n_base_fits={payload.get('n_base_fits')}")
+            print(f"n_logical_predictions={payload.get('n_logical_predictions')}")
+            print(f"elapsed_seconds={payload.get('elapsed_seconds')}")
+            return 0 if payload.get("ok") else 1
         if command == "preflight":
             payload = run_m25_preflight(root, expected_run_id=expected_run_id)
             out_dir = persist_preflight(root, payload)
@@ -660,7 +681,7 @@ def cmd_m25(root: Path, command: str, expected_run_id: str | None = None) -> int
                 print(f"recommended_vocabulary={vocab.get('recommended_vocabulary')}")
             print(f"elapsed_seconds={payload.get('elapsed_seconds')}")
             return 0 if payload.get("ok") else 1
-    except PreflightError as exc:
+    except (PreflightError, PilotError) as exc:
         print(f"m25_error={exc}")
         return 1
     return 2

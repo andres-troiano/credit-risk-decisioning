@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import Any
 
 from credit_risk.m13_calendar import (
@@ -38,6 +39,7 @@ def development_updates() -> tuple[int, ...]:
     return years
 
 
+@lru_cache(maxsize=1)
 def unique_scoring_months() -> tuple[str, ...]:
     calendar = development_calendar()
     months = tuple(str(month) for month in calendar["scoring_months"])

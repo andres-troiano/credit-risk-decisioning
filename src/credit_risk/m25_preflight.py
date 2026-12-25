@@ -179,6 +179,11 @@ def inspect_m14_identity(root: Path, run_id: str) -> dict[str, Any]:
     }
 
 
+def calibration_reference_matches(observed: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
+    """Compare declared calibration fields only. Extra observed keys are ignored."""
+    return all(observed.get(field) == expected[field] for field in expected)
+
+
 def request_local_primary_counts(primary: FittingBatch) -> dict[str, Any]:
     included = len(primary.keys)
     positive = sum(1 for label in primary.labels if label == 1)
@@ -729,7 +734,7 @@ def run_preflight_on_access(
             reference_ok = True
             if require_real_references:
                 expected = M1_CALIBRATION_REFERENCE[year]
-                reference_ok = all(cal_counts[field] == expected[field] for field in expected)
+                reference_ok = calibration_reference_matches(cal_counts, expected)
                 if year == 2018:
                     reference_ok = (
                         reference_ok

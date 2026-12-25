@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from typing import Any
 
 from credit_risk.m13_contract import (
@@ -172,6 +173,7 @@ def structural_update_schedule(update_year: int) -> UpdateSchedule:
     )
 
 
+@lru_cache(maxsize=None)
 def authorized_update_schedule(update_year: int) -> UpdateSchedule:
     schedule = structural_update_schedule(update_year)
     if update_year not in DEVELOPMENT_UPDATES:
