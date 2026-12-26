@@ -1,12 +1,12 @@
 # When does retraining beat recalibration?
 
-*Credit Risk & Financial Decisioning · M3 temporal robustness · Development results v0.1 · 26 December 2026*
+*Credit Risk & Financial Decisioning · M3 temporal robustness · Development results v0.2 · 26 December 2026*
 
-Retraining reduced log loss relative to recalibration for all three models launched in 2008 and 2010. For the 2016 launch, recalibration won all three comparisons. Those conclusions survive every assignment of the unknown evaluation outcomes to the loans in this sample.
+Retraining reduced log loss relative to recalibration for all three models launched in 2008 and 2010. For the 2016 launch, recalibration won all three comparisons. Under the primary reporting schedule, those conclusions survive every assignment of the unknown evaluation outcomes to the loans in this sample.
 
 **The frozen model changes the interpretation.** Recalibration made predictions worse than leaving the launch system unchanged in 10 of 12 comparisons on resolved loans. Eight of those disadvantages persist under every admissible completion. A large advantage over recalibration can therefore coexist with little or no gain over doing nothing.
 
-## The comparison
+## The primary comparison
 
 Each mortgage enters once. The target is at least one occurrence of 90 or more days past due in the next 24 months under the [M1 outcome rules](m1_analytical_dataset_report.md). We kept the [corrected M2 recipes](m2_predictive_benchmark_report.md) for spline logistic regression (RCS-01), the WoE scorecard (WOE-01) and LightGBM (LGB-04).
 
@@ -48,7 +48,7 @@ All numbers below are **loss differences multiplied by 1,000**. The interval app
 | 2016 | WOE-01 | -1.005 | [-1.468, -0.825] | -1.492 | -2.497 |
 | 2016 | LGB-04 | -0.865 | [-1.299, -0.729] | +1.105 | +0.240 |
 
-R beat C in six comparisons under every completion. C beat R in four. For RCS-01 and WOE-01 launched in 2013, either could win. Against F, R won four comparisons, lost four and left four unresolved. Weighting months equally preserved all three pairs’ interval classifications. The linear logistic control also favored R in 2008 and C in 2016, with ambiguous comparisons in 2010 and 2013.
+R beat C in six comparisons under every completion. C beat R in four. For RCS-01 and WOE-01 launched in 2013, either could win. Against F, R won four comparisons, lost four and left four unresolved. For this primary schedule, weighting months equally preserved all three pairs’ interval classifications. The linear logistic control also favored R in 2008 and C in 2016, with ambiguous comparisons in 2010 and 2013.
 
 Two examples show why both the baseline and the magnitude matter.
 
@@ -75,4 +75,20 @@ F and C had identical within-month AUC. The contributions by entry age and DTI a
 
 An independent audit reproduced all 48 contrasts, including the linear control, at an absolute tolerance of 10⁻¹². Its overall verdict remains **qualified**. The recipes were chosen retrospectively on development data. The identification bounds address unknown evaluation labels with predictions fixed. They exclude sampling variability and changes in fitted models under other historical labels. No practical equivalence margin was set.
 
-The replay used one feedback schedule. It cannot tell us whether a longer reporting delay would have helped or hurt. M4 will examine whether the probability differences change portfolio membership and exposure. The reserved evaluation remains unopened.
+## What changes when labels arrive a year later?
+
+**On resolved loans, the same strategy won under both reporting schedules in all 12 launch–model comparisons.** The size of the advantage changed. The three models launched in 2008 all showed a smaller advantage for R. Those launched in 2010 all showed a larger one. For the 2016 launch, R narrowed the gap but C still had lower loss for all three models.
+
+We kept the same launch models, loans, target and evaluation cutoff. For subsequent January updates, we increased the reporting allowance from three to 15 months. With the 24-month outcome horizon, that raised the total wait from 27 to 39 months. The design anticipated this sensitivity. We chose to run it and specified the detailed contrasts after seeing the primary development results.
+
+Let **G** be the mean loss of C minus that of R at a given reporting lag. **H = G₁₅ − G₃** measures how much the extra delay shifts the comparison toward R. We bounded H directly, using the same hypothetical outcome for all four predictions on each unresolved loan. Subtracting two sets of endpoints could assign conflicting outcomes to the same loan.
+
+![Within each launch and recipe, the sign of the resolved retraining advantage stays the same under both reporting lags. Seven of the twelve loan-weighted bounds for the change lie above zero and five span zero.](figures/m3_reporting_delay.png)
+
+Seven full-maintenance H intervals were strictly positive and five spanned zero. These are dependent comparisons. Equal weighting by month preserved all 12 resolved signs of H. For the 2016 scorecard, the loan-weighted lower bound was just above zero and the equal-month bounds crossed zero.
+
+**A relative gain can accompany worse predictions.** For 2010 LightGBM, the additional delay increased resolved log loss by 1.551 for C and 0.833 for R, in units of 0.001. R therefore gained 0.718 relative to C even though both losses rose. For the 2016 scorecard, both losses fell. R improved more, yet C retained the lower loss.
+
+**The first update matters.** In months 13–24, the delayed procedures saw the original launch windows and both reproduced F on current loans. That makes G₁₅ zero and H equal to −G₃. For 2010 LightGBM, H was −4.800 in those months and +2.557 from month 25 onward, on the same scale. The full-period average combines those opposing movements. For 2016, only nine months remain after month 24.
+
+The bounds address missing outcomes for fixed predictions. This development comparison cannot establish the effect of faster feedback than the primary schedule or the economic value of an update. M4 will examine portfolio membership and exposure under the original schedule. The reserved evaluation remains unopened.
