@@ -28,6 +28,10 @@ PREPARE_VERSION = "m3.6a-prepare-v1"
 STAGE_VERSION = "m3.6a-stage-v1"
 ASSESS_VERSION = "m3.6a-assess-v1"
 CALENDAR_VERSION = "m3.6a-delayed-calendar-v1"
+ADAPTER_VERSION = "m3.6b-development-adapter-v1"
+VERIFY_VERSION = "m3.6b-outcome-free-verify-v1"
+SOURCE_SYNTHETIC = "synthetic"
+SOURCE_LIVE = "live"
 
 PRIMARY_LAG_MONTHS = 3
 DELAYED_LAG_MONTHS = 15
@@ -59,6 +63,21 @@ DEVELOPMENT_MAINTENANCE_MEMBERSHIPS = 684_982
 DEVELOPMENT_DELAYED_CR_ROWS = DEVELOPMENT_MAINTENANCE_MEMBERSHIPS * len(PRIMARY_ALIASES) * len(
     DELAYED_STRATEGIES
 )
+DEVELOPMENT_ORIGINAL_UNITS = 16
+DEVELOPMENT_ORIGINAL_PARTITIONS = 129
+DEVELOPMENT_ORIGINAL_ROWS = 10_619_448
+DEVELOPMENT_DELAYED_UNITS = len(DECLARED_LAUNCHES) * len(PRIMARY_ALIASES)
+DEVELOPMENT_LAUNCH_SLOTS = DEVELOPMENT_DELAYED_UNITS
+DEVELOPMENT_UPDATE_SLOTS = 42
+DEVELOPMENT_MAINTENANCE_LAUNCH_MONTHS = 165
+DEVELOPMENT_MAINTENANCE_CALENDAR_MONTHS = 117
+DEVELOPMENT_SHARED_MAINTENANCE_MONTHS = 48
+LIVE_LAUNCH_MEMBERSHIPS = {
+    2008: {"months_13_24": 51_491, "months_25_onward": 148_185, "total": 199_676, "delayed_rows": 1_198_056},
+    2010: {"months_13_24": 49_141, "months_25_onward": 147_441, "total": 196_582, "delayed_rows": 1_179_492},
+    2013: {"months_13_24": 49_647, "months_25_onward": 151_265, "total": 200_912, "delayed_rows": 1_205_472},
+    2016: {"months_13_24": 51_223, "months_25_onward": 36_589, "total": 87_812, "delayed_rows": 526_872},
+}
 
 MEAN_LOSS_ATOL = 1e-12
 WIDTH_ATOL = 1e-12
@@ -109,3 +128,43 @@ SEAL_FILENAME = "delayed_seal.json"
 SIDECAR_FILENAME = "delayed_seal.sha256"
 BIND_FILENAME = "stage_bind.json"
 FIT_INDEX_FILENAME = "fits/index.json"
+VERIFY_SUMMARY_FILENAME = "verify_summary.json"
+
+PRIMARY_CODE_FILES: tuple[str, ...] = (
+    "src/credit_risk/m13_access.py",
+    "src/credit_risk/m13_calendar.py",
+    "src/credit_risk/m13_contract.py",
+    "src/credit_risk/m21_identity.py",
+    "src/credit_risk/m25_manifest.py",
+    "src/credit_risk/m31_access.py",
+    "src/credit_risk/m31_contract.py",
+    "src/credit_risk/m31_identity.py",
+    "src/credit_risk/m31_seal.py",
+    "src/credit_risk/m31_state.py",
+    "src/credit_risk/m32_contract.py",
+    "src/credit_risk/m32_engine.py",
+    "src/credit_risk/m32_fit.py",
+    "src/credit_risk/m32_recipes.py",
+    "src/credit_risk/m33_contract.py",
+    "src/credit_risk/m33_eval.py",
+    "src/credit_risk/m33_metrics.py",
+    "src/credit_risk/m33_diagnostics.py",
+    "src/credit_risk/m34_contract.py",
+    "src/credit_risk/m34_access.py",
+    "src/credit_risk/m34_runner.py",
+    "src/credit_risk/m34.py",
+    "src/credit_risk/m34_dev.py",
+)
+EXTENSION_CODE_FILES: tuple[str, ...] = (
+    "src/credit_risk/m36_contract.py",
+    "src/credit_risk/m36_calendar.py",
+    "src/credit_risk/m36_access.py",
+    "src/credit_risk/m36_state.py",
+    "src/credit_risk/m36_engine.py",
+    "src/credit_risk/m36_identity.py",
+    "src/credit_risk/m36_seal.py",
+    "src/credit_risk/m36_eval.py",
+    "src/credit_risk/m36_metrics.py",
+    "src/credit_risk/m36_runner.py",
+    "src/credit_risk/m36_dev.py",
+)

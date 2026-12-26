@@ -251,6 +251,12 @@ class IncrementalDelayedSeal:
         (self.out_dir / SIDECAR_FILENAME).write_text(body["digest"] + "\n")
         return body
 
+    def abort(self) -> None:
+        for name in (SEAL_FILENAME, SIDECAR_FILENAME, BIND_FILENAME):
+            path = self.out_dir / name
+            if path.exists():
+                path.unlink()
+
 
 def verify_delayed_seal(
     *,
