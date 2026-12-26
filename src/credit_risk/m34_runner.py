@@ -367,14 +367,19 @@ def _assert_prepared_identity(config: Mapping[str, Any], session: PinnedSession)
         "source_kind",
         "index_version",
         "m11_dataset_version",
+        "m12_dataset_version",
+        "m12_interface_version",
         "candidate_sha256",
         "feature_sha256",
+        "outcome_sha256",
         "identity_digest",
     ):
-        if recorded.get(field) != current.get(field):
+        if recorded.get(field) in {None, ""} or recorded.get(field) != current.get(field):
             raise RunnerStop("pinned input identity does not match the prepared configuration")
-    if session.include_outcomes and recorded.get("outcome_sha256") != current.get("outcome_sha256"):
-        raise RunnerStop("pinned outcome identity does not match the prepared configuration")
+    if session.source_kind == SOURCE_LIVE:
+        for field in ("access_version", "calendar_version"):
+            if recorded.get(field) in {None, ""} or recorded.get(field) != current.get(field):
+                raise RunnerStop("pinned live calendar identity does not match the prepared configuration")
 
 
 def _assert_code_identity(config: Mapping[str, Any], code_root: Path | None) -> None:

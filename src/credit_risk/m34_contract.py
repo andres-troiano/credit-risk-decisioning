@@ -128,6 +128,7 @@ CODE_FILES: tuple[str, ...] = (
     "src/credit_risk/m34_access.py",
     "src/credit_risk/m34_runner.py",
     "src/credit_risk/m34.py",
+    "src/credit_risk/m34_dev.py",
 )
 
 SYNTHETIC_FIXTURE_DIRNAME = "synthetic_m1"

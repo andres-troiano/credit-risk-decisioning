@@ -21,6 +21,8 @@ from credit_risk.m13_access import (
     TrainingRequest,
 )
 from credit_risk.m13_contract import (
+    ACCESS_VERSION,
+    CALENDAR_VERSION,
     CANDIDATE_TABLE_FIELDS,
     DEVELOPMENT_ENTRY_MAX,
     DEVELOPMENT_ENTRY_MIN,
@@ -247,12 +249,19 @@ def open_pinned_session(
             "m12_interface_version": access.identity.get("m12_interface_version"),
             "candidate_sha256": access.identity.get("candidate_sha256"),
             "feature_sha256": access.identity.get("feature_sha256"),
-            "outcome_sha256": access.identity.get("outcome_sha256") if include_outcomes else None,
+            "outcome_sha256": access.identity.get("outcome_sha256"),
             "source_kind": SOURCE_LIVE,
+            "access_version": ACCESS_VERSION,
+            "calendar_version": CALENDAR_VERSION,
+            "development_entry_min": DEVELOPMENT_ENTRY_MIN,
+            "development_entry_max": DEVELOPMENT_ENTRY_MAX,
         }
+        identity["identity_digest"] = digest_payload(
+            {key: value for key, value in identity.items() if key != "identity_digest"}
+        )
         if identity["run_id"] != run_id:
             raise AccessError("live run identity does not match the independent pin")
-        _assert_versions(identity, include_outcomes=include_outcomes)
+        _assert_versions(identity, include_outcomes=True)
         session = PinnedSession(
             root=resolved,
             source_kind=SOURCE_LIVE,
@@ -262,6 +271,7 @@ def open_pinned_session(
             reader=access.reader,
             live_access=access,
         )
+        session.reader = RecheckingReader(access.reader.tables, session)
         session.recheck()
         return session
 
