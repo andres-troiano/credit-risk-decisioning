@@ -16,12 +16,17 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from credit_risk.m24_calibration import require_m24_probability
 from credit_risk.m31_access import control_months, is_control_month
+from credit_risk.m31_contract import PREDICTION_FIELDS, REPLAY_ALIASES, SAFEGUARD_VERSION
+from credit_risk.m31_seal import canonical_prediction_row
 from credit_risk.m41_calendar import reject_launch_month_before_read
 from credit_risk.m41_contract import (
     STRATEGIES,
     CandidateRecord,
     IntegrityError,
+    canonical_loan_key,
+    require_finite_margin,
     shortest_roundtrip_decimal,
 )
 from credit_risk.m41_select import (
@@ -264,6 +269,139 @@ def _shared_cell_from_rows(
     )
 
 
+@dataclass(frozen=True)
+class VerifiedPrediction:
+    loan_identifier: str
+    decision_month: str
+    launch: int
+    recipe: str
+    strategy: str
+    raw_margin: float
+    predicted_probability: float
+
+    def key(self) -> tuple[str, str]:
+        return (self.loan_identifier, self.decision_month)
+
+
+def parse_verified_prediction(row: Mapping[str, Any]) -> VerifiedPrediction:
+    """Consume a sealed M3 prediction. Uses stored raw_margin and safeguarded p."""
+    reject_forbidden_profile_fields(row)
+    missing = [name for name in PREDICTION_FIELDS if name not in row]
+    if missing:
+        raise ProfileError("verified prediction is missing required fields")
+    if "oriented_margin" in row and "raw_margin" not in row:
+        raise ProfileError("verified prediction must carry the sealed raw margin")
+    try:
+        canonical = canonical_prediction_row(row)
+        probability = require_m24_probability(canonical["predicted_probability"])
+    except Exception as exc:
+        raise IntegrityError("verified prediction failed the sealed M3 contract") from exc
+    return VerifiedPrediction(
+        loan_identifier=canonical_loan_key(canonical["loan_identifier"]),
+        decision_month=str(canonical["decision_month"]),
+        launch=int(canonical["launch"]),
+        recipe=str(canonical["recipe"]),
+        strategy=str(canonical["strategy"]),
+        raw_margin=require_finite_margin(canonical["raw_margin"]),
+        predicted_probability=probability,
+    )
+
+
+def _shared_cell_from_verified(
+    *,
+    rows: Sequence[VerifiedPrediction],
+    eligible_keys: Sequence[tuple[str, str]],
+    month: str,
+    launch: int,
+    recipe: str,
+) -> ControlCell:
+    expected = {(canonical_loan_key(loan), str(decision_month)) for loan, decision_month in eligible_keys}
+    if not expected:
+        raise ProfileError("control cell has incomplete support")
+    by_strategy: dict[str, dict[tuple[str, str], VerifiedPrediction]] = {strategy: {} for strategy in STRATEGIES}
+    for row in rows:
+        if row.launch != launch or row.recipe != recipe or row.decision_month != month:
+            continue
+        if row.strategy not in by_strategy:
+            raise IntegrityError("verified prediction strategy is not declared")
+        key = row.key()
+        if key in by_strategy[row.strategy]:
+            raise IntegrityError("verified prediction key is duplicated")
+        by_strategy[row.strategy][key] = row
+    for strategy in STRATEGIES:
+        if set(by_strategy[strategy]) != expected:
+            raise IntegrityError("verified prediction coverage does not match eligible keys")
+    ordered = tuple(sorted(expected, key=lambda item: item[0]))
+    identifiers = []
+    probabilities = []
+    for key in ordered:
+        f_row = by_strategy["F"][key]
+        c_row = by_strategy["C"][key]
+        r_row = by_strategy["R"][key]
+        if not (
+            f_row.raw_margin == c_row.raw_margin == r_row.raw_margin
+            and f_row.predicted_probability
+            == c_row.predicted_probability
+            == r_row.predicted_probability
+        ):
+            raise IntegrityError("control-year F/C/R margins and stored probabilities must match exactly")
+        identifiers.append(key[0])
+        probabilities.append(f_row.predicted_probability)
+    return ControlCell(
+        launch=launch,
+        decision_month=month,
+        recipe=recipe,
+        loan_identifiers=tuple(identifiers),
+        probabilities=tuple(probabilities),
+    )
+
+
+def extract_control_cells_from_verified_predictions(
+    raw_rows: Sequence[Mapping[str, Any]],
+    *,
+    month: str,
+    config: ProfileConfig,
+    eligible_keys: Sequence[tuple[str, str]],
+) -> tuple[ControlCell, ...]:
+    parsed_all = [parse_verified_prediction(row) for row in raw_rows]
+    units = {(row.launch, row.recipe) for row in parsed_all}
+    expected_units = {
+        (launch, recipe)
+        for launch in {row.launch for row in parsed_all}
+        for recipe in REPLAY_ALIASES
+    }
+    if units != expected_units:
+        raise ProfileError("verified month is missing a declared launch/recipe unit")
+    control_here = [
+        launch
+        for launch in config.launches
+        if any(row.launch == launch for row in parsed_all)
+        and is_control_month(launch, month)
+        and month in control_months(launch)[: config.control_month_count]
+    ]
+    if not control_here:
+        return ()
+    if len(control_here) != 1:
+        raise ProfileError("a calendar month cannot be a control month for two launches")
+    launch = control_here[0]
+    primary = [row for row in parsed_all if row.recipe in config.recipes and row.launch == launch]
+    cells = []
+    recipe_keys: list[tuple[str, ...]] = []
+    for recipe in config.recipes:
+        cell = _shared_cell_from_verified(
+            rows=primary,
+            eligible_keys=eligible_keys,
+            month=month,
+            launch=launch,
+            recipe=recipe,
+        )
+        recipe_keys.append(cell.loan_identifiers)
+        cells.append(cell)
+    if len(set(recipe_keys)) != 1:
+        raise ProfileError("candidate sets are inconsistent across recipes")
+    return tuple(cells)
+
+
 def extract_control_cells_from_month(
     raw_rows: Sequence[Mapping[str, Any]],
     *,
@@ -436,6 +574,18 @@ def _finalize_result(
     boundary_mean = sum(boundary_fractions, Fraction(0)) / len(boundary_fractions)
     distance = abs(achieved - config.target_reach)
     tie_count = sum(1 for reach in mean_reach if abs(reach - config.target_reach) == distance)
+    chosen_index = next(index for index, item in enumerate(grid) if item == tau)
+    adjacent = {
+        "previous_tau": None if chosen_index == 0 else format_fraction(grid[chosen_index - 1]),
+        "previous_mean_reach": None
+        if chosen_index == 0
+        else format_fraction(mean_reach[chosen_index - 1]),
+        "next_tau": None if chosen_index == len(grid) - 1 else format_fraction(grid[chosen_index + 1]),
+        "next_mean_reach": None
+        if chosen_index == len(grid) - 1
+        else format_fraction(mean_reach[chosen_index + 1]),
+        "n_grid_points_at_chosen_reach": sum(1 for reach in mean_reach if reach == achieved),
+    }
     return {
         "profile_version": PROFILE_VERSION,
         "frozen": False,
@@ -460,6 +610,7 @@ def _finalize_result(
             "distance_to_target": format_fraction(distance),
             "n_tau_with_equal_distance": tie_count,
             "tie_break": "lower_tau",
+            "adjacent": adjacent,
         },
         "dispersion": {
             "by_recipe": {
