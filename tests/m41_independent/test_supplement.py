@@ -1,6 +1,8 @@
 """Self-checks for the M4.1 numeric-semantics supplement.
 
 These tests must not import credit_risk or credit_risk.m41_*.
+Runtime independence is checked inside a fresh child interpreter so this
+file remains composable with production tests in one pytest process.
 """
 
 from __future__ import annotations
@@ -9,6 +11,8 @@ import ast
 import hashlib
 import json
 import math
+import os
+import subprocess
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -68,9 +72,71 @@ def _load_supplement() -> dict:
     return json.loads(SUPPLEMENT_JSON.read_text(encoding="utf-8"))
 
 
+def _child_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
+
+
+def _isolation_child_source(*, prohibited_import: str | None = None) -> str:
+    extra = ""
+    if prohibited_import is not None:
+        extra = f"import {prohibited_import}\n"
+    return f"""
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+HERE = Path({str(HERE)!r})
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+{extra}
+from supplement_oracle import (
+    absolute_limit_select,
+    declared_decimal,
+    floor_quota,
+    h6_inside,
+    scenario_value_select,
+)
+
+assert declared_decimal(0.015) == Decimal("0.015")
+assert floor_quota("0.82", 150) == 123
+assert absolute_limit_select(0.015, "0.015") is False
+assert scenario_value_select(0.015, "150", "9850") is False
+assert h6_inside("0.0108", "0.009") is True
+
+loaded = [
+    name
+    for name in sys.modules
+    if name == "credit_risk" or name.startswith("credit_risk.")
+]
+if loaded:
+    raise SystemExit("child loaded production modules: " + ",".join(sorted(loaded)))
+"""
+
+
+def _run_isolation_child(*, prohibited_import: str | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-c", _isolation_child_source(prohibited_import=prohibited_import)],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=_child_env(),
+        cwd=str(HERE),
+    )
+
+
 def test_runtime_does_not_load_production_modules() -> None:
-    loaded = [name for name in sys.modules if name == "credit_risk" or name.startswith("credit_risk.")]
-    assert loaded == []
+    result = _run_isolation_child()
+    assert result.returncode == 0, result.stderr or result.stdout
+    assert "production modules" not in (result.stderr + result.stdout)
+
+
+def test_child_isolation_fails_on_prohibited_import() -> None:
+    result = _run_isolation_child(prohibited_import="credit_risk")
+    assert result.returncode != 0
+    combined = result.stderr + result.stdout
+    assert "production modules" in combined or "credit_risk" in combined
 
 
 def test_supplement_sources_ban_production_imports() -> None:
