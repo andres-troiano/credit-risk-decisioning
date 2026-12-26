@@ -1,0 +1,2818 @@
+{
+  "production_code_consulted": false,
+  "contract_version": "m4.4-portfolio-assessment-v1",
+  "independent_directory": "tests/m44_independent/",
+  "tolerance": "1e-12",
+  "method": {
+    "pooling": "Sum additive E/N/U count and UPB cells, then recompute W from pooled selected totals.",
+    "rates": "Resolved contrast uses resolved selected denominators. Full bounds use full W and shared binary y per unresolved loan.",
+    "value": "B minus A on switched loans; unresolved added/dropped take min/max of v(0) and v(1).",
+    "classification": "Classify endpoints before presentation rounding with absolute tolerance 1e-12 about zero.",
+    "enumeration": "2^u shared completions on small unresolved cases confirm analytic extrema."
+  },
+  "cases": [
+    {
+      "id": "01_no_unresolved",
+      "title": "No unresolved loans",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-01",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 10,
+            "n_negatives": 80,
+            "n_unresolved": 0,
+            "upb_events": "1000",
+            "upb_negatives": "8000",
+            "upb_unresolved": "0"
+          },
+          "added": {
+            "n_events": 2,
+            "n_negatives": 8,
+            "n_unresolved": 0,
+            "upb_events": "200",
+            "upb_negatives": "800",
+            "upb_unresolved": "0"
+          },
+          "dropped": {
+            "n_events": 3,
+            "n_negatives": 7,
+            "n_unresolved": 0,
+            "upb_events": "300",
+            "upb_negatives": "700",
+            "upb_unresolved": "0"
+          },
+          "neither": {
+            "n_events": 5,
+            "n_negatives": 15,
+            "n_unresolved": 0,
+            "upb_events": "500",
+            "upb_negatives": "1500",
+            "upb_unresolved": "0"
+          }
+        },
+        "eligible": {
+          "n_events": 20,
+          "n_negatives": 110,
+          "n_unresolved": 0,
+          "upb_events": "2000",
+          "upb_negatives": "11000",
+          "upb_unresolved": "0"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 0,
+        "u_dropped_n": 0,
+        "u_added_upb": "0",
+        "u_dropped_upb": "0",
+        "near_switch_n": 20,
+        "far_switch_n": 0,
+        "near_switch_upb": "2000",
+        "far_switch_upb": "0",
+        "n_compared": 20,
+        "abs_p_move_sum": 0.04
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 10,
+            "n_negatives": 80,
+            "n_unresolved": 0,
+            "n_resolved": 90,
+            "n_eligible": 90,
+            "upb_events": "1000",
+            "upb_negatives": "8000",
+            "upb_unresolved": "0",
+            "upb_resolved": "9000",
+            "upb_eligible": "9000"
+          },
+          "added": {
+            "n_events": 2,
+            "n_negatives": 8,
+            "n_unresolved": 0,
+            "n_resolved": 10,
+            "n_eligible": 10,
+            "upb_events": "200",
+            "upb_negatives": "800",
+            "upb_unresolved": "0",
+            "upb_resolved": "1000",
+            "upb_eligible": "1000"
+          },
+          "dropped": {
+            "n_events": 3,
+            "n_negatives": 7,
+            "n_unresolved": 0,
+            "n_resolved": 10,
+            "n_eligible": 10,
+            "upb_events": "300",
+            "upb_negatives": "700",
+            "upb_unresolved": "0",
+            "upb_resolved": "1000",
+            "upb_eligible": "1000"
+          },
+          "neither": {
+            "n_events": 5,
+            "n_negatives": 15,
+            "n_unresolved": 0,
+            "n_resolved": 20,
+            "n_eligible": 20,
+            "upb_events": "500",
+            "upb_negatives": "1500",
+            "upb_unresolved": "0",
+            "upb_resolved": "2000",
+            "upb_eligible": "2000"
+          }
+        },
+        "eligible": {
+          "n_events": 20,
+          "n_negatives": 110,
+          "n_unresolved": 0,
+          "n_resolved": 130,
+          "n_eligible": 130,
+          "upb_events": "2000",
+          "upb_negatives": "11000",
+          "upb_unresolved": "0",
+          "upb_resolved": "13000",
+          "upb_eligible": "13000"
+        },
+        "selected_a": {
+          "n_events": 13,
+          "n_negatives": 87,
+          "n_unresolved": 0,
+          "n_resolved": 100,
+          "n_eligible": 100,
+          "upb_events": "1300",
+          "upb_negatives": "8700",
+          "upb_unresolved": "0",
+          "upb_resolved": "10000",
+          "upb_eligible": "10000"
+        },
+        "selected_b": {
+          "n_events": 12,
+          "n_negatives": 88,
+          "n_unresolved": 0,
+          "n_resolved": 100,
+          "n_eligible": 100,
+          "upb_events": "1200",
+          "upb_negatives": "8800",
+          "upb_unresolved": "0",
+          "upb_resolved": "10000",
+          "upb_eligible": "10000"
+        },
+        "skipped_a": {
+          "n_events": 7,
+          "n_negatives": 23,
+          "n_unresolved": 0,
+          "n_resolved": 30,
+          "n_eligible": 30,
+          "upb_events": "700",
+          "upb_negatives": "2300",
+          "upb_unresolved": "0",
+          "upb_resolved": "3000",
+          "upb_eligible": "3000"
+        },
+        "skipped_b": {
+          "n_events": 8,
+          "n_negatives": 22,
+          "n_unresolved": 0,
+          "n_resolved": 30,
+          "n_eligible": 30,
+          "upb_events": "800",
+          "upb_negatives": "2200",
+          "upb_unresolved": "0",
+          "upb_resolved": "3000",
+          "upb_eligible": "3000"
+        },
+        "gross_switches": 20,
+        "net_count_change": 0,
+        "added_upb": "1000",
+        "dropped_upb": "1000",
+        "net_upb_change": "0",
+        "mean_added_upb": "100",
+        "mean_dropped_upb": "100",
+        "n_eligible": 130,
+        "value_b_minus_a": {
+          "arm_a_resolved": "-120.7",
+          "arm_b_resolved": "-110.7",
+          "added_resolved": "-19.07",
+          "foregone_resolved": "-29.07",
+          "contrast_resolved": "10",
+          "contrast_lower": "10",
+          "contrast_upper": "10",
+          "width": "0",
+          "bps_resolved": "7.6923076923076923076923076923076923076923076923076923076923076923076923076923077",
+          "bps_lower": "7.6923076923076923076923076923076923076923076923076923076923076923076923076923077",
+          "bps_upper": "7.6923076923076923076923076923076923076923076923076923076923076923076923076923077",
+          "interval_class": "strictly_positive"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": "0.01",
+          "lower": "0.01",
+          "upper": "0.01",
+          "available": true,
+          "reason": null,
+          "W_a": 100,
+          "W_b": 100,
+          "interval_class": "strictly_positive"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": "0.01",
+          "lower": "0.01",
+          "upper": "0.01",
+          "available": true,
+          "reason": null,
+          "W_a": "10000",
+          "W_b": "10000",
+          "interval_class": "strictly_positive"
+        },
+        "base_decomposition": "10",
+        "h6": {
+          "near_switch_n": 20,
+          "far_switch_n": 0,
+          "near_switch_upb": "2000",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 20,
+          "mean_abs_p_move": "0.002"
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 0,
+          "n_completions": 1,
+          "lower": "0.01",
+          "upper": "0.01",
+          "uniform_zero": "0.01",
+          "uniform_one": "0.01",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 0,
+          "n_completions": 1,
+          "lower": "0.01",
+          "upper": "0.01",
+          "uniform_zero": "0.01",
+          "uniform_one": "0.01",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 0,
+          "n_completions": 1,
+          "lower": "10",
+          "upper": "10",
+          "uniform_zero": "10",
+          "uniform_one": "10",
+          "width": "0",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "02_all_unresolved",
+      "title": "All unresolved, resolved result undefined, full bounds defined",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-02",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 2,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "200"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 2,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "180"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 1,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "90"
+          },
+          "neither": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 3,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "270"
+          }
+        },
+        "eligible": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 8,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "740"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 2,
+        "u_dropped_n": 1,
+        "u_added_upb": "180",
+        "u_dropped_upb": "90",
+        "near_switch_n": 3,
+        "far_switch_n": 0,
+        "near_switch_upb": "270",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 2,
+            "n_resolved": 0,
+            "n_eligible": 2,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "200",
+            "upb_resolved": "0",
+            "upb_eligible": "200"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 2,
+            "n_resolved": 0,
+            "n_eligible": 2,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "180",
+            "upb_resolved": "0",
+            "upb_eligible": "180"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 1,
+            "n_resolved": 0,
+            "n_eligible": 1,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "90",
+            "upb_resolved": "0",
+            "upb_eligible": "90"
+          },
+          "neither": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 3,
+            "n_resolved": 0,
+            "n_eligible": 3,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "270",
+            "upb_resolved": "0",
+            "upb_eligible": "270"
+          }
+        },
+        "eligible": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 8,
+          "n_resolved": 0,
+          "n_eligible": 8,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "740",
+          "upb_resolved": "0",
+          "upb_eligible": "740"
+        },
+        "selected_a": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 3,
+          "n_resolved": 0,
+          "n_eligible": 3,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "290",
+          "upb_resolved": "0",
+          "upb_eligible": "290"
+        },
+        "selected_b": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 4,
+          "n_resolved": 0,
+          "n_eligible": 4,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "380",
+          "upb_resolved": "0",
+          "upb_eligible": "380"
+        },
+        "skipped_a": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 5,
+          "n_resolved": 0,
+          "n_eligible": 5,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "450",
+          "upb_resolved": "0",
+          "upb_eligible": "450"
+        },
+        "skipped_b": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 4,
+          "n_resolved": 0,
+          "n_eligible": 4,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "360",
+          "upb_resolved": "0",
+          "upb_eligible": "360"
+        },
+        "gross_switches": 3,
+        "net_count_change": 1,
+        "added_upb": "180",
+        "dropped_upb": "90",
+        "net_upb_change": "90",
+        "mean_added_upb": "90",
+        "mean_dropped_upb": "90",
+        "n_eligible": 8,
+        "value_b_minus_a": {
+          "arm_a_resolved": null,
+          "arm_b_resolved": null,
+          "added_resolved": null,
+          "foregone_resolved": null,
+          "contrast_resolved": null,
+          "contrast_lower": "-17.9163",
+          "contrast_upper": "9.0837",
+          "width": "27",
+          "bps_resolved": null,
+          "bps_lower": "-242.11216216216216216216216216216216216216216216216216216216216216216216216216216",
+          "bps_upper": "122.7527027027027027027027027027027027027027027027027027027027027027027027027027",
+          "interval_class": "straddling_zero"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": null,
+          "lower": "-0.5",
+          "upper": "0.5",
+          "available": true,
+          "reason": "zero_resolved_denominator",
+          "W_a": 3,
+          "W_b": 4,
+          "interval_class": "straddling_zero"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": null,
+          "lower": "-0.47368421052631578947368421052631578947368421052631578947368421052631578947368421",
+          "upper": "0.47368421052631578947368421052631578947368421052631578947368421052631578947368421",
+          "available": true,
+          "reason": "zero_resolved_denominator",
+          "W_a": "290",
+          "W_b": "380",
+          "interval_class": "straddling_zero"
+        },
+        "base_decomposition": null,
+        "h6": {
+          "near_switch_n": 3,
+          "far_switch_n": 0,
+          "near_switch_upb": "270",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 8,
+          "n_completions": 256,
+          "lower": "-0.5",
+          "upper": "0.5",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 8,
+          "n_completions": 256,
+          "lower": "-0.47368421052631578947368421052631578947368421052631578947368421052631578947368421",
+          "upper": "0.47368421052631578947368421052631578947368421052631578947368421052631578947368421",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 8,
+          "n_completions": 256,
+          "lower": "-17.9163",
+          "upper": "9.0837",
+          "uniform_zero": "0.0837",
+          "uniform_one": "-8.9163",
+          "width": "27",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "03_opposite_switches_unequal_denominators",
+      "title": "Opposite switches with unequal selected denominators",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-03",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 4,
+            "n_negatives": 16,
+            "n_unresolved": 0,
+            "upb_events": "400",
+            "upb_negatives": "1600",
+            "upb_unresolved": "0"
+          },
+          "added": {
+            "n_events": 1,
+            "n_negatives": 3,
+            "n_unresolved": 2,
+            "upb_events": "100",
+            "upb_negatives": "300",
+            "upb_unresolved": "200"
+          },
+          "dropped": {
+            "n_events": 2,
+            "n_negatives": 8,
+            "n_unresolved": 3,
+            "upb_events": "200",
+            "upb_negatives": "800",
+            "upb_unresolved": "300"
+          },
+          "neither": {
+            "n_events": 5,
+            "n_negatives": 20,
+            "n_unresolved": 1,
+            "upb_events": "500",
+            "upb_negatives": "2000",
+            "upb_unresolved": "100"
+          }
+        },
+        "eligible": {
+          "n_events": 12,
+          "n_negatives": 47,
+          "n_unresolved": 6,
+          "upb_events": "1200",
+          "upb_negatives": "4700",
+          "upb_unresolved": "600"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 2,
+        "u_dropped_n": 3,
+        "u_added_upb": "200",
+        "u_dropped_upb": "300",
+        "near_switch_n": 19,
+        "far_switch_n": 0,
+        "near_switch_upb": "1900",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 4,
+            "n_negatives": 16,
+            "n_unresolved": 0,
+            "n_resolved": 20,
+            "n_eligible": 20,
+            "upb_events": "400",
+            "upb_negatives": "1600",
+            "upb_unresolved": "0",
+            "upb_resolved": "2000",
+            "upb_eligible": "2000"
+          },
+          "added": {
+            "n_events": 1,
+            "n_negatives": 3,
+            "n_unresolved": 2,
+            "n_resolved": 4,
+            "n_eligible": 6,
+            "upb_events": "100",
+            "upb_negatives": "300",
+            "upb_unresolved": "200",
+            "upb_resolved": "400",
+            "upb_eligible": "600"
+          },
+          "dropped": {
+            "n_events": 2,
+            "n_negatives": 8,
+            "n_unresolved": 3,
+            "n_resolved": 10,
+            "n_eligible": 13,
+            "upb_events": "200",
+            "upb_negatives": "800",
+            "upb_unresolved": "300",
+            "upb_resolved": "1000",
+            "upb_eligible": "1300"
+          },
+          "neither": {
+            "n_events": 5,
+            "n_negatives": 20,
+            "n_unresolved": 1,
+            "n_resolved": 25,
+            "n_eligible": 26,
+            "upb_events": "500",
+            "upb_negatives": "2000",
+            "upb_unresolved": "100",
+            "upb_resolved": "2500",
+            "upb_eligible": "2600"
+          }
+        },
+        "eligible": {
+          "n_events": 12,
+          "n_negatives": 47,
+          "n_unresolved": 6,
+          "n_resolved": 59,
+          "n_eligible": 65,
+          "upb_events": "1200",
+          "upb_negatives": "4700",
+          "upb_unresolved": "600",
+          "upb_resolved": "5900",
+          "upb_eligible": "6500"
+        },
+        "selected_a": {
+          "n_events": 6,
+          "n_negatives": 24,
+          "n_unresolved": 3,
+          "n_resolved": 30,
+          "n_eligible": 33,
+          "upb_events": "600",
+          "upb_negatives": "2400",
+          "upb_unresolved": "300",
+          "upb_resolved": "3000",
+          "upb_eligible": "3300"
+        },
+        "selected_b": {
+          "n_events": 5,
+          "n_negatives": 19,
+          "n_unresolved": 2,
+          "n_resolved": 24,
+          "n_eligible": 26,
+          "upb_events": "500",
+          "upb_negatives": "1900",
+          "upb_unresolved": "200",
+          "upb_resolved": "2400",
+          "upb_eligible": "2600"
+        },
+        "skipped_a": {
+          "n_events": 6,
+          "n_negatives": 23,
+          "n_unresolved": 3,
+          "n_resolved": 29,
+          "n_eligible": 32,
+          "upb_events": "600",
+          "upb_negatives": "2300",
+          "upb_unresolved": "300",
+          "upb_resolved": "2900",
+          "upb_eligible": "3200"
+        },
+        "skipped_b": {
+          "n_events": 7,
+          "n_negatives": 28,
+          "n_unresolved": 4,
+          "n_resolved": 35,
+          "n_eligible": 39,
+          "upb_events": "700",
+          "upb_negatives": "2800",
+          "upb_unresolved": "400",
+          "upb_resolved": "3500",
+          "upb_eligible": "3900"
+        },
+        "gross_switches": 19,
+        "net_count_change": -7,
+        "added_upb": "600",
+        "dropped_upb": "1300",
+        "net_upb_change": "-700",
+        "mean_added_upb": "100",
+        "mean_dropped_upb": "100",
+        "n_eligible": 65,
+        "value_b_minus_a": {
+          "arm_a_resolved": "-57.21",
+          "arm_b_resolved": "-47.768",
+          "added_resolved": "-9.628",
+          "foregone_resolved": "-19.07",
+          "contrast_resolved": "9.442",
+          "contrast_lower": "-10.651",
+          "contrast_upper": "39.349",
+          "width": "50",
+          "bps_resolved": "16.003389830508474576271186440677966101694915254237288135593220338983050847457627",
+          "bps_lower": "-16.386153846153846153846153846153846153846153846153846153846153846153846153846154",
+          "bps_upper": "60.536923076923076923076923076923076923076923076923076923076923076923076923076923",
+          "interval_class": "straddling_zero"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": "-0.0083333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "lower": "-0.087412587412587412587412587412587412587412587412587412587412587412587412587412587",
+          "upper": "0.08041958041958041958041958041958041958041958041958041958041958041958041958041958",
+          "available": true,
+          "reason": null,
+          "W_a": 33,
+          "W_b": 26,
+          "interval_class": "straddling_zero"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": "-0.0083333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "lower": "-0.087412587412587412587412587412587412587412587412587412587412587412587412587412587",
+          "upper": "0.08041958041958041958041958041958041958041958041958041958041958041958041958041958",
+          "available": true,
+          "reason": null,
+          "W_a": "3300",
+          "W_b": "2600",
+          "interval_class": "straddling_zero"
+        },
+        "base_decomposition": "9.442",
+        "h6": {
+          "near_switch_n": 19,
+          "far_switch_n": 0,
+          "near_switch_upb": "1900",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 6,
+          "n_completions": 64,
+          "lower": "-0.087412587412587412587412587412587412587412587412587412587412587412587412587412587",
+          "upper": "0.08041958041958041958041958041958041958041958041958041958041958041958041958041958",
+          "uniform_zero": "-0.01048951048951048951048951048951048951048951048951048951048951048951048951048951",
+          "uniform_one": "0.0034965034965034965034965034965034965034965034965034965034965034965034965034965035",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 6,
+          "n_completions": 64,
+          "lower": "-0.087412587412587412587412587412587412587412587412587412587412587412587412587412587",
+          "upper": "0.08041958041958041958041958041958041958041958041958041958041958041958041958041958",
+          "uniform_zero": "-0.01048951048951048951048951048951048951048951048951048951048951048951048951048951",
+          "uniform_one": "0.0034965034965034965034965034965034965034965034965034965034965034965034965034965035",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 6,
+          "n_completions": 64,
+          "lower": "-10.651",
+          "upper": "39.349",
+          "uniform_zero": "9.349",
+          "uniform_one": "19.349",
+          "width": "50",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "04_common_unresolved_unequal_W",
+      "title": "Common unresolved selections that still affect rates because W_A != W_B",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-04",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 10,
+            "n_negatives": 40,
+            "n_unresolved": 10,
+            "upb_events": "1000",
+            "upb_negatives": "4000",
+            "upb_unresolved": "1000"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0"
+          },
+          "dropped": {
+            "n_events": 2,
+            "n_negatives": 8,
+            "n_unresolved": 0,
+            "upb_events": "200",
+            "upb_negatives": "800",
+            "upb_unresolved": "0"
+          },
+          "neither": {
+            "n_events": 4,
+            "n_negatives": 16,
+            "n_unresolved": 0,
+            "upb_events": "400",
+            "upb_negatives": "1600",
+            "upb_unresolved": "0"
+          }
+        },
+        "eligible": {
+          "n_events": 16,
+          "n_negatives": 64,
+          "n_unresolved": 10,
+          "upb_events": "1600",
+          "upb_negatives": "6400",
+          "upb_unresolved": "1000"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 0,
+        "u_dropped_n": 0,
+        "u_added_upb": "0",
+        "u_dropped_upb": "0",
+        "near_switch_n": 10,
+        "far_switch_n": 0,
+        "near_switch_upb": "1000",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 10,
+            "n_negatives": 40,
+            "n_unresolved": 10,
+            "n_resolved": 50,
+            "n_eligible": 60,
+            "upb_events": "1000",
+            "upb_negatives": "4000",
+            "upb_unresolved": "1000",
+            "upb_resolved": "5000",
+            "upb_eligible": "6000"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "n_resolved": 0,
+            "n_eligible": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0",
+            "upb_resolved": "0",
+            "upb_eligible": "0"
+          },
+          "dropped": {
+            "n_events": 2,
+            "n_negatives": 8,
+            "n_unresolved": 0,
+            "n_resolved": 10,
+            "n_eligible": 10,
+            "upb_events": "200",
+            "upb_negatives": "800",
+            "upb_unresolved": "0",
+            "upb_resolved": "1000",
+            "upb_eligible": "1000"
+          },
+          "neither": {
+            "n_events": 4,
+            "n_negatives": 16,
+            "n_unresolved": 0,
+            "n_resolved": 20,
+            "n_eligible": 20,
+            "upb_events": "400",
+            "upb_negatives": "1600",
+            "upb_unresolved": "0",
+            "upb_resolved": "2000",
+            "upb_eligible": "2000"
+          }
+        },
+        "eligible": {
+          "n_events": 16,
+          "n_negatives": 64,
+          "n_unresolved": 10,
+          "n_resolved": 80,
+          "n_eligible": 90,
+          "upb_events": "1600",
+          "upb_negatives": "6400",
+          "upb_unresolved": "1000",
+          "upb_resolved": "8000",
+          "upb_eligible": "9000"
+        },
+        "selected_a": {
+          "n_events": 12,
+          "n_negatives": 48,
+          "n_unresolved": 10,
+          "n_resolved": 60,
+          "n_eligible": 70,
+          "upb_events": "1200",
+          "upb_negatives": "4800",
+          "upb_unresolved": "1000",
+          "upb_resolved": "6000",
+          "upb_eligible": "7000"
+        },
+        "selected_b": {
+          "n_events": 10,
+          "n_negatives": 40,
+          "n_unresolved": 10,
+          "n_resolved": 50,
+          "n_eligible": 60,
+          "upb_events": "1000",
+          "upb_negatives": "4000",
+          "upb_unresolved": "1000",
+          "upb_resolved": "5000",
+          "upb_eligible": "6000"
+        },
+        "skipped_a": {
+          "n_events": 4,
+          "n_negatives": 16,
+          "n_unresolved": 0,
+          "n_resolved": 20,
+          "n_eligible": 20,
+          "upb_events": "400",
+          "upb_negatives": "1600",
+          "upb_unresolved": "0",
+          "upb_resolved": "2000",
+          "upb_eligible": "2000"
+        },
+        "skipped_b": {
+          "n_events": 6,
+          "n_negatives": 24,
+          "n_unresolved": 0,
+          "n_resolved": 30,
+          "n_eligible": 30,
+          "upb_events": "600",
+          "upb_negatives": "2400",
+          "upb_unresolved": "0",
+          "upb_resolved": "3000",
+          "upb_eligible": "3000"
+        },
+        "gross_switches": 10,
+        "net_count_change": -10,
+        "added_upb": "0",
+        "dropped_upb": "1000",
+        "net_upb_change": "-1000",
+        "mean_added_upb": null,
+        "mean_dropped_upb": "100",
+        "n_eligible": 90,
+        "value_b_minus_a": {
+          "arm_a_resolved": "-114.42",
+          "arm_b_resolved": "-95.35",
+          "added_resolved": "0",
+          "foregone_resolved": "-19.07",
+          "contrast_resolved": "19.07",
+          "contrast_lower": "19.07",
+          "contrast_upper": "19.07",
+          "width": "0",
+          "bps_resolved": "23.8375",
+          "bps_lower": "21.188888888888888888888888888888888888888888888888888888888888888888888888888889",
+          "bps_upper": "21.188888888888888888888888888888888888888888888888888888888888888888888888888889",
+          "interval_class": "strictly_positive"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": "0",
+          "lower": "-0.019047619047619047619047619047619047619047619047619047619047619047619047619047619",
+          "upper": "0.0047619047619047619047619047619047619047619047619047619047619047619047619047619048",
+          "available": true,
+          "reason": null,
+          "W_a": 70,
+          "W_b": 60,
+          "interval_class": "straddling_zero"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": "0",
+          "lower": "-0.019047619047619047619047619047619047619047619047619047619047619047619047619047619",
+          "upper": "0.0047619047619047619047619047619047619047619047619047619047619047619047619047619048",
+          "available": true,
+          "reason": null,
+          "W_a": "7000",
+          "W_b": "6000",
+          "interval_class": "straddling_zero"
+        },
+        "base_decomposition": "19.07",
+        "h6": {
+          "near_switch_n": 10,
+          "far_switch_n": 0,
+          "near_switch_upb": "1000",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 10,
+          "n_completions": 1024,
+          "lower": "-0.019047619047619047619047619047619047619047619047619047619047619047619047619047619",
+          "upper": "0.0047619047619047619047619047619047619047619047619047619047619047619047619047619048",
+          "uniform_zero": "0.0047619047619047619047619047619047619047619047619047619047619047619047619047619048",
+          "uniform_one": "-0.019047619047619047619047619047619047619047619047619047619047619047619047619047619",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 10,
+          "n_completions": 1024,
+          "lower": "-0.019047619047619047619047619047619047619047619047619047619047619047619047619047619",
+          "upper": "0.0047619047619047619047619047619047619047619047619047619047619047619047619047619048",
+          "uniform_zero": "0.0047619047619047619047619047619047619047619047619047619047619047619047619047619048",
+          "uniform_one": "-0.019047619047619047619047619047619047619047619047619047619047619047619047619047619",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 10,
+          "n_completions": 1024,
+          "lower": "19.07",
+          "upper": "19.07",
+          "uniform_zero": "19.07",
+          "uniform_one": "19.07",
+          "width": "0",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "05_fc_quota_identity",
+      "title": "F/C quota identity: value contrast zero and rate contrast zero",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "fixed_share",
+        "pair": "F_C",
+        "scenario_id": "base",
+        "decision_month": "2009-05",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 8,
+            "n_negatives": 32,
+            "n_unresolved": 5,
+            "upb_events": "800",
+            "upb_negatives": "3200",
+            "upb_unresolved": "500"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0"
+          },
+          "neither": {
+            "n_events": 6,
+            "n_negatives": 24,
+            "n_unresolved": 5,
+            "upb_events": "600",
+            "upb_negatives": "2400",
+            "upb_unresolved": "500"
+          }
+        },
+        "eligible": {
+          "n_events": 14,
+          "n_negatives": 56,
+          "n_unresolved": 10,
+          "upb_events": "1400",
+          "upb_negatives": "5600",
+          "upb_unresolved": "1000"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 0,
+        "u_dropped_n": 0,
+        "u_added_upb": "0",
+        "u_dropped_upb": "0",
+        "near_switch_n": 0,
+        "far_switch_n": 0,
+        "near_switch_upb": "0",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "fixed_share",
+        "pair": "F_C",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 8,
+            "n_negatives": 32,
+            "n_unresolved": 5,
+            "n_resolved": 40,
+            "n_eligible": 45,
+            "upb_events": "800",
+            "upb_negatives": "3200",
+            "upb_unresolved": "500",
+            "upb_resolved": "4000",
+            "upb_eligible": "4500"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "n_resolved": 0,
+            "n_eligible": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0",
+            "upb_resolved": "0",
+            "upb_eligible": "0"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "n_resolved": 0,
+            "n_eligible": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0",
+            "upb_resolved": "0",
+            "upb_eligible": "0"
+          },
+          "neither": {
+            "n_events": 6,
+            "n_negatives": 24,
+            "n_unresolved": 5,
+            "n_resolved": 30,
+            "n_eligible": 35,
+            "upb_events": "600",
+            "upb_negatives": "2400",
+            "upb_unresolved": "500",
+            "upb_resolved": "3000",
+            "upb_eligible": "3500"
+          }
+        },
+        "eligible": {
+          "n_events": 14,
+          "n_negatives": 56,
+          "n_unresolved": 10,
+          "n_resolved": 70,
+          "n_eligible": 80,
+          "upb_events": "1400",
+          "upb_negatives": "5600",
+          "upb_unresolved": "1000",
+          "upb_resolved": "7000",
+          "upb_eligible": "8000"
+        },
+        "selected_a": {
+          "n_events": 8,
+          "n_negatives": 32,
+          "n_unresolved": 5,
+          "n_resolved": 40,
+          "n_eligible": 45,
+          "upb_events": "800",
+          "upb_negatives": "3200",
+          "upb_unresolved": "500",
+          "upb_resolved": "4000",
+          "upb_eligible": "4500"
+        },
+        "selected_b": {
+          "n_events": 8,
+          "n_negatives": 32,
+          "n_unresolved": 5,
+          "n_resolved": 40,
+          "n_eligible": 45,
+          "upb_events": "800",
+          "upb_negatives": "3200",
+          "upb_unresolved": "500",
+          "upb_resolved": "4000",
+          "upb_eligible": "4500"
+        },
+        "skipped_a": {
+          "n_events": 6,
+          "n_negatives": 24,
+          "n_unresolved": 5,
+          "n_resolved": 30,
+          "n_eligible": 35,
+          "upb_events": "600",
+          "upb_negatives": "2400",
+          "upb_unresolved": "500",
+          "upb_resolved": "3000",
+          "upb_eligible": "3500"
+        },
+        "skipped_b": {
+          "n_events": 6,
+          "n_negatives": 24,
+          "n_unresolved": 5,
+          "n_resolved": 30,
+          "n_eligible": 35,
+          "upb_events": "600",
+          "upb_negatives": "2400",
+          "upb_unresolved": "500",
+          "upb_resolved": "3000",
+          "upb_eligible": "3500"
+        },
+        "gross_switches": 0,
+        "net_count_change": 0,
+        "added_upb": "0",
+        "dropped_upb": "0",
+        "net_upb_change": "0",
+        "mean_added_upb": null,
+        "mean_dropped_upb": null,
+        "n_eligible": 80,
+        "value_b_minus_a": {
+          "arm_a_resolved": "-76.28",
+          "arm_b_resolved": "-76.28",
+          "added_resolved": "0",
+          "foregone_resolved": "0",
+          "contrast_resolved": "0",
+          "contrast_lower": "0",
+          "contrast_upper": "0",
+          "width": "0",
+          "bps_resolved": "0",
+          "bps_lower": "0",
+          "bps_upper": "0",
+          "interval_class": "collapsed_zero"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": "0",
+          "lower": "0",
+          "upper": "0",
+          "available": true,
+          "reason": null,
+          "W_a": 45,
+          "W_b": 45,
+          "interval_class": "collapsed_zero"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": "0",
+          "lower": "0",
+          "upper": "0",
+          "available": true,
+          "reason": null,
+          "W_a": "4500",
+          "W_b": "4500",
+          "interval_class": "collapsed_zero"
+        },
+        "base_decomposition": "0",
+        "h6": {
+          "near_switch_n": 0,
+          "far_switch_n": 0,
+          "near_switch_upb": "0",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": null,
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 10,
+          "n_completions": 1024,
+          "lower": "0",
+          "upper": "0",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 10,
+          "n_completions": 1024,
+          "lower": "0",
+          "upper": "0",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 10,
+          "n_completions": 1024,
+          "lower": "0",
+          "upper": "0",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "width": "0",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "06_empty_selected_portfolio",
+      "title": "Empty selected portfolio: rates undefined, empty-selection value zero",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-06",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0"
+          },
+          "neither": {
+            "n_events": 7,
+            "n_negatives": 13,
+            "n_unresolved": 5,
+            "upb_events": "700",
+            "upb_negatives": "1300",
+            "upb_unresolved": "500"
+          }
+        },
+        "eligible": {
+          "n_events": 7,
+          "n_negatives": 13,
+          "n_unresolved": 5,
+          "upb_events": "700",
+          "upb_negatives": "1300",
+          "upb_unresolved": "500"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 0,
+        "u_dropped_n": 0,
+        "u_added_upb": "0",
+        "u_dropped_upb": "0",
+        "near_switch_n": 0,
+        "far_switch_n": 0,
+        "near_switch_upb": "0",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "n_resolved": 0,
+            "n_eligible": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0",
+            "upb_resolved": "0",
+            "upb_eligible": "0"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "n_resolved": 0,
+            "n_eligible": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0",
+            "upb_resolved": "0",
+            "upb_eligible": "0"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 0,
+            "n_resolved": 0,
+            "n_eligible": 0,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "0",
+            "upb_resolved": "0",
+            "upb_eligible": "0"
+          },
+          "neither": {
+            "n_events": 7,
+            "n_negatives": 13,
+            "n_unresolved": 5,
+            "n_resolved": 20,
+            "n_eligible": 25,
+            "upb_events": "700",
+            "upb_negatives": "1300",
+            "upb_unresolved": "500",
+            "upb_resolved": "2000",
+            "upb_eligible": "2500"
+          }
+        },
+        "eligible": {
+          "n_events": 7,
+          "n_negatives": 13,
+          "n_unresolved": 5,
+          "n_resolved": 20,
+          "n_eligible": 25,
+          "upb_events": "700",
+          "upb_negatives": "1300",
+          "upb_unresolved": "500",
+          "upb_resolved": "2000",
+          "upb_eligible": "2500"
+        },
+        "selected_a": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 0,
+          "n_resolved": 0,
+          "n_eligible": 0,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "0",
+          "upb_resolved": "0",
+          "upb_eligible": "0"
+        },
+        "selected_b": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 0,
+          "n_resolved": 0,
+          "n_eligible": 0,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "0",
+          "upb_resolved": "0",
+          "upb_eligible": "0"
+        },
+        "skipped_a": {
+          "n_events": 7,
+          "n_negatives": 13,
+          "n_unresolved": 5,
+          "n_resolved": 20,
+          "n_eligible": 25,
+          "upb_events": "700",
+          "upb_negatives": "1300",
+          "upb_unresolved": "500",
+          "upb_resolved": "2000",
+          "upb_eligible": "2500"
+        },
+        "skipped_b": {
+          "n_events": 7,
+          "n_negatives": 13,
+          "n_unresolved": 5,
+          "n_resolved": 20,
+          "n_eligible": 25,
+          "upb_events": "700",
+          "upb_negatives": "1300",
+          "upb_unresolved": "500",
+          "upb_resolved": "2000",
+          "upb_eligible": "2500"
+        },
+        "gross_switches": 0,
+        "net_count_change": 0,
+        "added_upb": "0",
+        "dropped_upb": "0",
+        "net_upb_change": "0",
+        "mean_added_upb": null,
+        "mean_dropped_upb": null,
+        "n_eligible": 25,
+        "value_b_minus_a": {
+          "arm_a_resolved": "0",
+          "arm_b_resolved": "0",
+          "added_resolved": "0",
+          "foregone_resolved": "0",
+          "contrast_resolved": "0",
+          "contrast_lower": "0",
+          "contrast_upper": "0",
+          "width": "0",
+          "bps_resolved": "0",
+          "bps_lower": "0",
+          "bps_upper": "0",
+          "interval_class": "collapsed_zero"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": null,
+          "lower": null,
+          "upper": null,
+          "available": false,
+          "reason": "empty_portfolio",
+          "W_a": 0,
+          "W_b": 0,
+          "interval_class": "undefined"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": null,
+          "lower": null,
+          "upper": null,
+          "available": false,
+          "reason": "empty_portfolio",
+          "W_a": "0",
+          "W_b": "0",
+          "interval_class": "undefined"
+        },
+        "base_decomposition": "0",
+        "h6": {
+          "near_switch_n": 0,
+          "far_switch_n": 0,
+          "near_switch_upb": "0",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": null,
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 5,
+          "n_completions": 0,
+          "lower": null,
+          "upper": null,
+          "uniform_zero": null,
+          "uniform_one": null,
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 5,
+          "n_completions": 0,
+          "lower": null,
+          "upper": null,
+          "uniform_zero": null,
+          "uniform_one": null,
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 5,
+          "n_completions": 32,
+          "lower": "0",
+          "upper": "0",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "width": "0",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "07_all_u_selected_portfolio",
+      "title": "All-U selected portfolio: resolved rates undefined, full incidence bounds defined",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-07",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 6,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "600"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 2,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "200"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 3,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "300"
+          },
+          "neither": {
+            "n_events": 4,
+            "n_negatives": 11,
+            "n_unresolved": 1,
+            "upb_events": "400",
+            "upb_negatives": "1100",
+            "upb_unresolved": "100"
+          }
+        },
+        "eligible": {
+          "n_events": 4,
+          "n_negatives": 11,
+          "n_unresolved": 12,
+          "upb_events": "400",
+          "upb_negatives": "1100",
+          "upb_unresolved": "1200"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 2,
+        "u_dropped_n": 3,
+        "u_added_upb": "200",
+        "u_dropped_upb": "300",
+        "near_switch_n": 5,
+        "far_switch_n": 0,
+        "near_switch_upb": "500",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 6,
+            "n_resolved": 0,
+            "n_eligible": 6,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "600",
+            "upb_resolved": "0",
+            "upb_eligible": "600"
+          },
+          "added": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 2,
+            "n_resolved": 0,
+            "n_eligible": 2,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "200",
+            "upb_resolved": "0",
+            "upb_eligible": "200"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 0,
+            "n_unresolved": 3,
+            "n_resolved": 0,
+            "n_eligible": 3,
+            "upb_events": "0",
+            "upb_negatives": "0",
+            "upb_unresolved": "300",
+            "upb_resolved": "0",
+            "upb_eligible": "300"
+          },
+          "neither": {
+            "n_events": 4,
+            "n_negatives": 11,
+            "n_unresolved": 1,
+            "n_resolved": 15,
+            "n_eligible": 16,
+            "upb_events": "400",
+            "upb_negatives": "1100",
+            "upb_unresolved": "100",
+            "upb_resolved": "1500",
+            "upb_eligible": "1600"
+          }
+        },
+        "eligible": {
+          "n_events": 4,
+          "n_negatives": 11,
+          "n_unresolved": 12,
+          "n_resolved": 15,
+          "n_eligible": 27,
+          "upb_events": "400",
+          "upb_negatives": "1100",
+          "upb_unresolved": "1200",
+          "upb_resolved": "1500",
+          "upb_eligible": "2700"
+        },
+        "selected_a": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 9,
+          "n_resolved": 0,
+          "n_eligible": 9,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "900",
+          "upb_resolved": "0",
+          "upb_eligible": "900"
+        },
+        "selected_b": {
+          "n_events": 0,
+          "n_negatives": 0,
+          "n_unresolved": 8,
+          "n_resolved": 0,
+          "n_eligible": 8,
+          "upb_events": "0",
+          "upb_negatives": "0",
+          "upb_unresolved": "800",
+          "upb_resolved": "0",
+          "upb_eligible": "800"
+        },
+        "skipped_a": {
+          "n_events": 4,
+          "n_negatives": 11,
+          "n_unresolved": 3,
+          "n_resolved": 15,
+          "n_eligible": 18,
+          "upb_events": "400",
+          "upb_negatives": "1100",
+          "upb_unresolved": "300",
+          "upb_resolved": "1500",
+          "upb_eligible": "1800"
+        },
+        "skipped_b": {
+          "n_events": 4,
+          "n_negatives": 11,
+          "n_unresolved": 4,
+          "n_resolved": 15,
+          "n_eligible": 19,
+          "upb_events": "400",
+          "upb_negatives": "1100",
+          "upb_unresolved": "400",
+          "upb_resolved": "1500",
+          "upb_eligible": "1900"
+        },
+        "gross_switches": 5,
+        "net_count_change": -1,
+        "added_upb": "200",
+        "dropped_upb": "300",
+        "net_upb_change": "-100",
+        "mean_added_upb": "100",
+        "mean_dropped_upb": "100",
+        "n_eligible": 27,
+        "value_b_minus_a": {
+          "arm_a_resolved": "0",
+          "arm_b_resolved": "0",
+          "added_resolved": "0",
+          "foregone_resolved": "0",
+          "contrast_resolved": "0",
+          "contrast_lower": "-20.093",
+          "contrast_upper": "29.907",
+          "width": "50",
+          "bps_resolved": "0",
+          "bps_lower": "-74.418518518518518518518518518518518518518518518518518518518518518518518518518519",
+          "bps_upper": "110.76666666666666666666666666666666666666666666666666666666666666666666666666667",
+          "interval_class": "straddling_zero"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": null,
+          "lower": "-0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "upper": "0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "available": true,
+          "reason": "zero_resolved_denominator",
+          "W_a": 9,
+          "W_b": 8,
+          "interval_class": "straddling_zero"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": null,
+          "lower": "-0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "upper": "0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "available": true,
+          "reason": "zero_resolved_denominator",
+          "W_a": "900",
+          "W_b": "800",
+          "interval_class": "straddling_zero"
+        },
+        "base_decomposition": "0",
+        "h6": {
+          "near_switch_n": 5,
+          "far_switch_n": 0,
+          "near_switch_upb": "500",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 12,
+          "n_completions": 4096,
+          "lower": "-0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "upper": "0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 12,
+          "n_completions": 4096,
+          "lower": "-0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "upper": "0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+          "uniform_zero": "0",
+          "uniform_one": "0",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 12,
+          "n_completions": 4096,
+          "lower": "-20.093",
+          "upper": "29.907",
+          "uniform_zero": "-0.093",
+          "uniform_one": "9.907",
+          "width": "50",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "08_base_decomposition_identity",
+      "title": "Base decomposition identity",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "WOE-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-08",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 6,
+            "n_negatives": 24,
+            "n_unresolved": 0,
+            "upb_events": "900",
+            "upb_negatives": "3600",
+            "upb_unresolved": "0"
+          },
+          "added": {
+            "n_events": 4,
+            "n_negatives": 6,
+            "n_unresolved": 0,
+            "upb_events": "800",
+            "upb_negatives": "1200",
+            "upb_unresolved": "0"
+          },
+          "dropped": {
+            "n_events": 1,
+            "n_negatives": 9,
+            "n_unresolved": 0,
+            "upb_events": "100",
+            "upb_negatives": "900",
+            "upb_unresolved": "0"
+          },
+          "neither": {
+            "n_events": 3,
+            "n_negatives": 7,
+            "n_unresolved": 0,
+            "upb_events": "300",
+            "upb_negatives": "700",
+            "upb_unresolved": "0"
+          }
+        },
+        "eligible": {
+          "n_events": 14,
+          "n_negatives": 46,
+          "n_unresolved": 0,
+          "upb_events": "2100",
+          "upb_negatives": "6400",
+          "upb_unresolved": "0"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 0,
+        "u_dropped_n": 0,
+        "u_added_upb": "0",
+        "u_dropped_upb": "0",
+        "near_switch_n": 20,
+        "far_switch_n": 0,
+        "near_switch_upb": "3000",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "WOE-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 6,
+            "n_negatives": 24,
+            "n_unresolved": 0,
+            "n_resolved": 30,
+            "n_eligible": 30,
+            "upb_events": "900",
+            "upb_negatives": "3600",
+            "upb_unresolved": "0",
+            "upb_resolved": "4500",
+            "upb_eligible": "4500"
+          },
+          "added": {
+            "n_events": 4,
+            "n_negatives": 6,
+            "n_unresolved": 0,
+            "n_resolved": 10,
+            "n_eligible": 10,
+            "upb_events": "800",
+            "upb_negatives": "1200",
+            "upb_unresolved": "0",
+            "upb_resolved": "2000",
+            "upb_eligible": "2000"
+          },
+          "dropped": {
+            "n_events": 1,
+            "n_negatives": 9,
+            "n_unresolved": 0,
+            "n_resolved": 10,
+            "n_eligible": 10,
+            "upb_events": "100",
+            "upb_negatives": "900",
+            "upb_unresolved": "0",
+            "upb_resolved": "1000",
+            "upb_eligible": "1000"
+          },
+          "neither": {
+            "n_events": 3,
+            "n_negatives": 7,
+            "n_unresolved": 0,
+            "n_resolved": 10,
+            "n_eligible": 10,
+            "upb_events": "300",
+            "upb_negatives": "700",
+            "upb_unresolved": "0",
+            "upb_resolved": "1000",
+            "upb_eligible": "1000"
+          }
+        },
+        "eligible": {
+          "n_events": 14,
+          "n_negatives": 46,
+          "n_unresolved": 0,
+          "n_resolved": 60,
+          "n_eligible": 60,
+          "upb_events": "2100",
+          "upb_negatives": "6400",
+          "upb_unresolved": "0",
+          "upb_resolved": "8500",
+          "upb_eligible": "8500"
+        },
+        "selected_a": {
+          "n_events": 7,
+          "n_negatives": 33,
+          "n_unresolved": 0,
+          "n_resolved": 40,
+          "n_eligible": 40,
+          "upb_events": "1000",
+          "upb_negatives": "4500",
+          "upb_unresolved": "0",
+          "upb_resolved": "5500",
+          "upb_eligible": "5500"
+        },
+        "selected_b": {
+          "n_events": 10,
+          "n_negatives": 30,
+          "n_unresolved": 0,
+          "n_resolved": 40,
+          "n_eligible": 40,
+          "upb_events": "1700",
+          "upb_negatives": "4800",
+          "upb_unresolved": "0",
+          "upb_resolved": "6500",
+          "upb_eligible": "6500"
+        },
+        "skipped_a": {
+          "n_events": 7,
+          "n_negatives": 13,
+          "n_unresolved": 0,
+          "n_resolved": 20,
+          "n_eligible": 20,
+          "upb_events": "1100",
+          "upb_negatives": "1900",
+          "upb_unresolved": "0",
+          "upb_resolved": "3000",
+          "upb_eligible": "3000"
+        },
+        "skipped_b": {
+          "n_events": 4,
+          "n_negatives": 16,
+          "n_unresolved": 0,
+          "n_resolved": 20,
+          "n_eligible": 20,
+          "upb_events": "400",
+          "upb_negatives": "1600",
+          "upb_unresolved": "0",
+          "upb_resolved": "2000",
+          "upb_eligible": "2000"
+        },
+        "gross_switches": 20,
+        "net_count_change": 0,
+        "added_upb": "2000",
+        "dropped_upb": "1000",
+        "net_upb_change": "1000",
+        "mean_added_upb": "200",
+        "mean_dropped_upb": "100",
+        "n_eligible": 60,
+        "value_b_minus_a": {
+          "arm_a_resolved": "-94.885",
+          "arm_b_resolved": "-163.955",
+          "added_resolved": "-78.14",
+          "foregone_resolved": "-9.07",
+          "contrast_resolved": "-69.07",
+          "contrast_lower": "-69.07",
+          "contrast_upper": "-69.07",
+          "width": "0",
+          "bps_resolved": "-81.258823529411764705882352941176470588235294117647058823529411764705882352941176",
+          "bps_lower": "-81.258823529411764705882352941176470588235294117647058823529411764705882352941176",
+          "bps_upper": "-81.258823529411764705882352941176470588235294117647058823529411764705882352941176",
+          "interval_class": "strictly_negative"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": "-0.075",
+          "lower": "-0.075",
+          "upper": "-0.075",
+          "available": true,
+          "reason": null,
+          "W_a": 40,
+          "W_b": 40,
+          "interval_class": "strictly_negative"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": "-0.07972027972027972027972027972027972027972027972027972027972027972027972027972028",
+          "lower": "-0.07972027972027972027972027972027972027972027972027972027972027972027972027972028",
+          "upper": "-0.07972027972027972027972027972027972027972027972027972027972027972027972027972028",
+          "available": true,
+          "reason": null,
+          "W_a": "5500",
+          "W_b": "6500",
+          "interval_class": "strictly_negative"
+        },
+        "base_decomposition": "-69.07",
+        "h6": {
+          "near_switch_n": 20,
+          "far_switch_n": 0,
+          "near_switch_upb": "3000",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 0,
+          "n_completions": 1,
+          "lower": "-0.075",
+          "upper": "-0.075",
+          "uniform_zero": "-0.075",
+          "uniform_one": "-0.075",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 0,
+          "n_completions": 1,
+          "lower": "-0.07972027972027972027972027972027972027972027972027972027972027972027972027972028",
+          "upper": "-0.07972027972027972027972027972027972027972027972027972027972027972027972027972028",
+          "uniform_zero": "-0.07972027972027972027972027972027972027972027972027972027972027972027972027972028",
+          "uniform_one": "-0.07972027972027972027972027972027972027972027972027972027972027972027972027972028",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 0,
+          "n_completions": 1,
+          "lower": "-69.07",
+          "upper": "-69.07",
+          "uniform_zero": "-69.07",
+          "uniform_one": "-69.07",
+          "width": "0",
+          "matches_analytic": true
+        }
+      }
+    },
+    {
+      "id": "09_pooled_months_recompute_W",
+      "title": "Pooled months whose rate W must be recomputed from totals, not from monthly endpoints",
+      "pool": true,
+      "input": {
+        "cells": [
+          {
+            "launch": 2008,
+            "recipe": "LGB-04",
+            "policy_id": "absolute_risk_limit",
+            "pair": "C_R",
+            "scenario_id": "base",
+            "decision_month": "2009-01",
+            "calendar_year": 2009,
+            "control": false,
+            "groups": {
+              "both": {
+                "n_events": 1,
+                "n_negatives": 7,
+                "n_unresolved": 2,
+                "upb_events": "100",
+                "upb_negatives": "700",
+                "upb_unresolved": "200"
+              },
+              "added": {
+                "n_events": 1,
+                "n_negatives": 1,
+                "n_unresolved": 1,
+                "upb_events": "80",
+                "upb_negatives": "80",
+                "upb_unresolved": "40"
+              },
+              "dropped": {
+                "n_events": 0,
+                "n_negatives": 2,
+                "n_unresolved": 1,
+                "upb_events": "0",
+                "upb_negatives": "160",
+                "upb_unresolved": "50"
+              },
+              "neither": {
+                "n_events": 1,
+                "n_negatives": 3,
+                "n_unresolved": 1,
+                "upb_events": "90",
+                "upb_negatives": "270",
+                "upb_unresolved": "60"
+              }
+            },
+            "eligible": {
+              "n_events": 3,
+              "n_negatives": 13,
+              "n_unresolved": 5,
+              "upb_events": "270",
+              "upb_negatives": "1210",
+              "upb_unresolved": "350"
+            },
+            "gain_per_upb": "0.00093",
+            "loss_per_upb": "0.09907",
+            "u_added_n": 1,
+            "u_dropped_n": 1,
+            "u_added_upb": "40",
+            "u_dropped_upb": "50",
+            "near_switch_n": 6,
+            "far_switch_n": 0,
+            "near_switch_upb": "410",
+            "far_switch_upb": "0",
+            "n_compared": 0,
+            "abs_p_move_sum": 0.0
+          },
+          {
+            "launch": 2008,
+            "recipe": "LGB-04",
+            "policy_id": "absolute_risk_limit",
+            "pair": "C_R",
+            "scenario_id": "base",
+            "decision_month": "2009-02",
+            "calendar_year": 2009,
+            "control": false,
+            "groups": {
+              "both": {
+                "n_events": 8,
+                "n_negatives": 40,
+                "n_unresolved": 4,
+                "upb_events": "1600",
+                "upb_negatives": "8000",
+                "upb_unresolved": "800"
+              },
+              "added": {
+                "n_events": 0,
+                "n_negatives": 4,
+                "n_unresolved": 2,
+                "upb_events": "0",
+                "upb_negatives": "400",
+                "upb_unresolved": "200"
+              },
+              "dropped": {
+                "n_events": 6,
+                "n_negatives": 10,
+                "n_unresolved": 3,
+                "upb_events": "900",
+                "upb_negatives": "1500",
+                "upb_unresolved": "450"
+              },
+              "neither": {
+                "n_events": 5,
+                "n_negatives": 15,
+                "n_unresolved": 2,
+                "upb_events": "700",
+                "upb_negatives": "2100",
+                "upb_unresolved": "280"
+              }
+            },
+            "eligible": {
+              "n_events": 19,
+              "n_negatives": 69,
+              "n_unresolved": 11,
+              "upb_events": "3200",
+              "upb_negatives": "12000",
+              "upb_unresolved": "1730"
+            },
+            "gain_per_upb": "0.00093",
+            "loss_per_upb": "0.09907",
+            "u_added_n": 2,
+            "u_dropped_n": 3,
+            "u_added_upb": "200",
+            "u_dropped_upb": "450",
+            "near_switch_n": 25,
+            "far_switch_n": 0,
+            "near_switch_upb": "3450",
+            "far_switch_upb": "0",
+            "n_compared": 0,
+            "abs_p_move_sum": 0.0
+          }
+        ]
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "LGB-04",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 9,
+            "n_negatives": 47,
+            "n_unresolved": 6,
+            "n_resolved": 56,
+            "n_eligible": 62,
+            "upb_events": "1700",
+            "upb_negatives": "8700",
+            "upb_unresolved": "1000",
+            "upb_resolved": "10400",
+            "upb_eligible": "11400"
+          },
+          "added": {
+            "n_events": 1,
+            "n_negatives": 5,
+            "n_unresolved": 3,
+            "n_resolved": 6,
+            "n_eligible": 9,
+            "upb_events": "80",
+            "upb_negatives": "480",
+            "upb_unresolved": "240",
+            "upb_resolved": "560",
+            "upb_eligible": "800"
+          },
+          "dropped": {
+            "n_events": 6,
+            "n_negatives": 12,
+            "n_unresolved": 4,
+            "n_resolved": 18,
+            "n_eligible": 22,
+            "upb_events": "900",
+            "upb_negatives": "1660",
+            "upb_unresolved": "500",
+            "upb_resolved": "2560",
+            "upb_eligible": "3060"
+          },
+          "neither": {
+            "n_events": 6,
+            "n_negatives": 18,
+            "n_unresolved": 3,
+            "n_resolved": 24,
+            "n_eligible": 27,
+            "upb_events": "790",
+            "upb_negatives": "2370",
+            "upb_unresolved": "340",
+            "upb_resolved": "3160",
+            "upb_eligible": "3500"
+          }
+        },
+        "eligible": {
+          "n_events": 22,
+          "n_negatives": 82,
+          "n_unresolved": 16,
+          "n_resolved": 104,
+          "n_eligible": 120,
+          "upb_events": "3470",
+          "upb_negatives": "13210",
+          "upb_unresolved": "2080",
+          "upb_resolved": "16680",
+          "upb_eligible": "18760"
+        },
+        "selected_a": {
+          "n_events": 15,
+          "n_negatives": 59,
+          "n_unresolved": 10,
+          "n_resolved": 74,
+          "n_eligible": 84,
+          "upb_events": "2600",
+          "upb_negatives": "10360",
+          "upb_unresolved": "1500",
+          "upb_resolved": "12960",
+          "upb_eligible": "14460"
+        },
+        "selected_b": {
+          "n_events": 10,
+          "n_negatives": 52,
+          "n_unresolved": 9,
+          "n_resolved": 62,
+          "n_eligible": 71,
+          "upb_events": "1780",
+          "upb_negatives": "9180",
+          "upb_unresolved": "1240",
+          "upb_resolved": "10960",
+          "upb_eligible": "12200"
+        },
+        "skipped_a": {
+          "n_events": 7,
+          "n_negatives": 23,
+          "n_unresolved": 6,
+          "n_resolved": 30,
+          "n_eligible": 36,
+          "upb_events": "870",
+          "upb_negatives": "2850",
+          "upb_unresolved": "580",
+          "upb_resolved": "3720",
+          "upb_eligible": "4300"
+        },
+        "skipped_b": {
+          "n_events": 12,
+          "n_negatives": 30,
+          "n_unresolved": 7,
+          "n_resolved": 42,
+          "n_eligible": 49,
+          "upb_events": "1690",
+          "upb_negatives": "4030",
+          "upb_unresolved": "840",
+          "upb_resolved": "5720",
+          "upb_eligible": "6560"
+        },
+        "gross_switches": 31,
+        "net_count_change": -13,
+        "added_upb": "800",
+        "dropped_upb": "3060",
+        "net_upb_change": "-2260",
+        "mean_added_upb": "88.888888888888888888888888888888888888888888888888888888888888888888888888888889",
+        "mean_dropped_upb": "139.09090909090909090909090909090909090909090909090909090909090909090909090909091",
+        "n_eligible": 120,
+        "value_b_minus_a": {
+          "arm_a_resolved": "-247.9472",
+          "arm_b_resolved": "-167.8072",
+          "added_resolved": "-7.4792",
+          "foregone_resolved": "-87.6192",
+          "contrast_resolved": "80.14",
+          "contrast_lower": "55.8982",
+          "contrast_upper": "129.8982",
+          "width": "74",
+          "bps_resolved": "48.045563549160671462829736211031175059952038369304556354916067146282973621103118",
+          "bps_lower": "29.796481876332622601279317697228144989339019189765458422174840085287846481876333",
+          "bps_upper": "69.2421108742004264392324093816631130063965884861407249466950959488272921108742",
+          "interval_class": "strictly_positive"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": "0.041412380122057541412380122057541412380122057541412380122057541412380122057541412",
+          "lower": "-0.01760563380281690140845070422535211267605633802816901408450704225352112676056338",
+          "upper": "0.085345405767940979208584842387659289067739771965124077800134138162307176391683434",
+          "available": true,
+          "reason": null,
+          "W_a": 84,
+          "W_b": 71,
+          "interval_class": "straddling_zero"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": "0.038208524826529692709741371541858159863026043074704875191493196359376408038208525",
+          "lower": "0.0014216719951023739881640704713965036392082171280865247262091014216719951023739882",
+          "upper": "0.068482869646055823866857129900460286148334580414030791556129968482869646055823867",
+          "available": true,
+          "reason": null,
+          "W_a": "14460",
+          "W_b": "12200",
+          "interval_class": "strictly_positive"
+        },
+        "base_decomposition": "80.14",
+        "h6": {
+          "near_switch_n": 31,
+          "far_switch_n": 0,
+          "near_switch_upb": "3860",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 16,
+          "n_completions": 65536,
+          "lower": "-0.01760563380281690140845070422535211267605633802816901408450704225352112676056338",
+          "upper": "0.085345405767940979208584842387659289067739771965124077800134138162307176391683434",
+          "uniform_zero": "0.037726358148893360160965794768611670020120724346076458752515090543259557344064386",
+          "uniform_one": "0.030013413816230717639168343393695506371562709590878604963112005365526492287055667",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 16,
+          "n_completions": 65536,
+          "lower": "0.0014216719951023739881640704713965036392082171280865247262091014216719951023739882",
+          "upper": "0.068482869646055823866857129900460286148334580414030791556129968482869646055823867",
+          "uniform_zero": "0.033904723034714191778337074575425708001723238781942271500804933904723034714191778",
+          "uniform_one": "0.035999818606444006076684125796431081785819558760175044781534135999818606444006077",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 16,
+          "n_completions": 65536,
+          "lower": "55.8982",
+          "upper": "129.8982",
+          "uniform_zero": "79.8982",
+          "uniform_one": "105.8982",
+          "width": "74",
+          "matches_analytic": true
+        }
+      },
+      "monthly_endpoints": [
+        {
+          "decision_month": "2009-01",
+          "rate_count_a_minus_b": {
+            "resolved": "-0.1",
+            "lower": "-0.15384615384615384615384615384615384615384615384615384615384615384615384615384615",
+            "upper": "0",
+            "available": true,
+            "reason": null,
+            "W_a": 13,
+            "W_b": 13,
+            "interval_class": "touching_zero"
+          },
+          "rate_upb_a_minus_b": {
+            "resolved": "-0.083333333333333333333333333333333333333333333333333333333333333333333333333333333",
+            "lower": "-0.10206611570247933884297520661157024793388429752066115702479338842975206611570248",
+            "upper": "-0.02603305785123966942148760330578512396694214876033057851239669421487603305785124",
+            "available": true,
+            "reason": null,
+            "W_a": "1210",
+            "W_b": "1200",
+            "interval_class": "strictly_negative"
+          }
+        },
+        {
+          "decision_month": "2009-02",
+          "rate_count_a_minus_b": {
+            "resolved": "0.064903846153846153846153846153846153846153846153846153846153846153846153846153846",
+            "lower": "0.012141816415735794074793589120932491500728508984944147644487615347255949490043711",
+            "upper": "0.10150558523555123846527440505099562894609033511413307430791646430305973773676542",
+            "available": true,
+            "reason": null,
+            "W_a": 71,
+            "W_b": 58,
+            "interval_class": "strictly_positive"
+          },
+          "rate_upb_a_minus_b": {
+            "resolved": "0.048333333333333333333333333333333333333333333333333333333333333333333333333333333",
+            "lower": "0.012692967409948542024013722126929674099485420240137221269296740994854202401372213",
+            "upper": "0.077186963979416809605488850771869639794168096054888507718696397941680960548885077",
+            "available": true,
+            "reason": null,
+            "W_a": "13250",
+            "W_b": "11000",
+            "interval_class": "strictly_positive"
+          }
+        }
+      ],
+      "pooling_check": {
+        "unweighted_average_monthly_count_resolved": "-0.017548076923076923076923076923076923076923076923076923076923076923076923076923077",
+        "pooled_count_resolved": "0.041412380122057541412380122057541412380122057541412380122057541412380122057541412",
+        "averaging_monthly_endpoints_equals_pooled": false,
+        "pooled_W_count_a": 84,
+        "pooled_W_count_b": 71
+      }
+    },
+    {
+      "id": "10_uniform_assignment_misses_extremum",
+      "title": "Uniform all-zero or all-one unresolved assignment that misses at least one true extremum",
+      "pool": false,
+      "input": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "decision_month": "2009-09",
+        "calendar_year": 2009,
+        "control": false,
+        "groups": {
+          "both": {
+            "n_events": 2,
+            "n_negatives": 6,
+            "n_unresolved": 1,
+            "upb_events": "200",
+            "upb_negatives": "600",
+            "upb_unresolved": "100"
+          },
+          "added": {
+            "n_events": 1,
+            "n_negatives": 1,
+            "n_unresolved": 2,
+            "upb_events": "50",
+            "upb_negatives": "50",
+            "upb_unresolved": "80"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 2,
+            "n_unresolved": 2,
+            "upb_events": "0",
+            "upb_negatives": "100",
+            "upb_unresolved": "90"
+          },
+          "neither": {
+            "n_events": 1,
+            "n_negatives": 3,
+            "n_unresolved": 1,
+            "upb_events": "40",
+            "upb_negatives": "120",
+            "upb_unresolved": "30"
+          }
+        },
+        "eligible": {
+          "n_events": 4,
+          "n_negatives": 12,
+          "n_unresolved": 6,
+          "upb_events": "290",
+          "upb_negatives": "870",
+          "upb_unresolved": "300"
+        },
+        "gain_per_upb": "0.00093",
+        "loss_per_upb": "0.09907",
+        "u_added_n": 2,
+        "u_dropped_n": 2,
+        "u_added_upb": "80",
+        "u_dropped_upb": "90",
+        "near_switch_n": 8,
+        "far_switch_n": 0,
+        "near_switch_upb": "370",
+        "far_switch_upb": "0",
+        "n_compared": 0,
+        "abs_p_move_sum": 0.0
+      },
+      "expected": {
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "policy_id": "absolute_risk_limit",
+        "pair": "C_R",
+        "scenario_id": "base",
+        "groups": {
+          "both": {
+            "n_events": 2,
+            "n_negatives": 6,
+            "n_unresolved": 1,
+            "n_resolved": 8,
+            "n_eligible": 9,
+            "upb_events": "200",
+            "upb_negatives": "600",
+            "upb_unresolved": "100",
+            "upb_resolved": "800",
+            "upb_eligible": "900"
+          },
+          "added": {
+            "n_events": 1,
+            "n_negatives": 1,
+            "n_unresolved": 2,
+            "n_resolved": 2,
+            "n_eligible": 4,
+            "upb_events": "50",
+            "upb_negatives": "50",
+            "upb_unresolved": "80",
+            "upb_resolved": "100",
+            "upb_eligible": "180"
+          },
+          "dropped": {
+            "n_events": 0,
+            "n_negatives": 2,
+            "n_unresolved": 2,
+            "n_resolved": 2,
+            "n_eligible": 4,
+            "upb_events": "0",
+            "upb_negatives": "100",
+            "upb_unresolved": "90",
+            "upb_resolved": "100",
+            "upb_eligible": "190"
+          },
+          "neither": {
+            "n_events": 1,
+            "n_negatives": 3,
+            "n_unresolved": 1,
+            "n_resolved": 4,
+            "n_eligible": 5,
+            "upb_events": "40",
+            "upb_negatives": "120",
+            "upb_unresolved": "30",
+            "upb_resolved": "160",
+            "upb_eligible": "190"
+          }
+        },
+        "eligible": {
+          "n_events": 4,
+          "n_negatives": 12,
+          "n_unresolved": 6,
+          "n_resolved": 16,
+          "n_eligible": 22,
+          "upb_events": "290",
+          "upb_negatives": "870",
+          "upb_unresolved": "300",
+          "upb_resolved": "1160",
+          "upb_eligible": "1460"
+        },
+        "selected_a": {
+          "n_events": 2,
+          "n_negatives": 8,
+          "n_unresolved": 3,
+          "n_resolved": 10,
+          "n_eligible": 13,
+          "upb_events": "200",
+          "upb_negatives": "700",
+          "upb_unresolved": "190",
+          "upb_resolved": "900",
+          "upb_eligible": "1090"
+        },
+        "selected_b": {
+          "n_events": 3,
+          "n_negatives": 7,
+          "n_unresolved": 3,
+          "n_resolved": 10,
+          "n_eligible": 13,
+          "upb_events": "250",
+          "upb_negatives": "650",
+          "upb_unresolved": "180",
+          "upb_resolved": "900",
+          "upb_eligible": "1080"
+        },
+        "skipped_a": {
+          "n_events": 2,
+          "n_negatives": 4,
+          "n_unresolved": 3,
+          "n_resolved": 6,
+          "n_eligible": 9,
+          "upb_events": "90",
+          "upb_negatives": "170",
+          "upb_unresolved": "110",
+          "upb_resolved": "260",
+          "upb_eligible": "370"
+        },
+        "skipped_b": {
+          "n_events": 1,
+          "n_negatives": 5,
+          "n_unresolved": 3,
+          "n_resolved": 6,
+          "n_eligible": 9,
+          "upb_events": "40",
+          "upb_negatives": "220",
+          "upb_unresolved": "120",
+          "upb_resolved": "260",
+          "upb_eligible": "380"
+        },
+        "gross_switches": 8,
+        "net_count_change": 0,
+        "added_upb": "180",
+        "dropped_upb": "190",
+        "net_upb_change": "-10",
+        "mean_added_upb": "45",
+        "mean_dropped_upb": "47.5",
+        "n_eligible": 22,
+        "value_b_minus_a": {
+          "arm_a_resolved": "-19.163",
+          "arm_b_resolved": "-24.163",
+          "added_resolved": "-4.907",
+          "foregone_resolved": "0.093",
+          "contrast_resolved": "-5",
+          "contrast_lower": "-13.0093",
+          "contrast_upper": "3.9907",
+          "width": "17",
+          "bps_resolved": "-43.103448275862068965517241379310344827586206896551724137931034482758620689655172",
+          "bps_lower": "-89.104794520547945205479452054794520547945205479452054794520547945205479452054795",
+          "bps_upper": "27.333561643835616438356164383561643835616438356164383561643835616438356164383562",
+          "interval_class": "straddling_zero"
+        },
+        "rate_count_a_minus_b": {
+          "resolved": "-0.1",
+          "lower": "-0.23076923076923076923076923076923076923076923076923076923076923076923076923076923",
+          "upper": "0.076923076923076923076923076923076923076923076923076923076923076923076923076923077",
+          "available": true,
+          "reason": null,
+          "W_a": 13,
+          "W_b": 13,
+          "interval_class": "straddling_zero"
+        },
+        "rate_upb_a_minus_b": {
+          "resolved": "-0.055555555555555555555555555555555555555555555555555555555555555555555555555555556",
+          "lower": "-0.12291879034998301053346924906557934080869860686374447842337750594631328576282705",
+          "upper": "0.034573564390078151546041454298335032279986408426775399252463472646958885490995583",
+          "available": true,
+          "reason": null,
+          "W_a": "1090",
+          "W_b": "1080",
+          "interval_class": "straddling_zero"
+        },
+        "base_decomposition": "-5",
+        "h6": {
+          "near_switch_n": 8,
+          "far_switch_n": 0,
+          "near_switch_upb": "370",
+          "far_switch_upb": "0",
+          "share_switched_upb_from_near": "1",
+          "n_compared": 0,
+          "mean_abs_p_move": null
+        }
+      },
+      "enumeration": {
+        "rate_count": {
+          "u": 6,
+          "n_completions": 64,
+          "lower": "-0.23076923076923076923076923076923076923076923076923076923076923076923076923076923",
+          "upper": "0.076923076923076923076923076923076923076923076923076923076923076923076923076923077",
+          "uniform_zero": "-0.076923076923076923076923076923076923076923076923076923076923076923076923076923077",
+          "uniform_one": "-0.076923076923076923076923076923076923076923076923076923076923076923076923076923077",
+          "matches_analytic": true
+        },
+        "rate_upb": {
+          "u": 6,
+          "n_completions": 64,
+          "lower": "-0.12291879034998301053346924906557934080869860686374447842337750594631328576282705",
+          "upper": "0.034573564390078151546041454298335032279986408426775399252463472646958885490995583",
+          "uniform_zero": "-0.047995242949371389738362215426435609921848453958545701664967720013591573224600748",
+          "uniform_one": "-0.040349983010533469249065579340808698606863744478423377505946313285762827047230717",
+          "matches_analytic": true
+        },
+        "value": {
+          "u": 6,
+          "n_completions": 64,
+          "lower": "-13.0093",
+          "upper": "3.9907",
+          "uniform_zero": "-5.0093",
+          "uniform_one": "-4.0093",
+          "width": "17",
+          "matches_analytic": true
+        }
+      }
+    }
+  ]
+}
