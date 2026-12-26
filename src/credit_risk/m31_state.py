@@ -129,6 +129,12 @@ class MappingProposal:
     integrity_ok: bool = True
 
 
+STATISTICAL_BASE_FIT_FAILURES: tuple[str, ...] = (
+    "one_class",
+    "insufficient_statistical_support",
+)
+
+
 @dataclass(frozen=True)
 class BaseProposal:
     success: bool
@@ -138,6 +144,8 @@ class BaseProposal:
     score_seed: str | None
     integrity_ok: bool = True
     unclassified: bool = False
+    statistical: bool = False
+    support_evidence: tuple[tuple[str, str], ...] = ()
 
 
 def recipe_key(launch: int, recipe: str) -> StateKey:
@@ -313,6 +321,43 @@ class ReplayBook:
         self._store(state, launch)
         return state
 
+    def launch_accepted(
+        self,
+        *,
+        launch: int,
+        recipe: str,
+        pipeline: FakePipeline,
+        support: str = "both_classes",
+        provenance: str = "fitted_launch",
+    ) -> UnitState:
+        key = recipe_key(launch, recipe)
+        if key in self.units:
+            raise ReplayStop("launch state already exists")
+        record = AttemptRecord(
+            key=key,
+            scheduled_update=launch,
+            strategy="launch",
+            accepted=True,
+            reason="shared_launch_pipeline",
+            support=support,
+            affected_period=str(launch),
+            provenance=provenance,
+            preprocessing_ref=pipeline.preprocessing_ref,
+            base_ref=pipeline.base_ref,
+            mapping_ref=pipeline.mapping_ref,
+        )
+        state = UnitState(
+            key=key,
+            supported=True,
+            gap_reason=None,
+            frozen=pipeline,
+            recalibrated=pipeline,
+            retrained=pipeline,
+            history=(record,),
+        )
+        self._store(state, launch)
+        return state
+
     def apply_update(
         self,
         *,
@@ -357,7 +402,50 @@ class ReplayBook:
         if r_base.unclassified:
             raise ReplayStop("unclassified update error stops the affected path")
         if not r_base.success:
-            raise ReplayStop("post-launch R base-fit failure is pending a policy decision")
+            if not _classified_statistical_base_failure(r_base):
+                raise ReplayStop("post-launch R base-fit failure is pending a policy decision")
+            attempts = list(current.history)
+            attempts.append(
+                AttemptRecord(
+                    key=key,
+                    scheduled_update=update_year,
+                    strategy="C",
+                    accepted=False,
+                    reason="unattempted_due_to_r_base_failure",
+                    support=r_base.reason,
+                    affected_period=str(update_year),
+                    provenance="synthetic_update",
+                    preprocessing_ref=current.frozen.preprocessing_ref,
+                    base_ref=current.frozen.base_ref,
+                    mapping_ref=None,
+                )
+            )
+            attempts.append(
+                AttemptRecord(
+                    key=key,
+                    scheduled_update=update_year,
+                    strategy="R",
+                    accepted=False,
+                    reason=r_base.reason,
+                    support=r_base.reason,
+                    affected_period=str(update_year),
+                    provenance="synthetic_update",
+                    preprocessing_ref=current.retrained.preprocessing_ref,
+                    base_ref=current.retrained.base_ref,
+                    mapping_ref=current.retrained.mapping_ref,
+                )
+            )
+            updated = UnitState(
+                key=key,
+                supported=True,
+                gap_reason=None,
+                frozen=replace(current.frozen, scheduled_update=update_year),
+                recalibrated=replace(current.recalibrated, scheduled_update=update_year),
+                retrained=replace(current.retrained, scheduled_update=update_year),
+                history=tuple(attempts),
+            )
+            self._store(updated, update_year)
+            return updated
         if r_proposal.base_ref != r_base.base_ref:
             raise ReplayStop("R mapping is not paired with the proposed R base")
         if c_proposal.base_ref != current.frozen.base_ref:
@@ -478,6 +566,32 @@ def _statistical_failure(proposal: MappingProposal) -> bool:
     if proposal.success:
         return False
     return proposal.statistical and proposal.reason in STATISTICAL_CALIBRATION_FAILURES
+
+
+def _classified_statistical_base_failure(proposal: BaseProposal) -> bool:
+    if proposal.success or proposal.unclassified or not proposal.statistical:
+        return False
+    if proposal.reason not in STATISTICAL_BASE_FIT_FAILURES:
+        return False
+    evidence = dict(proposal.support_evidence)
+    if evidence.get("window_validated") != "true":
+        return False
+    if evidence.get("class_support") != "single_class":
+        return False
+    events = evidence.get("n_events")
+    negatives = evidence.get("n_negatives")
+    if events is None or negatives is None:
+        return False
+    try:
+        n_events = int(events)
+        n_negatives = int(negatives)
+    except (TypeError, ValueError):
+        return False
+    if n_events < 0 or n_negatives < 0:
+        return False
+    if n_events + n_negatives < 1:
+        return False
+    return (n_events == 0) != (n_negatives == 0)
 
 
 def _attempt_from_mapping(
