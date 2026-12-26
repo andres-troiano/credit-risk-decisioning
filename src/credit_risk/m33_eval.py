@@ -323,6 +323,8 @@ def evaluate_verified_replay(
                         [float(item["predicted_probability"]) for item in by_strategy["C"] if item["outcome_state"] in {"E", "N"}],
                         resolved_labels,
                     )
+                month_payload["age_partition"] = month_payload["contrasts"]["C_minus_R"]["age_partition"]
+                month_payload["dti_partition"] = month_payload["contrasts"]["C_minus_R"]["dti_partition"]
                 if month_payload["control"]:
                     slot["control_months"].append(month_payload)
                 else:
@@ -527,12 +529,16 @@ def _finalize_unit(slot: Mapping[str, Any]) -> dict[str, Any]:
                     }
                     for label in month["contrasts"]
                 },
+                "fc_ranking": month.get("fc_ranking"),
+                "diagnostics": _month_diagnostics(month),
             }
             for month in control
         ],
         "maintenance_equal_month": _pool_maintenance(maintenance),
         "maintenance_loan_weighted": _pool_loan_weighted(maintenance),
         "maintenance_support": _pool_support(maintenance),
+        "maintenance_age_partition": _pool_partition(maintenance, "age_partition"),
+        "maintenance_dti_partition": _pool_partition(maintenance, "dti_partition"),
         "maintenance_months": [
             {
                 "decision_month": month["decision_month"],
@@ -542,17 +548,165 @@ def _finalize_unit(slot: Mapping[str, Any]) -> dict[str, Any]:
                     "resolved_mean": month["contrasts"]["C_minus_R"]["resolved_mean"],
                     "lower": month["contrasts"]["C_minus_R"]["lower"],
                     "upper": month["contrasts"]["C_minus_R"]["upper"],
+                    "width": month["contrasts"]["C_minus_R"]["width"],
                     "interval_class": month["contrasts"]["C_minus_R"]["interval_class"],
                     "n_resolved": month["contrasts"]["C_minus_R"]["n_resolved"],
                     "n_eligible": month["contrasts"]["C_minus_R"]["n_eligible"],
                     "n_unresolved": month["contrasts"]["C_minus_R"]["n_unresolved"],
+                    "undefined_reason": month["contrasts"]["C_minus_R"]["undefined_reason"],
                 },
+                "F_minus_C": {
+                    "resolved_mean": month["contrasts"]["F_minus_C"]["resolved_mean"],
+                    "interval_class": month["contrasts"]["F_minus_C"]["interval_class"],
+                },
+                "F_minus_R": {
+                    "resolved_mean": month["contrasts"]["F_minus_R"]["resolved_mean"],
+                    "interval_class": month["contrasts"]["F_minus_R"]["interval_class"],
+                },
+                "age_partition": month["contrasts"]["C_minus_R"]["age_partition"],
+                "dti_partition": month["contrasts"]["C_minus_R"]["dti_partition"],
+                "age_le_6_sensitivity": month["contrasts"]["C_minus_R"]["age_le_6_sensitivity"],
+                "fc_ranking": month.get("fc_ranking"),
+                "diagnostics": _month_diagnostics(month),
             }
             for month in maintenance
         ],
         "rolling_blocks": blocks,
         "annual_calibration_support": annual,
         "decision_reference": slot["decision_reference"],
+        "decision_time": slot["decision_time"],
         "n_decision_time_months": len(slot["decision_time"]),
         "first_maintenance_month": None if not maintenance else maintenance[0]["decision_month"],
+        "calendar_years": _calendar_year_summary(list(control) + maintenance),
+        "model_age": _model_age_summary(list(control) + maintenance),
+        "undefined_diagnostics": _undefined_diagnostics(list(control) + maintenance),
     }
+
+
+def _month_diagnostics(month: Mapping[str, Any]) -> dict[str, Any]:
+    payload = {}
+    for strategy, retro in (month.get("strategies") or {}).items():
+        payload[strategy] = {
+            "auc": retro.get("auc"),
+            "single_class": retro.get("single_class"),
+            "log_loss": retro.get("log_loss"),
+            "calibration_in_the_large": retro.get("calibration_in_the_large"),
+            "calibration_intercept_slope": retro.get("calibration_intercept_slope"),
+            "n_resolved": retro.get("n_resolved"),
+            "n_unresolved": retro.get("n_unresolved"),
+        }
+    return payload
+
+
+def _pool_partition(months: Sequence[Mapping[str, Any]], field: str) -> dict[str, Any] | None:
+    if not months:
+        return None
+    kind = "age" if field == "age_partition" else "dti"
+    names = ("age_le_6", "age_gt_6") if kind == "age" else ("dti_observed", "dti_missing")
+    resolved_sums = {name: 0.0 for name in names}
+    lower_nums = {name: 0.0 for name in names}
+    upper_nums = {name: 0.0 for name in names}
+    n_resolved = 0
+    n_eligible = 0
+    for month in months:
+        contrast = month["contrasts"]["C_minus_R"]
+        n_resolved += int(contrast["n_resolved"])
+        n_eligible += int(contrast["n_eligible"])
+        partition = contrast[field]
+        month_resolved = int(contrast["n_resolved"])
+        month_eligible = int(contrast["n_eligible"])
+        for name in names:
+            group = partition["groups"][name]
+            share = group["contribution_resolved_mean"]
+            if share is not None and month_resolved:
+                resolved_sums[name] += float(share) * month_resolved
+            if group["contribution_lower"] is not None and month_eligible:
+                lower_nums[name] += float(group["contribution_lower"]) * month_eligible
+            if group["contribution_upper"] is not None and month_eligible:
+                upper_nums[name] += float(group["contribution_upper"]) * month_eligible
+    groups = {}
+    for name in names:
+        groups[name] = {
+            "contribution_resolved_mean": None if n_resolved == 0 else resolved_sums[name] / n_resolved,
+            "contribution_lower": None if n_eligible == 0 else lower_nums[name] / n_eligible,
+            "contribution_upper": None if n_eligible == 0 else upper_nums[name] / n_eligible,
+        }
+    whole = _pool_loan_weighted(months)
+    reconciled = True
+    if whole is not None and n_resolved:
+        contrib = accurate_sum(resolved_sums[name] for name in names) / n_resolved
+        if abs(contrib - float(whole["C_minus_R"]["resolved_mean"])) > 1e-12:
+            reconciled = False
+    return {"kind": kind, "groups": groups, "reconciled": reconciled, "n_resolved": n_resolved, "n_eligible": n_eligible}
+
+
+def _calendar_year_summary(months: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    grouped: dict[str, list[Mapping[str, Any]]] = {}
+    for month in months:
+        grouped.setdefault(str(month["decision_month"])[:4], []).append(month)
+    payload = {}
+    for year, rows in grouped.items():
+        payload[year] = {
+            "n_months": len(rows),
+            "control_months": sum(1 for row in rows if row["control"]),
+            "maintenance_months": sum(1 for row in rows if not row["control"]),
+            "C_minus_R_equal_month": _pool_maintenance([row for row in rows if not row["control"]])["pairs"]["C_minus_R"]
+            if any(not row["control"] for row in rows)
+            else None,
+        }
+    return payload
+
+
+def _model_age_summary(months: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "decision_month": month["decision_month"],
+            "months_since_launch": month["months_since_launch"],
+            "control": month["control"],
+            "C_minus_R": None
+            if month["control"]
+            else month["contrasts"]["C_minus_R"]["resolved_mean"],
+        }
+        for month in months
+    ]
+
+
+def _undefined_diagnostics(months: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    rows = []
+    for month in months:
+        ranking = month.get("fc_ranking") or {}
+        auc = (ranking.get("auc_f") or ranking.get("F") or {})
+        for strategy, retro in (month.get("strategies") or {}).items():
+            auc_row = retro.get("auc") or {}
+            if isinstance(auc_row, dict) and auc_row.get("available") is False:
+                rows.append(
+                    {
+                        "decision_month": month["decision_month"],
+                        "strategy": strategy,
+                        "metric": "auc",
+                        "reason": auc_row.get("reason"),
+                    }
+                )
+            for metric in ("calibration_in_the_large", "calibration_intercept_slope"):
+                item = retro.get(metric) or {}
+                if isinstance(item, dict) and item.get("available") is False:
+                    rows.append(
+                        {
+                            "decision_month": month["decision_month"],
+                            "strategy": strategy,
+                            "metric": metric,
+                            "reason": item.get("reason"),
+                        }
+                    )
+        contrast = month["contrasts"]["C_minus_R"]["resolved_mean"]
+        if isinstance(contrast, dict) and contrast.get("available") is False:
+            rows.append(
+                {
+                    "decision_month": month["decision_month"],
+                    "strategy": None,
+                    "metric": "C_minus_R",
+                    "reason": contrast.get("reason"),
+                }
+            )
+        del auc
+    return rows

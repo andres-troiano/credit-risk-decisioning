@@ -654,6 +654,179 @@ def _stage_and_seal(
     return seal
 
 
+def _prepare_config_payload(config: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
+    config_payload = dict(config)
+    config_payload["contract_version"] = CONTRACT_VERSION
+    config_payload["seal_version"] = SEAL_VERSION
+    assert_config_scope(config_payload)
+    config_digest = digest_payload(config_payload)
+    config_payload["content_digest"] = config_digest
+    return config_payload, config_digest
+
+
+def _current_supported(book: ReplayBook, month: str) -> dict[tuple[int, str], bool]:
+    supported: dict[tuple[int, str], bool] = {}
+    update_year = update_year_for_scoring_month(month)
+    for launch in _active_launches(month):
+        for recipe in REPLAY_ALIASES:
+            key = recipe_key(launch, recipe)
+            if key not in book.units:
+                raise SealError("replay book is missing an active declared unit")
+            supported[(launch, recipe)] = bool(book.unit_at(key, update_year).supported)
+    return supported
+
+
+def _write_month_partition(
+    *,
+    out_dir: Path,
+    access: M31Access,
+    book: ReplayBook,
+    partition: Mapping[str, Any],
+    supported: Mapping[tuple[int, str], bool],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    month = reject_decision_month_before_read(str(partition["decision_month"]))
+    raw_rows = list(partition.get("rows") or [])
+    canonical_rows = [canonical_prediction_row(row) for row in raw_rows]
+    expected_keys = set(scoring_keys_for_month(access, month))
+    expected_rows = _expected_row_keys(month=month, expected_keys=expected_keys, supported=supported)
+    observed = _assert_row_coverage(canonical_rows, expected_rows)
+    update_year = update_year_for_scoring_month(month)
+    month_units: list[dict[str, Any]] = []
+    for launch in _active_launches(month):
+        for recipe in REPLAY_ALIASES:
+            unit_key = recipe_key(launch, recipe)
+            state = book.unit_at(unit_key, update_year)
+            record: dict[str, Any] = {
+                "decision_month": month,
+                "launch": launch,
+                "family": unit_key.family,
+                "specification": unit_key.specification,
+                "recipe": recipe,
+                "supported": state.supported,
+                "gap_reason": state.gap_reason,
+                "n_rows": 0 if not state.supported else len(expected_keys) * len(STRATEGIES),
+                "scheduled_update": update_year,
+            }
+            if not state.supported:
+                month_units.append(record)
+                continue
+            strategies = {}
+            for strategy in STRATEGIES:
+                pipeline = _pipeline_payload(book.strategy_pipeline(unit_key, strategy, update_year))
+                strategies[strategy] = pipeline
+                for loan_identifier, decision_month in expected_keys:
+                    row = observed[
+                        (
+                            loan_identifier,
+                            decision_month,
+                            launch,
+                            unit_key.family,
+                            unit_key.specification,
+                            recipe,
+                            strategy,
+                        )
+                    ]
+                    _assert_row_state(row, pipeline, update_year)
+            record["strategies"] = strategies
+            month_units.append(record)
+    tie_counts = _check_shared_fc(canonical_rows) if canonical_rows else {
+        "raw_margin_ties": 0,
+        "safeguard_probability_ties": 0,
+    }
+    relative = f"partitions/{month}.csv.gz"
+    path = out_dir / relative
+    _write_partition(path, canonical_rows)
+    payload_bytes = path.read_bytes()
+    payload_item = {"path": relative, "sha256": _sha256_bytes(payload_bytes), "n_rows": len(canonical_rows)}
+    unit_path = out_dir / f"units/{month}.json"
+    unit_path.parent.mkdir(parents=True, exist_ok=True)
+    unit_payload = {"decision_month": month, "units": month_units, "ties": tie_counts}
+    _write_json(unit_path, unit_payload)
+    return payload_item, month_units
+
+
+class IncrementalReplaySeal:
+    """Collect monthly partitions during a forward replay, then publish a complete seal.
+
+    The M3.1 writer still requires a contiguous book before the seal is published.
+    Future states are never fabricated. An interrupted directory remains unassessable.
+    """
+
+    def __init__(self, *, out_dir: Path, access: M31Access, config: Mapping[str, Any]) -> None:
+        if out_dir.exists() and any(out_dir.iterdir()):
+            raise SealError("seal output directory already exists")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        self.out_dir = out_dir
+        self.access = access
+        self.config_payload, self.config_digest = _prepare_config_payload(config)
+        _write_json(out_dir / CONFIG_FILENAME, self.config_payload)
+        self.payload_files: list[dict[str, Any]] = []
+        self.seen_months: set[str] = set()
+        self.live_partition_peak = 0
+        self.finalized = False
+
+    def write_partition(self, partition: Mapping[str, Any], book: ReplayBook) -> None:
+        if self.finalized:
+            raise SealError("cannot write a partition after the seal is published")
+        try:
+            self.live_partition_peak = max(self.live_partition_peak, 1)
+            month = reject_decision_month_before_read(str(partition["decision_month"]))
+            if month in self.seen_months:
+                raise SealIntegrityError("monthly partition is duplicated")
+            supported = _current_supported(book, month)
+            payload_item, _units = _write_month_partition(
+                out_dir=self.out_dir,
+                access=self.access,
+                book=book,
+                partition=partition,
+                supported=supported,
+            )
+            self.seen_months.add(month)
+            self.payload_files.append(payload_item)
+        except Exception:
+            _clear_unusable_seal(self.out_dir)
+            raise
+
+    def finalize(self, book: ReplayBook) -> dict[str, Any]:
+        if self.finalized:
+            raise SealError("seal is already published")
+        try:
+            _assert_contiguous_book(book)
+            expected = expected_units(book)
+            expected_months = sorted({str(row["scoring_month"]) for row in launch_month_mapping()})
+            if sorted(self.seen_months) != expected_months:
+                raise SealIntegrityError("seal is missing a scheduled monthly partition")
+            membership_digest = _membership_digest(self.access)
+            unit_inventory = []
+            for month in expected_months:
+                unit_path = self.out_dir / f"units/{month}.json"
+                unit_bytes = unit_path.read_bytes()
+                unit_inventory.append({"path": f"units/{month}.json", "sha256": _sha256_bytes(unit_bytes)})
+            seal = {
+                "seal_version": SEAL_VERSION,
+                "contract_version": CONTRACT_VERSION,
+                "config_digest": self.config_digest,
+                "membership_digest": membership_digest,
+                "schedule": _canonical_schedule(),
+                "expected_units": list(expected),
+                "state_history": _state_history_payload(book),
+                "record_inventory": unit_inventory,
+                "payload_inventory": self.payload_files,
+                "assessment_authorized": False,
+                "memory_bound": MEMORY_BOUND,
+                "unmeasured_memory": UNMEASURED_MEMORY,
+                "live_partition_peak": self.live_partition_peak,
+            }
+            seal["digest"] = digest_payload({key: value for key, value in seal.items() if key != "digest"})
+            _write_json(self.out_dir / SEAL_FILENAME, seal)
+            (self.out_dir / SIDECAR_FILENAME).write_text(seal["digest"] + "\n")
+            self.finalized = True
+            return seal
+        except Exception:
+            _clear_unusable_seal(self.out_dir)
+            raise
+
+
 def _declared_support(expected_units_payload: Sequence[Mapping[str, Any]]) -> dict[tuple[int, str], bool]:
     supported: dict[tuple[int, str], bool] = {}
     seen: set[tuple[int, str]] = set()
