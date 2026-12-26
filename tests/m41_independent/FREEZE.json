@@ -1,0 +1,2050 @@
+{
+  "specification": "tests/m41_independent/SPEC.md",
+  "method": "exhaustive shared-label enumeration with direct sums and ratios",
+  "production_code_consulted": false,
+  "n_cases": 30,
+  "cases": [
+    {
+      "case_id": "MET_NO_UNRESOLVED",
+      "kind": "metric",
+      "covers": [
+        "no unresolved loans"
+      ],
+      "n_completions": 1,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": 23.3475,
+        "lower": 23.3475,
+        "upper": 23.3475,
+        "width": 0.0,
+        "normalized_resolved": 0.04959638874137015,
+        "normalized_lower": 0.04959638874137015,
+        "normalized_upper": 0.04959638874137015,
+        "resolved_arm_A": -21.545,
+        "resolved_arm_B": 1.8025,
+        "resolved_added": 0.8025,
+        "resolved_foregone": -22.545,
+        "eligible_upb_O": 470.75,
+        "eligible_upb_D": 470.75,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": 0.5,
+        "lower": 0.5,
+        "upper": 0.5,
+        "width": 0.0,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": 0.7146932952924394,
+        "lower": 0.7146932952924394,
+        "upper": 0.7146932952924394,
+        "width": 0.0,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.5,
+        "upper": 0.5,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.0,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.7146932952924394,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.7146932952924394,
+        "upper": 0.7146932952924394,
+        "W_full": 350.5,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.0,
+        "W_full": 180.25,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": 23.3475,
+        "rate_count_A_minus_B": 0.5,
+        "rate_upb_A_minus_B": 0.7146932952924394
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 23.3475,
+        "rate_count_A_minus_B": 0.5,
+        "rate_upb_A_minus_B": 0.7146932952924394
+      },
+      "u_switches": [],
+      "notes": []
+    },
+    {
+      "case_id": "MET_ALL_UNRESOLVED",
+      "kind": "metric",
+      "covers": [
+        "all unresolved"
+      ],
+      "n_completions": 8,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": null,
+        "lower": -7.2,
+        "upper": 8.8,
+        "width": 16.0,
+        "normalized_resolved": null,
+        "normalized_lower": -0.02666666666666667,
+        "normalized_upper": 0.03259259259259259,
+        "resolved_arm_A": null,
+        "resolved_arm_B": null,
+        "resolved_added": null,
+        "resolved_foregone": null,
+        "eligible_upb_O": 0.0,
+        "eligible_upb_D": 270.0,
+        "no_resolved_support": true
+      },
+      "rate_count_A_minus_B": {
+        "resolved": null,
+        "lower": -0.5,
+        "upper": 0.5,
+        "width": 1.0,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": false,
+        "resolved_reason": "no_resolved_support_A+no_resolved_support_B",
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": null,
+        "lower": -0.45,
+        "upper": 0.45,
+        "width": 0.9,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": false,
+        "resolved_reason": "no_resolved_support_A+no_resolved_support_B",
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "no_resolved_support_A",
+        "lower": 0.0,
+        "upper": 1.0,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "no_resolved_support_B",
+        "lower": 0.0,
+        "upper": 1.0,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "no_resolved_support_A",
+        "lower": 0.0,
+        "upper": 1.0,
+        "W_full": 200.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "no_resolved_support_B",
+        "lower": 0.0,
+        "upper": 1.0,
+        "W_full": 180.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": -0.2,
+        "rate_count_A_minus_B": 0.0,
+        "rate_upb_A_minus_B": 0.0
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 1.8,
+        "rate_count_A_minus_B": 0.0,
+        "rate_upb_A_minus_B": 0.0
+      },
+      "u_switches": [
+        {
+          "key": "SYN-U02",
+          "decision_month": "2009-03",
+          "direction": "dropped",
+          "upb": "90.00"
+        },
+        {
+          "key": "SYN-U03",
+          "decision_month": "2009-03",
+          "direction": "added",
+          "upb": "70.00"
+        }
+      ],
+      "notes": [
+        "no resolved support; resolved value is null rather than an observed zero",
+        "normalized resolved value undefined because eligible UPB in O is zero"
+      ]
+    },
+    {
+      "case_id": "MET_COMMON_U_UNEQUAL_DENOM",
+      "kind": "metric",
+      "covers": [
+        "common unresolved selection with unequal selected denominators"
+      ],
+      "n_completions": 2,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": 9.0,
+        "lower": 9.0,
+        "upper": 9.0,
+        "width": 0.0,
+        "normalized_resolved": 0.0225,
+        "normalized_lower": 0.018,
+        "normalized_upper": 0.018,
+        "resolved_arm_A": -8.0,
+        "resolved_arm_B": 1.0,
+        "resolved_added": 1.0,
+        "resolved_foregone": -8.0,
+        "eligible_upb_O": 400.0,
+        "eligible_upb_D": 500.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": 0.5,
+        "lower": 0.16666666666666666,
+        "upper": 0.3333333333333333,
+        "width": 0.16666666666666666,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": 0.5,
+        "lower": 0.16666666666666666,
+        "upper": 0.3333333333333333,
+        "width": 0.16666666666666666,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.3333333333333333,
+        "upper": 0.6666666666666666,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.5,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.3333333333333333,
+        "upper": 0.6666666666666666,
+        "W_full": 300.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.5,
+        "W_full": 200.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": 9.0,
+        "rate_count_A_minus_B": 0.3333333333333333,
+        "rate_upb_A_minus_B": 0.3333333333333333
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 9.0,
+        "rate_count_A_minus_B": 0.16666666666666666,
+        "rate_upb_A_minus_B": 0.16666666666666666
+      },
+      "u_switches": [],
+      "notes": []
+    },
+    {
+      "case_id": "MET_OPPOSITE_SWITCHES",
+      "kind": "metric",
+      "covers": [
+        "opposite switches"
+      ],
+      "n_completions": 4,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": 12.1,
+        "lower": -3.8,
+        "upper": 27.2,
+        "width": 31.0,
+        "normalized_resolved": 0.031025641025641027,
+        "normalized_lower": -0.0054285714285714284,
+        "normalized_upper": 0.038857142857142854,
+        "resolved_arm_A": -9.4,
+        "resolved_arm_B": 2.7,
+        "resolved_added": 1.3,
+        "resolved_foregone": -10.8,
+        "eligible_upb_O": 390.0,
+        "eligible_upb_D": 700.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": 0.5,
+        "lower": 0.0,
+        "upper": 0.6666666666666666,
+        "width": 0.6666666666666666,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": 0.46153846153846156,
+        "lower": -0.07941009642654566,
+        "upper": 0.6585365853658537,
+        "width": 0.7379466817923993,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.3333333333333333,
+        "upper": 0.6666666666666666,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.3333333333333333,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.46153846153846156,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.2926829268292683,
+        "upper": 0.6585365853658537,
+        "W_full": 410.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.37209302325581395,
+        "W_full": 430.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": 12.2,
+        "rate_count_A_minus_B": 0.3333333333333333,
+        "rate_upb_A_minus_B": 0.2926829268292683
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 11.2,
+        "rate_count_A_minus_B": 0.3333333333333333,
+        "rate_upb_A_minus_B": 0.2864435621100397
+      },
+      "u_switches": [
+        {
+          "key": "SYN-O04",
+          "decision_month": "2009-03",
+          "direction": "dropped",
+          "upb": "150.00"
+        },
+        {
+          "key": "SYN-O05",
+          "decision_month": "2009-03",
+          "direction": "added",
+          "upb": "160.00"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "case_id": "MET_UNEQUAL_UPB_EQUAL_COUNTS",
+      "kind": "metric",
+      "covers": [
+        "unequal UPB at equal counts"
+      ],
+      "n_completions": 2,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": -35.2,
+        "lower": -35.2,
+        "upper": -35.2,
+        "width": 0.0,
+        "normalized_resolved": -0.07822222222222222,
+        "normalized_lower": -0.0704,
+        "normalized_upper": -0.0704,
+        "resolved_arm_A": -0.65,
+        "resolved_arm_B": -35.85,
+        "resolved_added": -35.85,
+        "resolved_foregone": -0.65,
+        "eligible_upb_O": 450.0,
+        "eligible_upb_D": 500.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "width": 0.0,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": -0.6781411359724613,
+        "lower": -0.7425679949399114,
+        "upper": -0.2618595825426945,
+        "width": 0.48070841239721696,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.3333333333333333,
+        "upper": 0.6666666666666666,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.3333333333333333,
+        "upper": 0.6666666666666666,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.2857142857142857,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.11764705882352941,
+        "upper": 0.7058823529411765,
+        "W_full": 85.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 0.963855421686747,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.8602150537634409,
+        "upper": 0.967741935483871,
+        "W_full": 465.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": -35.2,
+        "rate_count_A_minus_B": 0.0,
+        "rate_upb_A_minus_B": -0.7425679949399114
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": -35.2,
+        "rate_count_A_minus_B": 0.0,
+        "rate_upb_A_minus_B": -0.2618595825426945
+      },
+      "u_switches": [],
+      "notes": []
+    },
+    {
+      "case_id": "MET_EMPTY_A",
+      "kind": "metric",
+      "covers": [
+        "one empty portfolio"
+      ],
+      "n_completions": 2,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": -5.9,
+        "lower": -5.9,
+        "upper": -5.9,
+        "width": 0.0,
+        "normalized_resolved": -0.036875,
+        "normalized_lower": -0.023137254901960783,
+        "normalized_upper": -0.023137254901960783,
+        "resolved_arm_A": 0.0,
+        "resolved_arm_B": -5.9,
+        "resolved_added": -5.9,
+        "resolved_foregone": 0.0,
+        "eligible_upb_O": 160.0,
+        "eligible_upb_D": 255.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": null,
+        "lower": null,
+        "upper": null,
+        "width": null,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A",
+        "defined": false,
+        "undefined_reason": "empty_portfolio_A"
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": null,
+        "lower": null,
+        "upper": null,
+        "width": null,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A",
+        "defined": false,
+        "undefined_reason": "empty_portfolio_A"
+      },
+      "rate_count_A": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A",
+        "lower": null,
+        "upper": null,
+        "W_full": 0.0,
+        "defined": false,
+        "reason": "empty_portfolio_A"
+      },
+      "rate_count_B": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.5,
+        "upper": 0.5,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A",
+        "lower": null,
+        "upper": null,
+        "W_full": 0.0,
+        "defined": false,
+        "reason": "empty_portfolio_A"
+      },
+      "rate_upb_B": {
+        "resolved": 0.46875,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.46875,
+        "upper": 0.46875,
+        "W_full": 160.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": -5.9,
+        "rate_count_A_minus_B": null,
+        "rate_upb_A_minus_B": null
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": -5.9,
+        "rate_count_A_minus_B": null,
+        "rate_upb_A_minus_B": null
+      },
+      "u_switches": [],
+      "notes": [
+        "empty portfolio A; total value contribution of A is zero"
+      ]
+    },
+    {
+      "case_id": "MET_BOTH_EMPTY",
+      "kind": "metric",
+      "covers": [
+        "both empty"
+      ],
+      "n_completions": 2,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "width": 0.0,
+        "normalized_resolved": 0.0,
+        "normalized_lower": 0.0,
+        "normalized_upper": 0.0,
+        "resolved_arm_A": 0.0,
+        "resolved_arm_B": 0.0,
+        "resolved_added": 0.0,
+        "resolved_foregone": 0.0,
+        "eligible_upb_O": 130.0,
+        "eligible_upb_D": 210.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": null,
+        "lower": null,
+        "upper": null,
+        "width": null,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A+empty_portfolio_B",
+        "defined": false,
+        "undefined_reason": "empty_portfolio_A+empty_portfolio_B"
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": null,
+        "lower": null,
+        "upper": null,
+        "width": null,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A+empty_portfolio_B",
+        "defined": false,
+        "undefined_reason": "empty_portfolio_A+empty_portfolio_B"
+      },
+      "rate_count_A": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A",
+        "lower": null,
+        "upper": null,
+        "W_full": 0.0,
+        "defined": false,
+        "reason": "empty_portfolio_A"
+      },
+      "rate_count_B": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_B",
+        "lower": null,
+        "upper": null,
+        "W_full": 0.0,
+        "defined": false,
+        "reason": "empty_portfolio_B"
+      },
+      "rate_upb_A": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_A",
+        "lower": null,
+        "upper": null,
+        "W_full": 0.0,
+        "defined": false,
+        "reason": "empty_portfolio_A"
+      },
+      "rate_upb_B": {
+        "resolved": null,
+        "resolved_defined": false,
+        "resolved_reason": "empty_portfolio_B",
+        "lower": null,
+        "upper": null,
+        "W_full": 0.0,
+        "defined": false,
+        "reason": "empty_portfolio_B"
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": 0.0,
+        "rate_count_A_minus_B": null,
+        "rate_upb_A_minus_B": null
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 0.0,
+        "rate_count_A_minus_B": null,
+        "rate_upb_A_minus_B": null
+      },
+      "u_switches": [],
+      "notes": [
+        "empty portfolio A; total value contribution of A is zero",
+        "empty portfolio B; total value contribution of B is zero"
+      ]
+    },
+    {
+      "case_id": "MET_FRACTIONAL_CENTS",
+      "kind": "metric",
+      "covers": [
+        "fractional cents in payoffs"
+      ],
+      "n_completions": 4,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": -19.0019,
+        "lower": -19.90235,
+        "upper": -18.90185,
+        "width": 1.0005,
+        "normalized_resolved": -0.06333333333333334,
+        "normalized_lower": -0.057962663637819815,
+        "normalized_upper": -0.05504885471728336,
+        "resolved_arm_A": 1.0001,
+        "resolved_arm_B": -18.0018,
+        "resolved_added": -18.0018,
+        "resolved_foregone": 1.0001,
+        "eligible_upb_O": 300.03,
+        "eligible_upb_D": 343.365,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": -1.0,
+        "lower": -0.6666666666666666,
+        "upper": -0.16666666666666666,
+        "width": 0.5,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": -1.0,
+        "lower": -0.8630395923650633,
+        "upper": -0.7089247204957045,
+        "width": 0.1541148718693588,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.5,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 1.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.3333333333333333,
+        "upper": 1.0,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.24996250187490626,
+        "W_full": 133.34,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 1.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.8219268147356742,
+        "upper": 1.0,
+        "W_full": 243.355,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": -18.90185,
+        "rate_count_A_minus_B": -0.3333333333333333,
+        "rate_upb_A_minus_B": -0.8219268147356742
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": -19.90235,
+        "rate_count_A_minus_B": -0.5,
+        "rate_upb_A_minus_B": -0.7500374981250938
+      },
+      "u_switches": [
+        {
+          "key": "SYN-F04",
+          "decision_month": "2009-03",
+          "direction": "added",
+          "upb": "10.005"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "case_id": "MET_TWO_MONTH_POOLED",
+      "kind": "metric",
+      "covers": [
+        "two months with different mix, pooled from totals"
+      ],
+      "n_completions": 4,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": 26.4,
+        "lower": 21.9,
+        "upper": 26.9,
+        "width": 5.0,
+        "normalized_resolved": 0.04888888888888889,
+        "normalized_lower": 0.03268656716417911,
+        "normalized_upper": 0.04014925373134328,
+        "resolved_arm_A": -35.0,
+        "resolved_arm_B": -8.6,
+        "resolved_added": 0.4,
+        "resolved_foregone": -26.0,
+        "eligible_upb_O": 540.0,
+        "eligible_upb_D": 670.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": 0.3333333333333333,
+        "lower": 0.1,
+        "upper": 0.35,
+        "width": 0.25,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": 0.08571428571428572,
+        "lower": -0.024265644955300127,
+        "upper": 0.31928480204342274,
+        "width": 0.34355044699872284,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.6666666666666666,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.5,
+        "upper": 0.75,
+        "W_full": 4.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 0.3333333333333333,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.2,
+        "upper": 0.6,
+        "W_full": 5.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.8,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.6896551724137931,
+        "upper": 0.8275862068965517,
+        "W_full": 580.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 0.7142857142857143,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.37037037037037035,
+        "upper": 0.8518518518518519,
+        "W_full": 270.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": 26.9,
+        "rate_count_A_minus_B": 0.3,
+        "rate_upb_A_minus_B": 0.31928480204342274
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 21.9,
+        "rate_count_A_minus_B": 0.15,
+        "rate_upb_A_minus_B": -0.024265644955300127
+      },
+      "u_switches": [
+        {
+          "key": "SYN-M1C",
+          "decision_month": "2009-03",
+          "direction": "added",
+          "upb": "50.00"
+        }
+      ],
+      "notes": [
+        "two months pooled from totals; rates recomputed from pooled W, not from monthly endpoints"
+      ],
+      "monthly_for_non_pooling_check": {
+        "2009-03": {
+          "rate_count_A_minus_B": {
+            "resolved": -0.5,
+            "lower": -0.5,
+            "upper": 0.0,
+            "width": 0.5,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "rate_upb_A_minus_B": {
+            "resolved": -0.5,
+            "lower": -0.5,
+            "upper": -0.16666666666666666,
+            "width": 0.3333333333333333,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "n_completions": 2
+        },
+        "2009-04": {
+          "rate_count_A_minus_B": {
+            "resolved": 1.0,
+            "lower": 0.5,
+            "upper": 0.6666666666666666,
+            "width": 0.16666666666666666,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "rate_upb_A_minus_B": {
+            "resolved": 1.0,
+            "lower": 0.3333333333333333,
+            "upper": 0.7894736842105263,
+            "width": 0.45614035087719296,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "n_completions": 2
+        }
+      }
+    },
+    {
+      "case_id": "MET_OVERLAPPING_LAUNCHES",
+      "kind": "metric",
+      "covers": [
+        "overlapping launches sharing one outcome key"
+      ],
+      "n_completions": 2,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": -5.4,
+        "lower": -6.65,
+        "upper": 5.85,
+        "width": 12.5,
+        "normalized_resolved": -0.036,
+        "normalized_lower": -0.024181818181818183,
+        "normalized_upper": 0.021272727272727273,
+        "resolved_arm_A": 0.9,
+        "resolved_arm_B": -4.5,
+        "resolved_added": -5.4,
+        "resolved_foregone": 0.0,
+        "eligible_upb_O": 150.0,
+        "eligible_upb_D": 275.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": -0.5,
+        "lower": -0.5,
+        "upper": 0.0,
+        "width": 0.5,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": -0.4,
+        "lower": -0.4,
+        "upper": 0.1813953488372093,
+        "width": 0.5813953488372093,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.5,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.5,
+        "upper": 0.5,
+        "W_full": 2.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.5813953488372093,
+        "W_full": 215.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 0.4,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.4,
+        "upper": 0.4,
+        "W_full": 150.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": -6.65,
+        "rate_count_A_minus_B": -0.5,
+        "rate_upb_A_minus_B": -0.4
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 5.85,
+        "rate_count_A_minus_B": 0.0,
+        "rate_upb_A_minus_B": 0.1813953488372093
+      },
+      "u_switches": [
+        {
+          "key": "SYN-SHARE",
+          "decision_month": "2011-06",
+          "direction": "dropped",
+          "upb": "125.00"
+        }
+      ],
+      "notes": [
+        "overlapping launches share one outcome key; completions are joint",
+        "metrics remain per launch and are not pooled across launches"
+      ],
+      "by_launch": {
+        "2008": {
+          "n_completions": 2,
+          "value_B_minus_A": {
+            "resolved": -5.4,
+            "lower": -6.65,
+            "upper": 5.85,
+            "width": 12.5,
+            "normalized_resolved": -0.036,
+            "normalized_lower": -0.024181818181818183,
+            "normalized_upper": 0.021272727272727273,
+            "resolved_arm_A": 0.9,
+            "resolved_arm_B": -4.5,
+            "resolved_added": -5.4,
+            "resolved_foregone": 0.0,
+            "eligible_upb_O": 150.0,
+            "eligible_upb_D": 275.0,
+            "no_resolved_support": false
+          },
+          "rate_count_A_minus_B": {
+            "resolved": -0.5,
+            "lower": -0.5,
+            "upper": 0.0,
+            "width": 0.5,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "rate_upb_A_minus_B": {
+            "resolved": -0.4,
+            "lower": -0.4,
+            "upper": 0.1813953488372093,
+            "width": 0.5813953488372093,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "rate_count_A": {
+            "resolved": 0.0,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.0,
+            "upper": 0.5,
+            "W_full": 2.0,
+            "defined": true,
+            "reason": null
+          },
+          "rate_count_B": {
+            "resolved": 0.5,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.5,
+            "upper": 0.5,
+            "W_full": 2.0,
+            "defined": true,
+            "reason": null
+          },
+          "rate_upb_A": {
+            "resolved": 0.0,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.0,
+            "upper": 0.5813953488372093,
+            "W_full": 215.0,
+            "defined": true,
+            "reason": null
+          },
+          "rate_upb_B": {
+            "resolved": 0.4,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.4,
+            "upper": 0.4,
+            "W_full": 150.0,
+            "defined": true,
+            "reason": null
+          },
+          "uniform_all_zero": {
+            "value_B_minus_A": -6.65,
+            "rate_count_A_minus_B": -0.5,
+            "rate_upb_A_minus_B": -0.4
+          },
+          "uniform_all_one": {
+            "value_B_minus_A": 5.85,
+            "rate_count_A_minus_B": 0.0,
+            "rate_upb_A_minus_B": 0.1813953488372093
+          }
+        },
+        "2010": {
+          "n_completions": 2,
+          "value_B_minus_A": {
+            "resolved": -0.7,
+            "lower": -11.95,
+            "upper": 0.55,
+            "width": 12.5,
+            "normalized_resolved": -0.006363636363636364,
+            "normalized_lower": -0.050851063829787234,
+            "normalized_upper": 0.002340425531914894,
+            "resolved_arm_A": -2.9,
+            "resolved_arm_B": -3.6,
+            "resolved_added": 0.0,
+            "resolved_foregone": 0.7,
+            "eligible_upb_O": 110.0,
+            "eligible_upb_D": 235.0,
+            "no_resolved_support": false
+          },
+          "rate_count_A_minus_B": {
+            "resolved": -0.5,
+            "lower": -0.5,
+            "upper": 0.0,
+            "width": 0.5,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "rate_upb_A_minus_B": {
+            "resolved": -0.6363636363636364,
+            "lower": -0.6363636363636364,
+            "upper": 0.12121212121212122,
+            "width": 0.7575757575757576,
+            "normalized_resolved": null,
+            "normalized_lower": null,
+            "normalized_upper": null,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "defined": true,
+            "undefined_reason": null
+          },
+          "rate_count_A": {
+            "resolved": 0.5,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.5,
+            "upper": 0.5,
+            "W_full": 2.0,
+            "defined": true,
+            "reason": null
+          },
+          "rate_count_B": {
+            "resolved": 1.0,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.5,
+            "upper": 1.0,
+            "W_full": 2.0,
+            "defined": true,
+            "reason": null
+          },
+          "rate_upb_A": {
+            "resolved": 0.36363636363636365,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.36363636363636365,
+            "upper": 0.36363636363636365,
+            "W_full": 110.0,
+            "defined": true,
+            "reason": null
+          },
+          "rate_upb_B": {
+            "resolved": 1.0,
+            "resolved_defined": true,
+            "resolved_reason": null,
+            "lower": 0.24242424242424243,
+            "upper": 1.0,
+            "W_full": 165.0,
+            "defined": true,
+            "reason": null
+          },
+          "uniform_all_zero": {
+            "value_B_minus_A": 0.55,
+            "rate_count_A_minus_B": 0.0,
+            "rate_upb_A_minus_B": 0.12121212121212122
+          },
+          "uniform_all_one": {
+            "value_B_minus_A": -11.95,
+            "rate_count_A_minus_B": -0.5,
+            "rate_upb_A_minus_B": -0.6363636363636364
+          }
+        }
+      }
+    },
+    {
+      "case_id": "MET_UNIFORM_MISS_EXTREMA",
+      "kind": "metric",
+      "covers": [
+        "a completion where uniform all-zero and all-one miss at least one extremum"
+      ],
+      "n_completions": 4,
+      "defined": true,
+      "undefined_reason": null,
+      "value_B_minus_A": {
+        "resolved": 5.3,
+        "lower": -18.7,
+        "upper": 28.3,
+        "width": 47.0,
+        "normalized_resolved": 0.023043478260869565,
+        "normalized_lower": -0.04348837209302325,
+        "normalized_upper": 0.06581395348837209,
+        "resolved_arm_A": -3.5,
+        "resolved_arm_B": 1.8,
+        "resolved_added": 0.8,
+        "resolved_foregone": -4.5,
+        "eligible_upb_O": 230.0,
+        "eligible_upb_D": 430.0,
+        "no_resolved_support": false
+      },
+      "rate_count_A_minus_B": {
+        "resolved": 0.5,
+        "lower": 0.0,
+        "upper": 0.6666666666666666,
+        "width": 0.6666666666666666,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_upb_A_minus_B": {
+        "resolved": 0.3333333333333333,
+        "lower": -0.15714285714285714,
+        "upper": 0.6,
+        "width": 0.7571428571428571,
+        "normalized_resolved": null,
+        "normalized_lower": null,
+        "normalized_upper": null,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "defined": true,
+        "undefined_reason": null
+      },
+      "rate_count_A": {
+        "resolved": 0.5,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.3333333333333333,
+        "upper": 0.6666666666666666,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_count_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.3333333333333333,
+        "W_full": 3.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_A": {
+        "resolved": 0.3333333333333333,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.2,
+        "upper": 0.6,
+        "W_full": 250.0,
+        "defined": true,
+        "reason": null
+      },
+      "rate_upb_B": {
+        "resolved": 0.0,
+        "resolved_defined": true,
+        "resolved_reason": null,
+        "lower": 0.0,
+        "upper": 0.35714285714285715,
+        "W_full": 280.0,
+        "defined": true,
+        "reason": null
+      },
+      "uniform_all_zero": {
+        "value_B_minus_A": 6.3,
+        "rate_count_A_minus_B": 0.3333333333333333,
+        "rate_upb_A_minus_B": 0.2
+      },
+      "uniform_all_one": {
+        "value_B_minus_A": 3.3,
+        "rate_count_A_minus_B": 0.3333333333333333,
+        "rate_upb_A_minus_B": 0.24285714285714285
+      },
+      "u_switches": [
+        {
+          "key": "SYN-X01",
+          "decision_month": "2009-03",
+          "direction": "added",
+          "upb": "100.00"
+        },
+        {
+          "key": "SYN-X02",
+          "decision_month": "2009-03",
+          "direction": "dropped",
+          "upb": "100.00"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "case_id": "SEL_MARGIN_TIES",
+      "kind": "selection",
+      "covers": [
+        "exact score ties"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "fixed_share",
+      "selected": [
+        "SYN-TIE-A",
+        "SYN-TIE-B"
+      ],
+      "membership": {
+        "SYN-TIE-C": 0,
+        "SYN-TIE-A": 1,
+        "SYN-TIE-B": 1,
+        "SYN-TIE-D": 0
+      },
+      "n_selected": 2,
+      "notes": [
+        "boundary ties broken by canonical stable loan key"
+      ],
+      "q": 0.5,
+      "n_eligible": 4,
+      "quota": 2,
+      "q_times_n": 2.0,
+      "boundary_tie_keys": [
+        "SYN-TIE-B",
+        "SYN-TIE-C"
+      ],
+      "safeguarded_equal_probability_groups": [],
+      "ordered_keys": [
+        "SYN-TIE-A",
+        "SYN-TIE-B",
+        "SYN-TIE-C",
+        "SYN-TIE-D"
+      ]
+    },
+    {
+      "case_id": "SEL_PROB_TIES",
+      "kind": "selection",
+      "covers": [
+        "exact probability ties"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "absolute_risk_limit",
+      "selected": [
+        "SYN-P3"
+      ],
+      "membership": {
+        "SYN-P1": 0,
+        "SYN-P2": 0,
+        "SYN-P3": 1,
+        "SYN-P4": 0
+      },
+      "n_selected": 1,
+      "notes": [],
+      "tau": 0.25
+    },
+    {
+      "case_id": "SEL_REORDERED_INPUT",
+      "kind": "selection",
+      "covers": [
+        "reordered input"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "fixed_share",
+      "selected": [
+        "SYN-R1",
+        "SYN-R2"
+      ],
+      "membership": {
+        "SYN-R1": 1,
+        "SYN-R2": 1,
+        "SYN-R3": 0,
+        "SYN-R4": 0
+      },
+      "n_selected": 2,
+      "notes": [
+        "boundary ties broken by canonical stable loan key",
+        "reordered input produced identical membership"
+      ],
+      "q": 0.5,
+      "n_eligible": 4,
+      "quota": 2,
+      "q_times_n": 2.0,
+      "boundary_tie_keys": [
+        "SYN-R2",
+        "SYN-R3"
+      ],
+      "safeguarded_equal_probability_groups": [],
+      "ordered_keys": [
+        "SYN-R1",
+        "SYN-R2",
+        "SYN-R3",
+        "SYN-R4"
+      ],
+      "orders_checked": [
+        "original",
+        "reversed",
+        "rotated"
+      ]
+    },
+    {
+      "case_id": "SEL_CUTOFF_EQUALITY",
+      "kind": "selection",
+      "covers": [
+        "cutoff equality (p == tau skips)"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "absolute_risk_limit",
+      "selected": [
+        "SYN-CUT-BELOW",
+        "SYN-CUT-LOW"
+      ],
+      "membership": {
+        "SYN-CUT-EQ": 0,
+        "SYN-CUT-BELOW": 1,
+        "SYN-CUT-ABOVE": 0,
+        "SYN-CUT-LOW": 1
+      },
+      "n_selected": 2,
+      "notes": [],
+      "tau": 0.2
+    },
+    {
+      "case_id": "SEL_QN_NEAR_INTEGER",
+      "kind": "selection",
+      "covers": [
+        "qN near integers"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "fixed_share",
+      "selected": [],
+      "membership": {
+        "SYN-Q1": 0,
+        "SYN-Q2": 0,
+        "SYN-Q3": 0
+      },
+      "n_selected": 0,
+      "notes": [
+        "N=3, q=0.3, qN=0.8999999999999999, floor(qN)=0, just below the integer 1"
+      ],
+      "q": 0.3,
+      "n_eligible": 3,
+      "quota": 0,
+      "q_times_n": 0.8999999999999999,
+      "boundary_tie_keys": [],
+      "safeguarded_equal_probability_groups": [],
+      "ordered_keys": [
+        "SYN-Q1",
+        "SYN-Q2",
+        "SYN-Q3"
+      ]
+    },
+    {
+      "case_id": "SEL_QN_NEAR_INTEGER_ABOVE",
+      "kind": "selection",
+      "covers": [
+        "qN near integers"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "fixed_share",
+      "selected": [
+        "SYN-Q1"
+      ],
+      "membership": {
+        "SYN-Q1": 1,
+        "SYN-Q2": 0,
+        "SYN-Q3": 0
+      },
+      "n_selected": 1,
+      "notes": [
+        "N=3, q=0.34, qN just above 1, floor(qN)=1"
+      ],
+      "q": 0.34,
+      "n_eligible": 3,
+      "quota": 1,
+      "q_times_n": 1.02,
+      "boundary_tie_keys": [],
+      "safeguarded_equal_probability_groups": [],
+      "ordered_keys": [
+        "SYN-Q1",
+        "SYN-Q2",
+        "SYN-Q3"
+      ]
+    },
+    {
+      "case_id": "SEL_FC_QUOTA_IDENTITY",
+      "kind": "selection",
+      "covers": [
+        "F/C quota identity, including ties"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "fixed_share",
+      "selected": [
+        "SYN-FC-A",
+        "SYN-FC-B"
+      ],
+      "membership": {
+        "SYN-FC-A": 1,
+        "SYN-FC-B": 1,
+        "SYN-FC-C": 0,
+        "SYN-FC-D": 0
+      },
+      "n_selected": 2,
+      "notes": [
+        "F and C quota membership compared on original oriented margins"
+      ],
+      "q": 0.5,
+      "n_eligible": 4,
+      "quota": 2,
+      "q_times_n": 2.0,
+      "boundary_tie_keys": [
+        "SYN-FC-B",
+        "SYN-FC-C"
+      ],
+      "safeguarded_equal_probability_groups": [],
+      "ordered_keys": [
+        "SYN-FC-A",
+        "SYN-FC-B",
+        "SYN-FC-C",
+        "SYN-FC-D"
+      ],
+      "fc_quota_identity": true,
+      "by_strategy": {
+        "F": {
+          "selected": [
+            "SYN-FC-A",
+            "SYN-FC-B"
+          ],
+          "membership": {
+            "SYN-FC-A": 1,
+            "SYN-FC-B": 1,
+            "SYN-FC-C": 0,
+            "SYN-FC-D": 0
+          },
+          "quota": 2,
+          "boundary_tie_keys": [
+            "SYN-FC-B",
+            "SYN-FC-C"
+          ]
+        },
+        "C": {
+          "selected": [
+            "SYN-FC-A",
+            "SYN-FC-B"
+          ],
+          "membership": {
+            "SYN-FC-A": 1,
+            "SYN-FC-B": 1,
+            "SYN-FC-C": 0,
+            "SYN-FC-D": 0
+          },
+          "quota": 2,
+          "boundary_tie_keys": [
+            "SYN-FC-B",
+            "SYN-FC-C"
+          ]
+        },
+        "R": {
+          "selected": [
+            "SYN-FC-B",
+            "SYN-FC-D"
+          ],
+          "membership": {
+            "SYN-FC-A": 0,
+            "SYN-FC-B": 1,
+            "SYN-FC-C": 0,
+            "SYN-FC-D": 1
+          },
+          "quota": 2,
+          "boundary_tie_keys": []
+        }
+      }
+    },
+    {
+      "case_id": "SEL_SCENARIO_VALUE_BOUNDARY",
+      "kind": "selection",
+      "covers": [
+        "scenario_value equality skips",
+        "G=L=0 skips"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "scenario_value",
+      "selected": [
+        "SYN-SV-BELOW",
+        "SYN-SV-VARUPB"
+      ],
+      "membership": {
+        "SYN-SV-BELOW": 1,
+        "SYN-SV-EQ": 0,
+        "SYN-SV-ABOVE": 0,
+        "SYN-SV-ZERO": 0,
+        "SYN-SV-VARUPB": 1
+      },
+      "n_selected": 2,
+      "notes": [],
+      "tau": 0.2
+    },
+    {
+      "case_id": "SEL_FIXED_SHARE_BASIC",
+      "kind": "selection",
+      "covers": [
+        "fixed_share"
+      ],
+      "n_completions": 0,
+      "defined": true,
+      "undefined_reason": null,
+      "policy": "fixed_share",
+      "selected": [
+        "SYN-FS-A",
+        "SYN-FS-B"
+      ],
+      "membership": {
+        "SYN-FS-D": 0,
+        "SYN-FS-A": 1,
+        "SYN-FS-C": 0,
+        "SYN-FS-B": 1,
+        "SYN-FS-E": 0
+      },
+      "n_selected": 2,
+      "notes": [],
+      "q": 0.4,
+      "n_eligible": 5,
+      "quota": 2,
+      "q_times_n": 2.0,
+      "boundary_tie_keys": [],
+      "safeguarded_equal_probability_groups": [],
+      "ordered_keys": [
+        "SYN-FS-A",
+        "SYN-FS-B",
+        "SYN-FS-C",
+        "SYN-FS-D",
+        "SYN-FS-E"
+      ]
+    },
+    {
+      "case_id": "INV_MALFORMED_OUTCOME_EVENT_LABEL",
+      "kind": "invalid",
+      "covers": [
+        "malformed outcomes"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "invalid_input",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "event_requires_label_1"
+      ],
+      "value_B_minus_A": null,
+      "notes": [
+        "invalid case; no numeric freeze"
+      ]
+    },
+    {
+      "case_id": "INV_MALFORMED_OUTCOME_U_LABEL",
+      "kind": "invalid",
+      "covers": [
+        "malformed outcomes"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "invalid_input",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "unresolved_requires_null_label"
+      ],
+      "value_B_minus_A": null,
+      "notes": [
+        "invalid case; no numeric freeze"
+      ]
+    },
+    {
+      "case_id": "INV_CHRONOLOGY_AFTER_ENTRY_MAX",
+      "kind": "invalid",
+      "covers": [
+        "chronology"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "invalid_input",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "2018-10:out_of_range_entry_month",
+        "2019-01:out_of_range_entry_month",
+        "followup_beyond_limit",
+        "december_2020_is_outer_cutoff_only"
+      ],
+      "value_B_minus_A": null,
+      "notes": [
+        "invalid case; no numeric freeze"
+      ]
+    },
+    {
+      "case_id": "INV_DUPLICATE_KEYS",
+      "kind": "invalid",
+      "covers": [
+        "duplicate keys"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "invalid_input",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "duplicate_candidate_key"
+      ],
+      "value_B_minus_A": null,
+      "notes": [
+        "invalid case; no numeric freeze"
+      ]
+    },
+    {
+      "case_id": "INV_INCOMPLETE_KEYS",
+      "kind": "invalid",
+      "covers": [
+        "incomplete keys"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "invalid_input",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "incomplete_keys_missing_outcome"
+      ],
+      "value_B_minus_A": null,
+      "notes": [
+        "invalid case; no numeric freeze"
+      ]
+    },
+    {
+      "case_id": "INT_PIN_PREPARED_CONFIGURATION",
+      "kind": "integrity",
+      "covers": [
+        "each external pin failing separately"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "integrity_failure",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "pin_mismatch:prepared_configuration"
+      ],
+      "pin_failures": [
+        "prepared_configuration"
+      ],
+      "outcome_calls_authorized": false,
+      "value_B_minus_A": null,
+      "notes": [
+        "integrity case; no numeric freeze",
+        "pins are independently supplied and not taken from the payload"
+      ]
+    },
+    {
+      "case_id": "INT_PIN_SEAL_CONFIGURATION",
+      "kind": "integrity",
+      "covers": [
+        "each external pin failing separately"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "integrity_failure",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "pin_mismatch:seal_configuration"
+      ],
+      "pin_failures": [
+        "seal_configuration"
+      ],
+      "outcome_calls_authorized": false,
+      "value_B_minus_A": null,
+      "notes": [
+        "integrity case; no numeric freeze",
+        "pins are independently supplied and not taken from the payload"
+      ]
+    },
+    {
+      "case_id": "INT_PIN_PREDICTION_SEAL",
+      "kind": "integrity",
+      "covers": [
+        "each external pin failing separately"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "integrity_failure",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "pin_mismatch:prediction_seal"
+      ],
+      "pin_failures": [
+        "prediction_seal"
+      ],
+      "outcome_calls_authorized": false,
+      "value_B_minus_A": null,
+      "notes": [
+        "integrity case; no numeric freeze",
+        "pins are independently supplied and not taken from the payload"
+      ]
+    },
+    {
+      "case_id": "INT_PIN_STAGE_BIND",
+      "kind": "integrity",
+      "covers": [
+        "each external pin failing separately"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "integrity_failure",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "pin_mismatch:stage_bind"
+      ],
+      "pin_failures": [
+        "stage_bind"
+      ],
+      "outcome_calls_authorized": false,
+      "value_B_minus_A": null,
+      "notes": [
+        "integrity case; no numeric freeze",
+        "pins are independently supplied and not taken from the payload"
+      ]
+    },
+    {
+      "case_id": "INT_LIN01_CORRUPTION",
+      "kind": "integrity",
+      "covers": [
+        "LIN-01 corruption fails before filter"
+      ],
+      "n_completions": 0,
+      "defined": false,
+      "undefined_reason": "integrity_failure",
+      "numeric_freeze": false,
+      "rejected": true,
+      "reasons": [
+        "pin_mismatch:prediction_seal",
+        "pin_mismatch:stage_bind"
+      ],
+      "pin_failures": [
+        "prediction_seal",
+        "stage_bind"
+      ],
+      "outcome_calls_authorized": false,
+      "value_B_minus_A": null,
+      "notes": [
+        "integrity case; no numeric freeze",
+        "pins are independently supplied and not taken from the payload"
+      ]
+    }
+  ]
+}

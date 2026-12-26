@@ -1,0 +1,415 @@
+{
+  "version": "m4.1-numeric-semantics-v2",
+  "derived_from": "tests/m41_independent/SUPPLEMENT_SPEC.md",
+  "arithmetic": "integer_or_rational",
+  "float_policy_conversion": "Decimal(str(float_value))",
+  "forbidden_conversions": ["Decimal.from_float", "binary floor(q*N)"],
+  "original_freeze_unmodified": true,
+  "original_freeze_json_unmodified": true,
+  "production_code_not_read": true,
+  "expectations_source": "Derived by integer or rational arithmetic from SUPPLEMENT_SPEC.md, not from production code.",
+  "original_file_sha256": {
+    "FREEZE.json": "81427a7166ccd0e77568d14a9b89ed86a145fc042f8b676c372565f260f934d8",
+    "FREEZE.md": "54e98281558c714c63bd5de9da5046a680a91cae0edf60ecd2ab52a2a4e019e8",
+    "oracle.py": "99187dde80fc49c59db68ba75ccf00b630e2714e08e1e6275d3dde9ed716fda3",
+    "fixtures.py": "e2cd910b159a61200cf4cc1f8f059e4497a20e49f9d27a01fc7b9f71083620f2",
+    "test_oracle.py": "fb442a32ae8514adaeb2b8047b732cb9313a5975a3fa69236a54eae55a8e66d7",
+    "SPEC.md": "996c4d38c12e7e85a8648ea60be9408a87f125b5a70ca49830fe1b4f2da4bd13",
+    "FIXTURE_SCHEMA.md": "8edb5ef1a6f8d547a6ea115ee1335739195121c258e9c42e19f7679c5fc0fdd9",
+    "OWNERSHIP.md": "3bf48649df20e19fe356d644760ce833882bb08368a9908bb6b8ecbeb34e45ea",
+    "SUPPLEMENT_SPEC.md": "ad1a50b573c782c3c27a2b401b029b777d3ee43d9a543411bca20ef5765b9c10"
+  },
+  "quota_rule": {
+    "formula": "numerator, denominator = Decimal(declared_q).as_integer_ratio(); k = (numerator * N) // denominator",
+    "sort": "ascending unrounded oriented margin, then canonical stable loan key"
+  },
+  "required_quota_table": [
+    {
+      "q": "0.82",
+      "N": 150,
+      "k": 123,
+      "q_integer_ratio": [41, 50],
+      "qN_exact": "123.00",
+      "binary_floor_float_q_times_N": 122,
+      "discriminates_binary_floor": true
+    },
+    {
+      "q": "0.82",
+      "N": 4800,
+      "k": 3936,
+      "q_integer_ratio": [41, 50],
+      "qN_exact": "3936.00",
+      "binary_floor_float_q_times_N": 3935,
+      "discriminates_binary_floor": true
+    },
+    {
+      "q": "0.29",
+      "N": 100,
+      "k": 29,
+      "q_integer_ratio": [29, 100],
+      "qN_exact": "29.00",
+      "binary_floor_float_q_times_N": 28,
+      "discriminates_binary_floor": true
+    },
+    {
+      "q": "0.3",
+      "N": 3,
+      "k": 0,
+      "q_integer_ratio": [3, 10],
+      "qN_exact": "0.9",
+      "binary_floor_float_q_times_N": 0,
+      "discriminates_binary_floor": false,
+      "note": "q = 0.3, N = 3 does not discriminate binary and decimal implementations"
+    }
+  ],
+  "quota_integer_boundary_neighbors": [
+    {
+      "q": "0.82",
+      "n_below": 149,
+      "k_below": 122,
+      "qN_below": "122.18",
+      "n_at": 150,
+      "k_at": 123,
+      "qN_at": "123.00",
+      "n_above": 151,
+      "k_above": 123,
+      "qN_above": "123.82"
+    },
+    {
+      "q": "0.82",
+      "n_below": 49,
+      "k_below": 40,
+      "qN_below": "40.18",
+      "n_at": 50,
+      "k_at": 41,
+      "qN_at": "41.00",
+      "n_above": 51,
+      "k_above": 41,
+      "qN_above": "41.82"
+    },
+    {
+      "q": "0.82",
+      "n_below": 4799,
+      "k_below": 3935,
+      "qN_below": "3935.18",
+      "n_at": 4800,
+      "k_at": 3936,
+      "qN_at": "3936.00",
+      "n_above": 4801,
+      "k_above": 3936,
+      "qN_above": "3936.82"
+    },
+    {
+      "q": "0.29",
+      "n_below": 99,
+      "k_below": 28,
+      "qN_below": "28.71",
+      "n_at": 100,
+      "k_at": 29,
+      "qN_at": "29.00",
+      "n_above": 101,
+      "k_above": 29,
+      "qN_above": "29.29"
+    },
+    {
+      "q": "0.3",
+      "n_below": 9,
+      "k_below": 2,
+      "qN_below": "2.7",
+      "n_at": 10,
+      "k_at": 3,
+      "qN_at": "3.0",
+      "n_above": 11,
+      "k_above": 3,
+      "qN_above": "3.3"
+    }
+  ],
+  "threshold_rule": {
+    "absolute_limit": "select only when decimal(p) < decimal(tau); equality skips",
+    "scenario_value": "if G = 0 and L = 0, skip; otherwise select only when p * (G + L) < G; equality skips",
+    "illustrative_payoffs": "G = scale * tau * x; L = scale * (1 - tau) * x"
+  },
+  "threshold_and_scenario_cases": [
+    {
+      "case_id": "supplement-threshold-tau-0.015-x-100000.00",
+      "tau": "0.015",
+      "scale": "0.10",
+      "x": "100000.00",
+      "G": "150.0000000",
+      "L": "9850.0000000",
+      "G_plus_L": "10000.0000000",
+      "break_even": "0.015",
+      "adjacent_ascending": [
+        {
+          "stored_p_str": "0.014999999999999998",
+          "declared_p": "0.014999999999999998",
+          "absolute_limit": "select",
+          "scenario_value": "select"
+        },
+        {
+          "stored_p_str": "0.015",
+          "declared_p": "0.015",
+          "absolute_limit": "skip",
+          "scenario_value": "skip"
+        },
+        {
+          "stored_p_str": "0.015000000000000001",
+          "declared_p": "0.015000000000000001",
+          "absolute_limit": "skip",
+          "scenario_value": "skip"
+        }
+      ],
+      "adjacent_decisions": ["select", "skip", "skip"],
+      "from_float_stored_tau_lt_declared_tau": true
+    },
+    {
+      "case_id": "supplement-threshold-tau-0.009-x-12345.67",
+      "tau": "0.009",
+      "scale": "0.10",
+      "x": "12345.67",
+      "G": "11.1111030",
+      "L": "1223.4558970",
+      "G_plus_L": "1234.5670000",
+      "break_even": "0.009",
+      "adjacent_ascending": [
+        {
+          "stored_p_str": "0.008999999999999998",
+          "declared_p": "0.008999999999999998",
+          "absolute_limit": "select",
+          "scenario_value": "select"
+        },
+        {
+          "stored_p_str": "0.009",
+          "declared_p": "0.009",
+          "absolute_limit": "skip",
+          "scenario_value": "skip"
+        },
+        {
+          "stored_p_str": "0.009000000000000001",
+          "declared_p": "0.009000000000000001",
+          "absolute_limit": "skip",
+          "scenario_value": "skip"
+        }
+      ],
+      "adjacent_decisions": ["select", "skip", "skip"],
+      "from_float_stored_tau_lt_declared_tau": true
+    },
+    {
+      "case_id": "supplement-threshold-tau-0.01-x-80000.50",
+      "tau": "0.01",
+      "scale": "0.10",
+      "x": "80000.50",
+      "G": "80.000500",
+      "L": "7920.049500",
+      "G_plus_L": "8000.050000",
+      "break_even": "0.01",
+      "adjacent_ascending": [
+        {
+          "stored_p_str": "0.009999999999999998",
+          "declared_p": "0.009999999999999998",
+          "absolute_limit": "select",
+          "scenario_value": "select"
+        },
+        {
+          "stored_p_str": "0.01",
+          "declared_p": "0.01",
+          "absolute_limit": "skip",
+          "scenario_value": "skip"
+        },
+        {
+          "stored_p_str": "0.010000000000000002",
+          "declared_p": "0.010000000000000002",
+          "absolute_limit": "skip",
+          "scenario_value": "skip"
+        }
+      ],
+      "adjacent_decisions": ["select", "skip", "skip"],
+      "from_float_stored_tau_lt_declared_tau": false
+    }
+  ],
+  "arbitrary_payoff_cases": [
+    {
+      "G": "40.00",
+      "L": "60.00",
+      "break_even": "0.4",
+      "adjacent_ascending": [
+        {"stored_p_str": "0.39999999999999997", "scenario_value": "select"},
+        {"stored_p_str": "0.4", "scenario_value": "skip"},
+        {"stored_p_str": "0.4000000000000001", "scenario_value": "skip"}
+      ]
+    },
+    {
+      "G": "1.00",
+      "L": "3.00",
+      "break_even": "0.25",
+      "adjacent_ascending": [
+        {"stored_p_str": "0.24999999999999997", "scenario_value": "select"},
+        {"stored_p_str": "0.25", "scenario_value": "skip"},
+        {"stored_p_str": "0.25000000000000006", "scenario_value": "skip"}
+      ]
+    }
+  ],
+  "zero_payoff_skip": {
+    "G": "0",
+    "L": "0",
+    "p": "0.001",
+    "scenario_value": "skip"
+  },
+  "h6_rule": "inclusive declared decimal band 0.8 * tau <= p <= 1.2 * tau",
+  "h6_cases": [
+    {
+      "tau": "0.009",
+      "band_low": "0.0072",
+      "band_high": "0.0108",
+      "required_p": "0.0108",
+      "required_p_inside": true,
+      "float_product_1_2_tau": 0.010799999999999999,
+      "from_float_required_p_le_declared_high": false,
+      "edges": [
+        {
+          "declared_edge": "0.0072",
+          "stored_edge_str": "0.0072",
+          "below": {"stored_p_str": "0.007199999999999999", "inside": false},
+          "edge": {"stored_p_str": "0.0072", "inside": true},
+          "above": {"stored_p_str": "0.007200000000000001", "inside": true}
+        },
+        {
+          "declared_edge": "0.0108",
+          "stored_edge_str": "0.0108",
+          "below": {"stored_p_str": "0.010799999999999999", "inside": true},
+          "edge": {"stored_p_str": "0.0108", "inside": true},
+          "above": {"stored_p_str": "0.010800000000000002", "inside": false}
+        }
+      ]
+    },
+    {
+      "tau": "0.025",
+      "band_low": "0.0200",
+      "band_high": "0.0300",
+      "required_p": "0.0200",
+      "required_p_inside": true,
+      "float_product_0_8_tau": 0.020000000000000004,
+      "edges": [
+        {
+          "declared_edge": "0.0200",
+          "stored_edge_str": "0.02",
+          "below": {"stored_p_str": "0.019999999999999997", "inside": false},
+          "edge": {"stored_p_str": "0.02", "inside": true},
+          "above": {"stored_p_str": "0.020000000000000004", "inside": true}
+        },
+        {
+          "declared_edge": "0.0300",
+          "stored_edge_str": "0.03",
+          "below": {"stored_p_str": "0.029999999999999995", "inside": true},
+          "edge": {"stored_p_str": "0.03", "inside": true},
+          "above": {"stored_p_str": "0.030000000000000002", "inside": false}
+        }
+      ]
+    }
+  ],
+  "fc_quota_tie_at_boundary": {
+    "case_id": "supplement-fc-quota-tie-boundary",
+    "policy": "fixed_share",
+    "q": "0.5",
+    "N": 4,
+    "k": 2,
+    "decision_month": "2009-03",
+    "launch": 2008,
+    "recipe": "RCS-01",
+    "tie": {
+      "oriented_margin": 0.2,
+      "keys": ["SYN-B", "SYN-C"],
+      "boundary_selected": "SYN-B",
+      "boundary_skipped": "SYN-C",
+      "tie_break": "canonical stable loan key"
+    },
+    "sorted_keys": ["SYN-A", "SYN-B", "SYN-C", "SYN-D"],
+    "f_selected_keys": ["SYN-A", "SYN-B"],
+    "c_selected_keys": ["SYN-A", "SYN-B"],
+    "identical": true,
+    "f_candidates": [
+      {
+        "loan_identifier": "SYN-D",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "F",
+        "oriented_margin": 0.3,
+        "predicted_probability": 0.4,
+        "entry_upb": "1000.00"
+      },
+      {
+        "loan_identifier": "SYN-C",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "F",
+        "oriented_margin": 0.2,
+        "predicted_probability": 0.25,
+        "entry_upb": "1100.00"
+      },
+      {
+        "loan_identifier": "SYN-A",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "F",
+        "oriented_margin": 0.1,
+        "predicted_probability": 0.15,
+        "entry_upb": "1200.00"
+      },
+      {
+        "loan_identifier": "SYN-B",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "F",
+        "oriented_margin": 0.2,
+        "predicted_probability": 0.25,
+        "entry_upb": "1300.00"
+      }
+    ],
+    "c_candidates": [
+      {
+        "loan_identifier": "SYN-B",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "C",
+        "oriented_margin": 0.2,
+        "predicted_probability": 0.25,
+        "entry_upb": "1300.00"
+      },
+      {
+        "loan_identifier": "SYN-A",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "C",
+        "oriented_margin": 0.1,
+        "predicted_probability": 0.15,
+        "entry_upb": "1200.00"
+      },
+      {
+        "loan_identifier": "SYN-D",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "C",
+        "oriented_margin": 0.3,
+        "predicted_probability": 0.4,
+        "entry_upb": "1000.00"
+      },
+      {
+        "loan_identifier": "SYN-C",
+        "decision_month": "2009-03",
+        "launch": 2008,
+        "recipe": "RCS-01",
+        "strategy": "C",
+        "oriented_margin": 0.2,
+        "predicted_probability": 0.25,
+        "entry_upb": "1100.00"
+      }
+    ]
+  }
+}
