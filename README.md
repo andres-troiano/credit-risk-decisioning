@@ -1,191 +1,44 @@
-# Credit risk decisioning
+# Credit Risk & Financial Decisioning
 
-Local tooling for a retrospective mortgage-selection study. Raw loan records stay on disk and outside version control.
+**When does retraining a mortgage risk model improve portfolio selection?**
 
-## Setup
+A portfolio manager sees a new pool of mortgages every month. The target is serious delinquency over the next two years. With another quarter allowed for reporting, even the January 2023 update could learn only from loans that entered by September 2020.
 
-```bash
-uv sync --group dev
-```
+The study replayed that constraint on Freddie Mac annual samples. Three systems started from the same January 2019 model in each family. One stayed **frozen (F)**, one **recalibrated (C)** the original score each year, and one **retrained (R)** the model and recalibrated it on the same loans as C. After a two-year run-in, the **held-out temporal evaluation** covered **150,354 mortgages** entering from January 2021 through December 2023.
 
-## Tests
+[Read the evaluation report](docs/reports/m5_final_evaluation_report.md) · [Study design](docs/project_design.md) · [Portfolio tables](docs/reports/m5_portfolio_tables.md)
 
-Public tests use synthetic archives only:
+## Retraining raised hypothetical portfolio value at a fixed quota despite higher log loss
 
-```bash
-uv run pytest
-```
+**Prediction.** Retraining had the lowest log loss in 2021 across all three families. From May 2022 through December 2023, the retrained models had higher log loss than their recalibrated counterparts every month. Over the full period the frozen system had the lowest loss, followed by recalibration, then retraining. Every assignment of the 469 unresolved labels preserved that order.
 
-## M0.1 access commands
+**Calibration.** In 2023, the retrained spline model predicted 28.63% average risk on resolved loans. Observed incidence was 1.81%. Its mean monthly AUC was still 0.776, close to the frozen model’s 0.782. Monitoring AUC alone would have missed the scale of the error.
 
-Place authorized Freddie Mac sample archives in `data/raw/freddie_mac/sample`. These commands read those local files when present. They print structural summaries only. They need no private reports.
+![In 2023 the retrained spline model predicted 28.63% average risk against 1.81% observed. Its log loss rose to 0.369.](docs/reports/figures/m5_rcs_annual.png)
 
-```bash
-uv run credit-risk m01 inventory --root .
-uv run credit-risk m01 schema-check --root .
-uv run credit-risk m01 coverage-scan --root .
-uv run credit-risk m01 freeze-config --root . --coverage-end 2026-06 --coverage-basis development_archive_period_scan_lower_bound_reserved_archives_not_opened
-uv run credit-risk m01 boundary-checks --root .
-uv run credit-risk m01 build --root . --label full
-```
+**Selection.** A fixed monthly quota selects the lowest-risk 80% of loans by rank, rounding down. Recalibration preserved the ranking exactly, so F and C selected identical portfolios. Retraining changed membership and increased hypothetical portfolio value over both alternatives in all three families at all three assumed loss levels over the full period. At a fixed 0.93% risk limit, R improved on C at the base cost. Unresolved outcomes left the R versus F comparison open.
 
-`coverage-scan` writes `artifacts/m0_1/development_coverage_scan.json`. The historical freeze used `max_period` `202606`, written as `--coverage-end 2026-06`. If a later scan reports a different development coverage end, freeze that scanned month instead. `build` refuses to process real records until synthetic boundary checks pass and the frozen access configuration contains coverage and the latest allowed decision. A successful full build writes a new timestamped run identifier to `data/interim/m0/CURRENT.json` and replaces the accepted views under `data/interim/m0/accepted`.
+**Why exposure matters.** At the quota, retrained LightGBM selected 56 more known event loans than the recalibrated model, yet carried USD 30.96 million less principal on event loans. After accounting for lower total principal, that translated to a USD 1.98 million increase in the base scenario, or 0.44 basis points of resolved eligible principal. This calculation holds loan performance fixed and excludes operating costs. It cannot establish realized profit.
 
-## Accepted run identifier
+## How the study works
 
-M0.2 and M0.3 resolve `data/interim/m0/CURRENT.json` once per command. The default expected identifier is the historical run `20261224T165250Z_full` with index `m0.1-entry-v2`. Read the accepted identifier from the pointer:
+- **Data and timing.** Each already-originated mortgage enters once, in its first reported month. Ten predictors feed the models. Exact entry unpaid principal balance measures exposure separately. The event is recorded delinquency of 90 days or more in months 1–24 under the [outcome rules](docs/reports/m1_analytical_dataset_report.md).
+- **Models.** Spline logistic regression, a weight-of-evidence scorecard and LightGBM use fixed development recipes. Each January uses 60 mature months for training followed by 12 for calibration. No evaluation cohort supplied fitting labels.
+- **Checks.** Predictions and decisions, including skips, were sealed before assessment. Each unresolved loan takes the same possible outcome in both systems of a comparison. The resulting bounds measure label ambiguity.
 
-```bash
-uv run python -c "import json; print(json.load(open('data/interim/m0/CURRENT.json'))['run_id'])"
-```
+## What the evidence can support
 
-Pass that independently expected identifier with `--expected-run-id`. The value must match `CURRENT.json`. Each command reads the accepted pointer and the fixed path `data/interim/m0/accepted`. A path supplied as the run identifier is rejected.
+The study covers one launch and three years of decisions. The ranking changed over time, and adjacent cohorts share economic conditions. The results leave open how well each strategy would perform in a different economic cycle.
 
-## M0.2 audit commands
+The last three entry cohorts overlap an October 2025 reporting change during follow-up. Excluding those cohorts preserved the predictive ranking. The [evaluation report](docs/reports/m5_final_evaluation_report.md) explains the timing uncertainty, an invalid sensitivity analysis for ambiguous outcomes and the limits of the available diagnostics.
 
-These commands use the accepted development views. They print aggregates only and need no private reports. Preflight and audit outputs are written under `artifacts/m0_2/<run_id>/`.
+## Research trail
 
-Historical accepted run, using the default pin:
+| Question | Evidence |
+|---|---|
+| What can the annual samples support? | [Feasibility](docs/reports/m0_feasibility_report.md) · [Analytical dataset](docs/reports/m1_analytical_dataset_report.md) |
+| How were the model recipes chosen? | [Predictive benchmark](docs/reports/m2_predictive_benchmark_report.md) |
+| Did the result vary by launch and policy in development? | [Temporal robustness](docs/reports/m3_temporal_robustness_report.md) · [Portfolio decisioning](docs/reports/m4_portfolio_decisioning_report.md) |
+| What held up on later cohorts? | [Held-out temporal evaluation](docs/reports/m5_final_evaluation_report.md) · [Portfolio tables](docs/reports/m5_portfolio_tables.md) |
 
-```bash
-uv run credit-risk m02 preflight --root .
-uv run credit-risk m02 population --root .
-uv run credit-risk m02 follow-up --root .
-uv run credit-risk m02 integrate --root .
-```
-
-A later accepted full run that still meets the same development contract:
-
-```bash
-uv run credit-risk m02 preflight --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m02 population --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m02 follow-up --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m02 integrate --root . --expected-run-id <accepted-run-id>
-```
-
-## M0.3 feasibility commands
-
-These commands use the accepted development views and the M0.2 evidence for the same pinned run. They print aggregates only and need no private reports. Outputs are written under `artifacts/m0_3/<run_id>/`. M0.3 reads M0.2 evidence only from `artifacts/m0_2/<run_id>/` for the pinned identifier.
-
-Historical accepted run:
-
-```bash
-uv run credit-risk m03 preflight --root .
-uv run credit-risk m03 audit --root .
-```
-
-A later accepted full run:
-
-```bash
-uv run credit-risk m03 preflight --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m03 audit --root . --expected-run-id <accepted-run-id>
-```
-
-## M1.1 entry commands
-
-These commands pin the accepted development run, read only the entry index and population view for construction, and print aggregates. Row-level outputs stay under ignored `data/interim/m1/<run_id>/` and `artifacts/m1_1/<run_id>/`.
-
-Historical accepted run:
-
-```bash
-uv run credit-risk m11 preflight --root .
-uv run credit-risk m11 build --root .
-```
-
-A later accepted full run:
-
-```bash
-uv run credit-risk m11 preflight --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m11 build --root . --expected-run-id <accepted-run-id>
-```
-
-## M1.2 outcome commands
-
-These commands pin the accepted development run and the current M1.1 candidate table, read permitted follow-up offsets 1–24, and print aggregates. Outcome rows stay under ignored `data/interim/m1/<run_id>/` and `artifacts/m1_2/<run_id>/`. Classification uses follow-up histories only. Entry balances are joined after classification for reconciliation. Public tests use synthetic records only.
-
-M1.2 `early_payoff` is true only for a verified code `01` exit at offsets 1–23 among negatives. The M0.3 inclusive total 249,844 also includes verified code `01` exits at month 24 after a complete event-free horizon. A month-24 exit alone does not establish a negative.
-
-Historical accepted run:
-
-```bash
-uv run credit-risk m12 preflight --root . --expected-run-id 20261224T165250Z_full
-uv run credit-risk m12 build --root . --expected-run-id 20261224T165250Z_full
-```
-
-A later accepted full run still requires the matching M1.1 dataset `m1.1-entries-v1.1` for that identifier:
-
-```bash
-uv run credit-risk m12 preflight --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m12 build --root . --expected-run-id <accepted-run-id>
-```
-
-## M1.3 temporal access
-
-These commands pin the accepted development run and the current M1.1 and M1.2 datasets. They print aggregates only. Public tests use synthetic tables. Scoring reads candidates and features. Fitting and later assessment also read outcomes. The interface never rebuilds M1.1 or M1.2 and never opens sample archives.
-
-Historical accepted run:
-
-```bash
-uv run credit-risk m13 preflight --root . --expected-run-id 20261224T165250Z_full
-uv run credit-risk m13 smoke --root . --expected-run-id 20261224T165250Z_full
-```
-
-A later accepted full run still requires matching `m1.1-entries-v1.1` and `m1.2-outcomes-v1` for that identifier:
-
-```bash
-uv run credit-risk m13 preflight --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m13 smoke --root . --expected-run-id <accepted-run-id>
-```
-
-Python callers use typed requests. The reader recomputes the canonical window and rejects a widened schedule or a later cutoff.
-
-```python
-from credit_risk.m13_access import (
-    MonthlyScoringRequest,
-    PrimaryCalibrationRequest,
-    TemporalAccess,
-    TrainingRequest,
-)
-
-access = TemporalAccess(root, expected_run_id="20261224T165250Z_full")
-train = access.training(TrainingRequest(update_year=2015))
-cal = access.primary_calibration(PrimaryCalibrationRequest(update_year=2015))
-score = access.monthly_scoring(MonthlyScoringRequest(launch=2013, scoring_month="2015-01"))
-# January 2015: train 2006-10..2011-09, calibrate 2011-10..2012-09.
-# Estimator inputs are train.predictors / cal.predictors / score.predictors.
-# Keys and entry balances stay in .keys and .exposure.
-```
-
-## M1.4 reconciliation
-
-These commands pin the accepted development run and the current M1.1–M1.3 contracts. They print aggregates only. Public tests use synthetic tables. The reconciliation reuses accepted M1 row-level outputs and matching M0 aggregates as read-only reference evidence. It does not rebuild earlier milestones or open sample archives.
-
-Historical accepted run:
-
-```bash
-uv run credit-risk m14 preflight --root . --expected-run-id 20261224T165250Z_full
-uv run credit-risk m14 reconcile --root . --expected-run-id 20261224T165250Z_full
-```
-
-A later accepted full run still requires the matching M1 dataset versions for that identifier:
-
-```bash
-uv run credit-risk m14 preflight --root . --expected-run-id <accepted-run-id>
-uv run credit-risk m14 reconcile --root . --expected-run-id <accepted-run-id>
-```
-
-## Reproduction
-
-The historical M0 audit used run `20261224T165250Z_full` and index `m0.1-entry-v2`. Those identifiers remain the provenance of the accepted feasibility result. A rebuilt extract receives a new timestamp. Reproduction of that later accepted full run requires `--expected-run-id` on every M0.2 and M0.3 command, matching `CURRENT.json`.
-
-## M2.5 development preflight
-
-This command pins the accepted development run, checks calendar membership, feature domains and training-only term support, and stops before fitting. It prints aggregates only. Detailed outputs stay under ignored `artifacts/m2_5/<run_id>/`. Public tests use synthetic tables.
-
-```bash
-uv run credit-risk m25 preflight --root . --expected-run-id 20261224T165250Z_full
-```
-
-The same schema, field restrictions, index version, full-run status, file hashes, development boundaries, monthly offsets and published reference totals still apply. The December 2020 information cutoff, September 2018 decision cutoff, September 2020 follow-up limit, 24-month horizon and three-month allowance remain required. A different release or changed totals fail preflight. Input identity is established from the accepted pointer hashes and the corresponding accepted files.
-
-This patch did not rebuild the historical extract and did not rerun M0.2 or M0.3 on real views.
+The implementation uses Python, NumPy, SciPy and LightGBM. The [Freddie Mac Single-Family Loan-Level Dataset](https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset) is obtained separately. Loan records, individual predictions and private run artifacts stay local.
