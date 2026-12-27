@@ -10,11 +10,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m31_identity import handoff_digest
-from credit_risk.m32_fit import fit_authorized_base
-from credit_risk.m34 import main
-from credit_risk.m34_access import AccessError, open_pinned_session
-from credit_risk.m34_runner import RunnerError, RunnerStop, prepare_replay
+from credit_risk.temporal_robustness.m31_identity import handoff_digest
+from credit_risk.temporal_robustness.m32_fit import fit_authorized_base
+from credit_risk.temporal_robustness.m34 import main
+from credit_risk.temporal_robustness.m34_access import AccessError, open_pinned_session
+from credit_risk.temporal_robustness.m34_runner import RunnerError, RunnerStop, prepare_replay
 from m34_fixtures import RUN, recipe_pins, write_synthetic_root
 
 
@@ -26,8 +26,8 @@ def test_prepare_validates_pins_and_does_not_fit(tmp_path: Path, monkeypatch: py
         calls["fit"] += 1
         raise AssertionError("prepare must not fit")
 
-    monkeypatch.setattr("credit_risk.m32_fit.fit_authorized_base", _blocked)
-    monkeypatch.setattr("credit_risk.m32_engine.fit_authorized_base", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_fit.fit_authorized_base", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_engine.fit_authorized_base", _blocked)
     config_out = tmp_path / "pins" / "m3_config.json"
     payload = prepare_replay(
         root=tmp_path,

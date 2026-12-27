@@ -9,22 +9,22 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import AssessmentRequest
-from credit_risk.m31_contract import STRATEGIES
-from credit_risk.m31_access import M31Access, scoring_keys_for_month
-from credit_risk.m34_access import open_pinned_session
-from credit_risk.m44_eval import _calendar_months
-from credit_risk.m41_contract import DecisionRecord, parse_upb
-from credit_risk.m41_metrics import accumulate_month, bind_outcomes, finalize_pair, pool_pair_months
-from credit_risk.m41_select import select_pool
-from credit_risk.m43_adapter import stage_verified_membership
-from credit_risk.m43_seal import membership_bytes, sha256_bytes
-from credit_risk import m44_adapter as assess_mod
-from credit_risk.m44_adapter import AssessmentError, assess_verified_stage
-from credit_risk.m44_eval import EvaluationError, OutcomeSpy, evaluate_or_withhold, evaluate_verified_membership
-from credit_risk.m44_membership import decision_from_compact, parse_compact_row, reconcile_pre_outcome
-from credit_risk.m44_verify import consume_verified_partition, verify_membership_stage
-from credit_risk.m13_contract import OUTER_ASSESSMENT_CUTOFF
+from credit_risk.analytical_dataset.m13_access import AssessmentRequest
+from credit_risk.temporal_robustness.m31_contract import STRATEGIES
+from credit_risk.temporal_robustness.m31_access import M31Access, scoring_keys_for_month
+from credit_risk.temporal_robustness.m34_access import open_pinned_session
+from credit_risk.portfolio_decisioning.m44_eval import _calendar_months
+from credit_risk.portfolio_decisioning.m41_contract import DecisionRecord, parse_upb
+from credit_risk.portfolio_decisioning.m41_metrics import accumulate_month, bind_outcomes, finalize_pair, pool_pair_months
+from credit_risk.portfolio_decisioning.m41_select import select_pool
+from credit_risk.portfolio_decisioning.m43_adapter import stage_verified_membership
+from credit_risk.portfolio_decisioning.m43_seal import membership_bytes, sha256_bytes
+from credit_risk.portfolio_decisioning import m44_adapter as assess_mod
+from credit_risk.portfolio_decisioning.m44_adapter import AssessmentError, assess_verified_stage
+from credit_risk.portfolio_decisioning.m44_eval import EvaluationError, OutcomeSpy, evaluate_or_withhold, evaluate_verified_membership
+from credit_risk.portfolio_decisioning.m44_membership import decision_from_compact, parse_compact_row, reconcile_pre_outcome
+from credit_risk.portfolio_decisioning.m44_verify import consume_verified_partition, verify_membership_stage
+from credit_risk.analytical_dataset.m13_contract import OUTER_ASSESSMENT_CUTOFF
 from m41_fixtures import parse_rows, tiny_pool_rows
 from m42_m34_fixtures import write_m34b_fixture
 from test_m41_metrics import BASE_LOANS, _outcomes
@@ -184,7 +184,7 @@ def test_integrity_failures_make_zero_outcome_calls(staged_membership: dict, tmp
         payload["policy"]["gain_per_upb"] = "0.00094"
         config_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     elif mutate == "missing_skips":
-        from credit_risk.m43_seal import iter_membership_bytes
+        from credit_risk.portfolio_decisioning.m43_seal import iter_membership_bytes
 
         last = target / "partitions" / "2018-09.csv.gz"
         original = list(iter_membership_bytes(last.read_bytes()))
@@ -198,7 +198,7 @@ def test_integrity_failures_make_zero_outcome_calls(staged_membership: dict, tmp
         rows = [row for row in original if row["loan_identifier"] not in skipped_ids]
         last.write_bytes(membership_bytes(rows))
     elif mutate == "incomplete_coverage":
-        from credit_risk.m43_seal import iter_membership_bytes
+        from credit_risk.portfolio_decisioning.m43_seal import iter_membership_bytes
 
         last = target / "partitions" / "2018-09.csv.gz"
         rows = [row for row in iter_membership_bytes(last.read_bytes()) if row["recipe"] != "LGB-04"]
@@ -232,7 +232,7 @@ def test_mutation_after_verification_withholds(staged_membership: dict, tmp_path
 
 
 def _decisions(strategy: str, loans, policy_id: str, scenario_id: str = "base"):
-    from credit_risk.m41_contract import build_policy_config
+    from credit_risk.portfolio_decisioning.m41_contract import build_policy_config
 
     policy = build_policy_config(tau=0.25, q=0.5)
     rows = parse_rows(tiny_pool_rows(strategy=strategy, loans=loans))

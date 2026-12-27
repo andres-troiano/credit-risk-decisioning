@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from credit_risk.m1_flag_decode import M1FlagError, decode_m1_wire_flag, decode_m1_wire_flags
-from credit_risk.m1_outcomes import classify_loan_outcome
-from credit_risk.m51_contract import LabelError
-from credit_risk.m51_labels import classify_invented_history
-from credit_risk.m51_metrics import binary_loss, collision_as_event_rows, evaluate_pool
-from credit_risk.m54_contract import EvaluationError
-from credit_risk.m54_labels import classify_reserved_loan
+from credit_risk.analytical_dataset.m1_flag_decode import M1FlagError, decode_m1_wire_flag, decode_m1_wire_flags
+from credit_risk.analytical_dataset.m1_outcomes import classify_loan_outcome
+from credit_risk.held_out_evaluation.m51_contract import LabelError
+from credit_risk.held_out_evaluation.m51_labels import classify_invented_history
+from credit_risk.held_out_evaluation.m51_metrics import binary_loss, collision_as_event_rows, evaluate_pool
+from credit_risk.held_out_evaluation.m54_contract import EvaluationError
+from credit_risk.held_out_evaluation.m54_labels import classify_reserved_loan
 from m51_support import followup_rows
 
 
@@ -129,20 +129,20 @@ def test_consumers_reject_invalid_or_missing_flags(monkeypatch: pytest.MonkeyPat
         del payload["flag_same_month_event_and_exit"]
         return payload
 
-    monkeypatch.setattr("credit_risk.m51_labels.classify_loan_outcome", malformed)
+    monkeypatch.setattr("credit_risk.held_out_evaluation.m51_labels.classify_loan_outcome", malformed)
     with pytest.raises(LabelError, match="malformed or missing"):
         _m51("SYN-BAD", rows)
-    monkeypatch.setattr("credit_risk.m54_labels.classify_loan_outcome", malformed)
+    monkeypatch.setattr("credit_risk.held_out_evaluation.m54_labels.classify_loan_outcome", malformed)
     with pytest.raises(EvaluationError, match="malformed or missing"):
         classify_reserved_loan(
             loan_identifier="SYN-BAD",
             decision_month="2021-03",
             followup_rows=rows,
         )
-    monkeypatch.setattr("credit_risk.m51_labels.classify_loan_outcome", missing)
+    monkeypatch.setattr("credit_risk.held_out_evaluation.m51_labels.classify_loan_outcome", missing)
     with pytest.raises(LabelError, match="malformed or missing"):
         _m51("SYN-BAD", rows)
-    monkeypatch.setattr("credit_risk.m54_labels.classify_loan_outcome", missing)
+    monkeypatch.setattr("credit_risk.held_out_evaluation.m54_labels.classify_loan_outcome", missing)
     with pytest.raises(EvaluationError, match="malformed or missing"):
         classify_reserved_loan(
             loan_identifier="SYN-BAD",

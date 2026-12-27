@@ -6,33 +6,33 @@ import math
 
 import pytest
 
-from credit_risk.m03_eligibility import classify_entry
-from credit_risk.m1_features import build_feature_values, normalize_original_term
-from credit_risk.m13_access import KeyRow, TemporalReader, TemporalTables
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, fitting_target
-from credit_risk.m21_estimator import (
+from credit_risk.feasibility.m03_eligibility import classify_entry
+from credit_risk.analytical_dataset.m1_features import build_feature_values, normalize_original_term
+from credit_risk.analytical_dataset.m13_access import KeyRow, TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, fitting_target
+from credit_risk.predictive_benchmark.m21_estimator import (
     emit_margins,
     fitted_candidate_identity,
     fitted_raw_fit_ref,
     validate_estimator_matrix,
 )
-from credit_risk.m21_predictions import records_from_margins, validate_complete_coverage
-from credit_risk.m22_logistic import LogisticContractError, fit_logistic, parse_predictor_row as parse_logistic
-from credit_risk.m22_scorecard import (
+from credit_risk.predictive_benchmark.m21_predictions import records_from_margins, validate_complete_coverage
+from credit_risk.predictive_benchmark.m22_logistic import LogisticContractError, fit_logistic, parse_predictor_row as parse_logistic
+from credit_risk.predictive_benchmark.m22_scorecard import (
     PROFILE_CONSERVATIVE,
     ScorecardError,
     ScorecardSettings,
     fit_scorecard_from_training,
     parse_predictor_row as parse_scorecard,
 )
-from credit_risk.m23_lightgbm import (
+from credit_risk.predictive_benchmark.m23_lightgbm import (
     LightGBMContractError,
     LightGBMSettings,
     fit_lightgbm_from_training,
 )
-from credit_risk.m23_lightgbm_features import parse_predictor_row as parse_lightgbm
-from credit_risk.m23_lightgbm_features import training_design
+from credit_risk.predictive_benchmark.m23_lightgbm_features import parse_predictor_row as parse_lightgbm
+from credit_risk.predictive_benchmark.m23_lightgbm_features import training_design
 
 INDEX = "m0.1-entry-v2"
 RUN = "synthetic-m23-integration"
@@ -450,8 +450,8 @@ def test_tree_complete_and_all_missing_numeric_paths() -> None:
             )
         )
         complete_labels.append(1 if index < 8 else 0)
-    from credit_risk.m21_identity import DataLineage
-    from credit_risk.m23_lightgbm import fit_lightgbm
+    from credit_risk.predictive_benchmark.m21_identity import DataLineage
+    from credit_risk.predictive_benchmark.m23_lightgbm import fit_lightgbm
 
     lineage = DataLineage(run_id=RUN, index_version=INDEX)
     complete = fit_lightgbm(

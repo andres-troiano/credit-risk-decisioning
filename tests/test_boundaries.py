@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from credit_risk.boundary import run_boundary_checks
-from credit_risk.isolation import ArchiveGate, IsolationError
+from credit_risk.core.boundary import run_boundary_checks
+from credit_risk.core.isolation import ArchiveGate, IsolationError
 
 
 def test_boundary_suite(tmp_path: Path) -> None:

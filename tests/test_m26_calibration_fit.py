@@ -11,7 +11,7 @@ import math
 import numpy as np
 import pytest
 
-from credit_risk.m24_calibration import (
+from credit_risk.predictive_benchmark.m24_calibration import (
     FAILURE_COMPLETE_SEPARATION,
     FAILURE_CONSTANT_SCORE,
     FAILURE_NONCONVERGENCE,
@@ -22,12 +22,12 @@ from credit_risk.m24_calibration import (
     CalibrationFitError,
     CalibrationRequestError,
 )
-from credit_risk.m24_calibration_fit import (
+from credit_risk.predictive_benchmark.m24_calibration_fit import (
     fit_intercept_only as legacy_intercept_only,
     fit_primary_logistic as legacy_primary_logistic,
 )
-from credit_risk.m26_calibration import MAPPING_SETTINGS_VERSION
-from credit_risk.m26_calibration_fit import (
+from credit_risk.predictive_benchmark.m26_calibration import MAPPING_SETTINGS_VERSION
+from credit_risk.predictive_benchmark.m26_calibration_fit import (
     MappingSolveError,
     fit_intercept_only,
     fit_primary_logistic,

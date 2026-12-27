@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_access import FakeReader, index_from_tables
-from credit_risk.m51_calendar import RESERVED_MONTHS, RUN_IN_MONTHS, evaluation_requests, scoring_requests
-from credit_risk.m51_contract import GuardError, LIVE_BINDING_ENABLED
-from credit_risk.m51_engine import run_synthetic_path
-from credit_risk.m51_eval import evaluate_verified_request
-from credit_risk.m51_guard import Ledger, M51Dispatch, M51Guard, SyntheticIndex, permitted_requests
-from credit_risk.m51_metrics import (
+from credit_risk.held_out_evaluation.m51_access import FakeReader, index_from_tables
+from credit_risk.held_out_evaluation.m51_calendar import RESERVED_MONTHS, RUN_IN_MONTHS, evaluation_requests, scoring_requests
+from credit_risk.held_out_evaluation.m51_contract import GuardError, LIVE_BINDING_ENABLED
+from credit_risk.held_out_evaluation.m51_engine import run_synthetic_path
+from credit_risk.held_out_evaluation.m51_eval import evaluate_verified_request
+from credit_risk.held_out_evaluation.m51_guard import Ledger, M51Dispatch, M51Guard, SyntheticIndex, permitted_requests
+from credit_risk.held_out_evaluation.m51_metrics import (
     age_le_six_rows,
     brier_score,
     close,
@@ -31,8 +31,8 @@ from credit_risk.m51_metrics import (
     stub_calibration_diagnostic,
     within_month_margin_auc,
 )
-from credit_risk.m51_select import h6_band
-from credit_risk.m51_seal import (
+from credit_risk.held_out_evaluation.m51_select import h6_band
+from credit_risk.held_out_evaluation.m51_seal import (
     SealStore,
     build_partition,
     consume_verified,
@@ -40,7 +40,7 @@ from credit_risk.m51_seal import (
     publish_partition,
     verify_seal,
 )
-from credit_risk.m51_state import apply_update, initial_state, score_arms
+from credit_risk.held_out_evaluation.m51_state import apply_update, initial_state, score_arms
 from m51_support import REPORTING_EVIDENCE, build_tables, tiny_metric_row
 
 INDEPENDENT = Path(__file__).resolve().parent / "m51_independent"

@@ -9,13 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m13_calendar import scoring_months_for_update
-from credit_risk.m24_calibration import CalibrationFitError
-from credit_risk.m25_benchmark import GuardedBenchmarkAccess, independent_membership
-from credit_risk.m25_manifest import N_BASE_RECIPES, build_manifest
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_calendar import scoring_months_for_update
+from credit_risk.predictive_benchmark.m24_calibration import CalibrationFitError
+from credit_risk.predictive_benchmark.m25_benchmark import GuardedBenchmarkAccess, independent_membership
+from credit_risk.predictive_benchmark.m25_manifest import N_BASE_RECIPES, build_manifest
 from test_m25_benchmark import _benchmark_tables
-from credit_risk.m26_benchmark import (
+from credit_risk.predictive_benchmark.m26_benchmark import (
     BenchmarkError,
     BenchmarkIntegrityError,
     assess_on_access,
@@ -23,10 +23,10 @@ from credit_risk.m26_benchmark import (
     run_candidate_update,
     stage_on_access,
 )
-from credit_risk.m26_calibration import MAPPING_SETTINGS_VERSION, SOLVER_NAME
-from credit_risk.m26_calibration_fit import fit_primary_logistic
-from credit_risk.m26_manifest import build_corrected_manifest
-from credit_risk.m26_seal import SEAL_FILENAME, VerifiedSeal, authorize_assessment_join
+from credit_risk.predictive_benchmark.m26_calibration import MAPPING_SETTINGS_VERSION, SOLVER_NAME
+from credit_risk.predictive_benchmark.m26_calibration_fit import fit_primary_logistic
+from credit_risk.predictive_benchmark.m26_manifest import build_corrected_manifest
+from credit_risk.predictive_benchmark.m26_seal import SEAL_FILENAME, VerifiedSeal, authorize_assessment_join
 from test_m25_benchmark import RUN, _access, _recipes
 from test_m26_calibration_fit import _rare_event_problem, independent_primary
 
@@ -97,8 +97,8 @@ def test_corrected_solver_is_recorded_on_units(staged_run: dict, synthetic_manif
 
 
 def test_legacy_mapping_fit_is_not_used(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, synthetic_manifest: dict) -> None:
-    import credit_risk.m24_calibration_run as legacy
-    import credit_risk.m26_calibration_run as corrected
+    import credit_risk.predictive_benchmark.m24_calibration_run as legacy
+    import credit_risk.predictive_benchmark.m26_calibration_run as corrected
 
     calls = {"legacy": 0, "corrected": 0}
 
@@ -293,8 +293,8 @@ def test_tamper_after_verification_fails_before_deserialization(
     shutil.copytree(source, out_dir)
     access = _access()
     membership = independent_membership(access, updates=(2018,))
-    from credit_risk.m26_benchmark import _schedule_for_run
-    from credit_risk.m26_seal import verify_seal_for_assessment
+    from credit_risk.predictive_benchmark.m26_benchmark import _schedule_for_run
+    from credit_risk.predictive_benchmark.m26_seal import verify_seal_for_assessment
 
     schedule = _schedule_for_run(
         synthetic_manifest,
@@ -403,8 +403,8 @@ def test_later_outcomes_do_not_change_staged_predictions(tmp_path: Path, synthet
         expected_run_id=RUN,
     )
     month = scoring_months_for_update(2018)[0]
-    from credit_risk.m02_io import iter_csv_gz
-    from credit_risk.m26_seal import RAW_SIDE_FIELDS
+    from credit_risk.feasibility.m02_io import iter_csv_gz
+    from credit_risk.predictive_benchmark.m26_seal import RAW_SIDE_FIELDS
 
     left = list(iter_csv_gz(first / "units" / recipe["alias"] / "2018" / "predictions" / month / "raw.csv.gz", RAW_SIDE_FIELDS))
     right = list(iter_csv_gz(second / "units" / recipe["alias"] / "2018" / "predictions" / month / "raw.csv.gz", RAW_SIDE_FIELDS))
@@ -414,7 +414,7 @@ def test_later_outcomes_do_not_change_staged_predictions(tmp_path: Path, synthet
 def test_diagnostic_failure_keeps_complete_primary(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, synthetic_manifest: dict
 ) -> None:
-    import credit_risk.m26_calibration_run as corrected
+    import credit_risk.predictive_benchmark.m26_calibration_run as corrected
 
     original = corrected.fit_intercept_only
 
@@ -464,10 +464,10 @@ def test_seal_verification_crosses_process_boundary(staged_run: dict, synthetic_
     out_dir = Path(staged_run["_out_dir"])
     script = f"""
 from pathlib import Path
-from credit_risk.m25_manifest import build_manifest
-from credit_risk.m26_manifest import build_corrected_manifest
-from credit_risk.m26_seal import synthetic_schedule, verify_seal_for_assessment
-from credit_risk.m13_calendar import scoring_months_for_update
+from credit_risk.predictive_benchmark.m25_manifest import build_manifest
+from credit_risk.predictive_benchmark.m26_manifest import build_corrected_manifest
+from credit_risk.predictive_benchmark.m26_seal import synthetic_schedule, verify_seal_for_assessment
+from credit_risk.analytical_dataset.m13_calendar import scoring_months_for_update
 import json
 root = Path({str(ROOT)!r})
 parent = build_manifest(root, require_lineage_files=False)

@@ -11,12 +11,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m31_seal import AssessmentSpy, SealIntegrityError, consume_verified_partition, verify_and_release
-from credit_risk.m31_access import M31Access
-from credit_risk.m13_access import TemporalReader
-from credit_risk.m34_access import load_synthetic_tables
-from credit_risk.m34_runner import (
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.temporal_robustness.m31_seal import AssessmentSpy, SealIntegrityError, consume_verified_partition, verify_and_release
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.analytical_dataset.m13_access import TemporalReader
+from credit_risk.temporal_robustness.m34_access import load_synthetic_tables
+from credit_risk.temporal_robustness.m34_runner import (
     RunnerError,
     RunnerStop,
     prepare_replay,
@@ -138,8 +138,8 @@ def test_stage_and_assess_phase_isolation(staged_replay: dict, monkeypatch: pyte
         calls["score"] += 1
         raise AssertionError("assessment must not score models")
 
-    monkeypatch.setattr("credit_risk.m32_engine.fit_authorized_base", _fit)
-    monkeypatch.setattr("credit_risk.m32_engine.score_margins", _score)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_engine.fit_authorized_base", _fit)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_engine.score_margins", _score)
     assess_dir = staged_replay["root"] / "assess-repeat"
     payload = verify_and_assess(
         root=staged_replay["root"],
@@ -180,8 +180,8 @@ def test_stage_does_not_assess(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         calls["assess"] += 1
         raise AssertionError("staging must not assess")
 
-    monkeypatch.setattr("credit_risk.m13_access.TemporalReader.later_assessment", _blocked)
-    monkeypatch.setattr("credit_risk.m34_access.RecheckingReader.later_assessment", _blocked)
+    monkeypatch.setattr("credit_risk.analytical_dataset.m13_access.TemporalReader.later_assessment", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m34_access.RecheckingReader.later_assessment", _blocked)
     with pytest.raises(RunnerStop, match="injected staging interruption"):
         stage_replay(
             root=tmp_path,

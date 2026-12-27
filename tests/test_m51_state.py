@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from credit_risk.m51_contract import PRIMARY_ALIASES, SAFEGUARD_EPS, StateError
-from credit_risk.m51_state import (
+from credit_risk.held_out_evaluation.m51_contract import PRIMARY_ALIASES, SAFEGUARD_EPS, StateError
+from credit_risk.held_out_evaluation.m51_state import (
     apply_update,
     diagnostic_unavailable_does_not_change_prediction,
     initial_state,

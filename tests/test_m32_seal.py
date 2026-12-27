@@ -7,10 +7,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import TemporalReader
-from credit_risk.m31_replay import iter_monthly_prediction_partitions, launch_declared_units, stage_synthetic_replay
-from credit_risk.m31_seal import AssessmentSpy, assess_verified_unit, verify_and_release
-from credit_risk.m31_state import ReplayBook
+from credit_risk.analytical_dataset.m13_access import TemporalReader
+from credit_risk.temporal_robustness.m31_replay import iter_monthly_prediction_partitions, launch_declared_units, stage_synthetic_replay
+from credit_risk.temporal_robustness.m31_seal import AssessmentSpy, assess_verified_unit, verify_and_release
+from credit_risk.temporal_robustness.m31_state import ReplayBook
 from m31_fixtures import replay_fixture
 
 
@@ -35,7 +35,7 @@ def test_full_calendar_standin_seal_and_separate_enu_assessment(tmp_path: Path) 
     reader = TemporalReader(replay_fixture())
     book = launch_declared_units(ReplayBook())
     out_dir = tmp_path / "replay"
-    from credit_risk.m31_access import M31Access
+    from credit_risk.temporal_robustness.m31_access import M31Access
 
     access = M31Access(reader)
     partitions = GuardedPartitions(iter_monthly_prediction_partitions(access, book))

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_engine import run_synthetic_path
+from credit_risk.held_out_evaluation.m51_engine import run_synthetic_path
 from m51_support import REPORTING_EVIDENCE, build_tables
 
 FORBIDDEN_MARKERS = (

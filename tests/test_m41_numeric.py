@@ -6,20 +6,20 @@ import json
 import math
 from decimal import Decimal
 
-from credit_risk.m41_contract import (
+from credit_risk.portfolio_decisioning.m41_contract import (
     NUMERIC_SEMANTICS_VERSION,
     build_policy_config,
     illustrative_schedule,
     shortest_roundtrip_decimal,
 )
-from credit_risk.m41_select import (
+from credit_risk.portfolio_decisioning.m41_select import (
     absolute_selects,
     near_band_flag,
     quota_size,
     scenario_selects,
     select_pool,
 )
-from credit_risk.m41_eval import _decision_from_row
+from credit_risk.portfolio_decisioning.m41_eval import _decision_from_row
 from m41_fixtures import parse_rows, tiny_pool_rows
 
 

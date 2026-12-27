@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from credit_risk.m24_calibration import SAFEGUARD_VERSION
-from credit_risk.m41_calendar import authorized_launch_months
-from credit_risk.m41_contract import ALIAS_FAMILY, ALIAS_SPECIFICATION, REPLAY_ALIASES, STRATEGIES
-from credit_risk.m41_select import parse_candidate
+from credit_risk.predictive_benchmark.m24_calibration import SAFEGUARD_VERSION
+from credit_risk.portfolio_decisioning.m41_calendar import authorized_launch_months
+from credit_risk.portfolio_decisioning.m41_contract import ALIAS_FAMILY, ALIAS_SPECIFICATION, REPLAY_ALIASES, STRATEGIES
+from credit_risk.portfolio_decisioning.m41_select import parse_candidate
 
 
 ROOT_CODE = None

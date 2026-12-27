@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m52_contract import StructuralStop
-from credit_risk.m52_run import run_structural_validation
+from credit_risk.held_out_evaluation.m52_contract import StructuralStop
+from credit_risk.held_out_evaluation.m52_run import run_structural_validation
 from m52_support import (
     AUTH,
     make_permit,
@@ -189,7 +189,7 @@ def test_missing_calendar_month_is_structural_not_individual(tmp_path: Path) -> 
     source.mkdir(parents=True)
     write_invented_archives(source, last_coverage_month="2025-12")
     # Remove March 2022 coverage by rewriting 2009 performance without that month.
-    from credit_risk.synthetic import write_sample_zip
+    from credit_risk.core.synthetic import write_sample_zip
     from m52_support import coverage_rows, orig_row as cov_orig
 
     rows = [row for row in coverage_rows() if row[1] != "202203"]

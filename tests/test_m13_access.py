@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m02_io import write_csv_gz, write_json
-from credit_risk.m13_access import (
+from credit_risk.feasibility.m02_io import write_csv_gz, write_json
+from credit_risk.analytical_dataset.m13_access import (
     AssessmentRequest,
     CalibrationSensitivityRequest,
     MonthlyScoringRequest,
@@ -20,15 +20,15 @@ from credit_risk.m13_access import (
     TemporalTables,
     TrainingRequest,
 )
-from credit_risk.m13_calendar import authorized_update_schedule, structural_update_schedule
-from credit_risk.m13_contract import (
+from credit_risk.analytical_dataset.m13_calendar import authorized_update_schedule, structural_update_schedule
+from credit_risk.analytical_dataset.m13_contract import (
     CANDIDATE_TABLE_FIELDS,
     FEATURE_TABLE_FIELDS,
     OUTCOME_TABLE_FIELDS,
     PREDICTOR_FIELDS,
 )
-from credit_risk.m13_run import run_m13_preflight
-from credit_risk.inventory import sha256_file
+from credit_risk.analytical_dataset.m13_run import run_m13_preflight
+from credit_risk.core.inventory import sha256_file
 
 INDEX = "m0.1-entry-v2"
 RUN = "20261224T180000Z_full"
@@ -526,7 +526,7 @@ def test_assessment_cutoff_does_not_override_update_cutoff() -> None:
 
 
 def _write_m0_pin(root: Path) -> None:
-    from credit_risk.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
+    from credit_risk.core.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
 
     accepted = root / "data/interim/m0/accepted"
     accepted.mkdir(parents=True, exist_ok=True)
@@ -672,7 +672,7 @@ def test_baseline_copy_path_rejected(tmp_path: Path) -> None:
     baseline_id = f"{RUN}_baseline_m11"
     _write_m1_artifacts(tmp_path, tables, run_id=RUN)
     with pytest.raises(TemporalAccessError):
-        from credit_risk.m13_access import inspect_m1_identity
+        from credit_risk.analytical_dataset.m13_access import inspect_m1_identity
 
         inspect_m1_identity(tmp_path, baseline_id)
 

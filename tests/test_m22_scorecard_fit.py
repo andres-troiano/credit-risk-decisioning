@@ -6,11 +6,11 @@ from copy import deepcopy
 
 import pytest
 
-from credit_risk.m13_access import KeyRow, TemporalReader, TemporalTables
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, fitting_target
-from credit_risk.m21_estimator import emit_margins
-from credit_risk.m22_scorecard import (
+from credit_risk.analytical_dataset.m13_access import KeyRow, TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, fitting_target
+from credit_risk.predictive_benchmark.m21_estimator import emit_margins
+from credit_risk.predictive_benchmark.m22_scorecard import (
     FICO_INDEX,
     PROFILE_CONSERVATIVE,
     ScorecardError,
@@ -317,7 +317,7 @@ def test_repeatability_neutral_fallback_and_failure_propagation() -> None:
         max_ordinary_bins=4,
         l2=1.0,
     )
-    from credit_risk.m21_identity import DataLineage
+    from credit_risk.predictive_benchmark.m21_identity import DataLineage
 
     lineage = DataLineage(run_id=RUN)
     first = fit_scorecard(keys, rows, labels, lineage=lineage, update_year=2015, settings=settings)

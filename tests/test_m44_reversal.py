@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from credit_risk.m41_contract import ENDPOINT_ZERO_ATOL
-from credit_risk.m41_metrics import classify_interval
+from credit_risk.portfolio_decisioning.m41_contract import ENDPOINT_ZERO_ATOL
+from credit_risk.portfolio_decisioning.m41_metrics import classify_interval
 
 
 def robust_reversal(left_class: str, right_class: str) -> bool:

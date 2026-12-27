@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from credit_risk.m1_outcomes import classify_loan_outcome
-from credit_risk.m12_contract import CLASSIFIER_RETURN_FIELDS, INTERFACE_VERSION
+from credit_risk.analytical_dataset.m1_outcomes import classify_loan_outcome
+from credit_risk.analytical_dataset.m12_contract import CLASSIFIER_RETURN_FIELDS, INTERFACE_VERSION
 
 CASES_PATH = Path(__file__).resolve().parent / "m12_independent" / "cases.json"
 

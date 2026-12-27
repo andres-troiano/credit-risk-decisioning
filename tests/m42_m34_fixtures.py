@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from credit_risk.inventory import sha256_file
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m13_calendar import launch_month_mapping
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m31_replay import launch_declared_units, stage_synthetic_replay
-from credit_risk.m31_state import ReplayBook
-from credit_risk.m34_access import write_synthetic_fixture
+from credit_risk.core.inventory import sha256_file
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_calendar import launch_month_mapping
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.temporal_robustness.m31_replay import launch_declared_units, stage_synthetic_replay
+from credit_risk.temporal_robustness.m31_state import ReplayBook
+from credit_risk.temporal_robustness.m34_access import write_synthetic_fixture
 from m31_fixtures import INDEX, candidate, feature, outcome, scoring_months
 
 RUN = "synthetic-m42"

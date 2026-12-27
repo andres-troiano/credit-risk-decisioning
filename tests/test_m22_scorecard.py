@@ -7,9 +7,9 @@ from collections.abc import Sequence
 
 import pytest
 
-from credit_risk.m13_access import KeyRow
-from credit_risk.m13_contract import PREDICTOR_FIELDS
-from credit_risk.m22_scorecard import (
+from credit_risk.analytical_dataset.m13_access import KeyRow
+from credit_risk.analytical_dataset.m13_contract import PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m22_scorecard import (
     AGE_BANDS,
     FALLBACK_INFEASIBLE,
     FALLBACK_NO_OBSERVED,

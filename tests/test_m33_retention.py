@@ -9,15 +9,15 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import TemporalReader
-from credit_risk.m24_calibration import FAILURE_ONE_CLASS
-from credit_risk.m26_calibration_fit import MappingSolveError
-from credit_risk.m31_access import M31Access
-from credit_risk.m31_replay import launch_declared_units, stage_synthetic_replay
-from credit_risk.m31_seal import AssessmentSpy, SealIntegrityError, assess_verified_unit, verify_and_release
-from credit_risk.m31_state import ReplayBook, recipe_key
-from credit_risk.m32_engine import ReplayEngine
-from credit_risk.m33_eval import evaluate_after_verification
+from credit_risk.analytical_dataset.m13_access import TemporalReader
+from credit_risk.predictive_benchmark.m24_calibration import FAILURE_ONE_CLASS
+from credit_risk.predictive_benchmark.m26_calibration_fit import MappingSolveError
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.temporal_robustness.m31_replay import launch_declared_units, stage_synthetic_replay
+from credit_risk.temporal_robustness.m31_seal import AssessmentSpy, SealIntegrityError, assess_verified_unit, verify_and_release
+from credit_risk.temporal_robustness.m31_state import ReplayBook, recipe_key
+from credit_risk.temporal_robustness.m32_engine import ReplayEngine
+from credit_risk.temporal_robustness.m33_eval import evaluate_after_verification
 from m31_fixtures import replay_fixture
 from m32_fixtures import RUN, estimator_tables
 

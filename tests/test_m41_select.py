@@ -7,8 +7,8 @@ from decimal import Decimal
 
 import pytest
 
-from credit_risk.m41_contract import ContractError, IntegrityError, build_policy_config, illustrative_schedule
-from credit_risk.m41_select import (
+from credit_risk.portfolio_decisioning.m41_contract import ContractError, IntegrityError, build_policy_config, illustrative_schedule
+from credit_risk.portfolio_decisioning.m41_select import (
     parse_candidate,
     quota_size,
     scenario_selects,

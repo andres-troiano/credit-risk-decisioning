@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from credit_risk.m36_metrics import (
+from credit_risk.temporal_robustness.m36_metrics import (
     DelayEvaluationError,
     evaluate_joint_contrasts,
     first_post_launch_identity,

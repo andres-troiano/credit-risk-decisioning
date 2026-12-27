@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m52_io import extract_manifest_pins
-from credit_risk.m54_contract import AUTHORIZATION_ID, IntegrityFailure, PermissionDenied
-from credit_risk.m54_guard import assessment_plan, request_plan_digest
-from credit_risk.m54_run import run_evaluation
+from credit_risk.held_out_evaluation.m52_io import extract_manifest_pins
+from credit_risk.held_out_evaluation.m54_contract import AUTHORIZATION_ID, IntegrityFailure, PermissionDenied
+from credit_risk.held_out_evaluation.m54_guard import assessment_plan, request_plan_digest
+from credit_risk.held_out_evaluation.m54_run import run_evaluation
 from m54_support import write_invented_complete_snapshot, write_twenty_five_archives
 
 
@@ -133,7 +133,7 @@ def test_post_opening_fault_preserves_evidence(tmp_path: Path, monkeypatch: pyte
     def boom(*_args, **_kwargs):
         raise RuntimeError("injected post-opening fault")
 
-    monkeypatch.setattr("credit_risk.m54_run.evaluate_month_recipe", boom)
+    monkeypatch.setattr("credit_risk.held_out_evaluation.m54_run.evaluate_month_recipe", boom)
     with pytest.raises(RuntimeError, match="post-opening"):
         _run_live_synthetic(fixture)
     dest = fixture["destination"]
@@ -171,10 +171,10 @@ def _undefined_names(path: Path) -> list[str]:
 
 
 def test_changed_run_path_has_no_undefined_names() -> None:
-    path = REPO / "src/credit_risk/m54_run.py"
+    path = REPO / "src/credit_risk/held_out_evaluation/m54_run.py"
     source = path.read_text(encoding="utf-8")
     assert "pins = dict(archive_pins)" in source
     assert "bind_followup_reader_arguments" in source
     compile(source, str(path), "exec")
     assert _undefined_names(path) == []
-    assert _undefined_names(REPO / "src/credit_risk/m54_verify.py") == []
+    assert _undefined_names(REPO / "src/credit_risk/held_out_evaluation/m54_verify.py") == []

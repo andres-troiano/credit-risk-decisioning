@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from credit_risk.m54_labels import classify_reserved_loan
+from credit_risk.held_out_evaluation.m54_labels import classify_reserved_loan
 from m51_support import followup_rows
 
 

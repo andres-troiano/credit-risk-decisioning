@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m1_entries import M1EntryError, build_entry_objects
-from credit_risk.m51_contract import LIVE_BINDING_ENABLED
-from credit_risk.m52_contract import IntegrityFailure, PermissionDenied, StructuralStop
-from credit_risk.m52_guard import FileLock
-from credit_risk.m52_run import run_structural_validation
+from credit_risk.analytical_dataset.m1_entries import M1EntryError, build_entry_objects
+from credit_risk.held_out_evaluation.m51_contract import LIVE_BINDING_ENABLED
+from credit_risk.held_out_evaluation.m52_contract import IntegrityFailure, PermissionDenied, StructuralStop
+from credit_risk.held_out_evaluation.m52_guard import FileLock
+from credit_risk.held_out_evaluation.m52_run import run_structural_validation
 from m52_support import AUTH, make_permit, write_docs, write_invented_archives
 
 

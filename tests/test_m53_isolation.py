@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import KeyRow
-from credit_risk.m32_fit import StatisticalFitError
-from credit_risk.m53_contract import IntegrityFailure, PREDICTOR_FIELDS, PRIMARY_ALIASES
-from credit_risk.m53_fit import lineage_for
-from credit_risk.m53_run import run_replay
-from credit_risk.m53_state import (
+from credit_risk.analytical_dataset.m13_access import KeyRow
+from credit_risk.temporal_robustness.m32_fit import StatisticalFitError
+from credit_risk.held_out_evaluation.m53_contract import IntegrityFailure, PREDICTOR_FIELDS, PRIMARY_ALIASES
+from credit_risk.held_out_evaluation.m53_fit import lineage_for
+from credit_risk.held_out_evaluation.m53_run import run_replay
+from credit_risk.held_out_evaluation.m53_state import (
     apply_update,
     freeze_state,
     initial_state,

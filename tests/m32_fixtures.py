@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from credit_risk.m12_contract import OUTCOME_FIELDS
-from credit_risk.m13_access import TemporalTables
+from credit_risk.analytical_dataset.m12_contract import OUTCOME_FIELDS
+from credit_risk.analytical_dataset.m13_access import TemporalTables
 
 INDEX = "m0.1-entry-v2"
 RUN = "synthetic-m32"

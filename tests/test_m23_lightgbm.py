@@ -8,12 +8,12 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from credit_risk.m13_access import KeyRow, TemporalReader, TemporalTables
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, fitting_target
-from credit_risk.m21_estimator import EstimatorContractError, emit_margins
-from credit_risk.m21_identity import DataLineage
-from credit_risk.m23_lightgbm import (
+from credit_risk.analytical_dataset.m13_access import KeyRow, TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, fitting_target
+from credit_risk.predictive_benchmark.m21_estimator import EstimatorContractError, emit_margins
+from credit_risk.predictive_benchmark.m21_identity import DataLineage
+from credit_risk.predictive_benchmark.m23_lightgbm import (
     FAMILY,
     SPECIFICATION,
     FittedLightGBM,
@@ -23,7 +23,7 @@ from credit_risk.m23_lightgbm import (
     fit_lightgbm_from_training,
     lightgbm_version,
 )
-from credit_risk.m23_lightgbm_features import (
+from credit_risk.predictive_benchmark.m23_lightgbm_features import (
     feature_column_names,
     parse_predictor_row,
     resolve_term_products,

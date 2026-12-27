@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m13_calendar import scoring_months_for_update
-from credit_risk.m25_benchmark import (
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_calendar import scoring_months_for_update
+from credit_risk.predictive_benchmark.m25_benchmark import (
     BenchmarkError,
     BenchmarkIntegrityError,
     GuardedBenchmarkAccess,
@@ -19,14 +19,14 @@ from credit_risk.m25_benchmark import (
     seal_predictions,
     validate_execution_freeze,
 )
-from credit_risk.m25_fitted import consume_recipe_settings
-from credit_risk.m25_manifest import (
+from credit_risk.predictive_benchmark.m25_fitted import consume_recipe_settings
+from credit_risk.predictive_benchmark.m25_manifest import (
     ADDITIVE_MAX_ITER,
     BENCHMARK_SEED,
     N_BASE_RECIPES,
     build_manifest,
 )
-from credit_risk.m25_preflight import require_development_run_id
+from credit_risk.predictive_benchmark.m25_preflight import require_development_run_id
 from test_m13_access import INDEX, _add_months, _candidate, _feature, _outcome
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,8 +186,8 @@ def test_changed_digest_and_altered_pin_are_rejected(tmp_path: Path, synthetic_m
         )
     with pytest.raises(Exception, match="authorized development run"):
         require_development_run_id("20261224T000000Z_full")
-    from credit_risk.m13_access import TemporalAccessError
-    from credit_risk.m25_preflight import PreflightError, open_bulk_session
+    from credit_risk.analytical_dataset.m13_access import TemporalAccessError
+    from credit_risk.predictive_benchmark.m25_preflight import PreflightError, open_bulk_session
 
     with pytest.raises((PreflightError, TemporalAccessError)):
         open_bulk_session(tmp_path, RUN)
@@ -284,7 +284,7 @@ def test_interruption_resume_reuses_verified_units(tmp_path: Path, synthetic_man
 def test_recorded_mapping_failure_does_not_invent_predictions(
     tmp_path: Path, synthetic_manifest: dict
 ) -> None:
-    from credit_risk.m25_benchmark import run_candidate_update
+    from credit_risk.predictive_benchmark.m25_benchmark import run_candidate_update
 
     access = _access(one_class_calibration=True)
     membership = independent_membership(access, updates=(2018,))
@@ -336,7 +336,7 @@ def test_ranking_digest_is_verified_before_reuse(complete_run: dict) -> None:
     tampered["winners"] = dict(ranking["winners"])
     tampered["winners"]["linear"] = "LIN-03"
     ranking_path.write_text(json.dumps(tampered, indent=2, sort_keys=True) + "\n")
-    from credit_risk.m25_benchmark import _verify_ranking
+    from credit_risk.predictive_benchmark.m25_benchmark import _verify_ranking
 
     try:
         with pytest.raises(BenchmarkIntegrityError, match="ranking digest"):

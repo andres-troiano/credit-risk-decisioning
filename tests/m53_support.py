@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from credit_risk.m51_calendar import add_months, month_range
-from credit_risk.m52_io import sha256_file
-from credit_risk.m53_contract import AMENDMENT_SHA256, required_sources
-from credit_risk.m53_guard import expected_permit
-from credit_risk.schema import ORIGINATION_FIELDS, PERFORMANCE_FIELDS
-from credit_risk.synthetic import write_sample_zip
+from credit_risk.held_out_evaluation.m51_calendar import add_months, month_range
+from credit_risk.held_out_evaluation.m52_io import sha256_file
+from credit_risk.held_out_evaluation.m53_contract import AMENDMENT_SHA256, required_sources
+from credit_risk.held_out_evaluation.m53_guard import expected_permit
+from credit_risk.core.schema import ORIGINATION_FIELDS, PERFORMANCE_FIELDS
+from credit_risk.core.synthetic import write_sample_zip
 
 
 AUTH = "m53-synthetic-auth-1"

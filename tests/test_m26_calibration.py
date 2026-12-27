@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import inspect
 
-from credit_risk.m24_calibration import mapping_settings as legacy_mapping_settings
-from credit_risk.m24_metrics import _fit_intercept_slope, _fit_offset
-from credit_risk.m26_calibration import (
+from credit_risk.predictive_benchmark.m24_calibration import mapping_settings as legacy_mapping_settings
+from credit_risk.predictive_benchmark.m24_metrics import _fit_intercept_slope, _fit_offset
+from credit_risk.predictive_benchmark.m26_calibration import (
     INTEGRATION_DISPATCH,
     MAPPING_SETTINGS_VERSION,
     SOLVER_NAME,
     mapping_settings,
 )
-from credit_risk.m26_calibration_fit import (
+from credit_risk.predictive_benchmark.m26_calibration_fit import (
     fit_calibration_mapping,
     fit_intercept_only,
     fit_primary_logistic,
@@ -39,7 +39,7 @@ def test_m26_settings_are_versioned_and_leave_historical_defaults_intact() -> No
 
 
 def test_integration_dispatch_identifies_later_m24_boundary() -> None:
-    assert INTEGRATION_DISPATCH["current_module"] == "credit_risk.m24_calibration_run"
+    assert INTEGRATION_DISPATCH["current_module"] == "credit_risk.predictive_benchmark.m24_calibration_run"
     assert INTEGRATION_DISPATCH["current_function"] == "_fit_variant"
     assert "fit_primary_logistic" in INTEGRATION_DISPATCH["replacement_calls"]
     assert "fit_calibration_mapping" in INTEGRATION_DISPATCH["replacement_calls"]

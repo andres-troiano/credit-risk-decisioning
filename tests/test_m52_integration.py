@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m52_contract import AUTHORIZED_RUN_ID, IntegrityFailure, PermissionDenied
-from credit_risk.m52_io import confine_path
-from credit_risk.m52_run import run_structural_validation
+from credit_risk.held_out_evaluation.m52_contract import AUTHORIZED_RUN_ID, IntegrityFailure, PermissionDenied
+from credit_risk.held_out_evaluation.m52_io import confine_path
+from credit_risk.held_out_evaluation.m52_run import run_structural_validation
 from m52_support import (
     AUTH,
     make_live_permit,

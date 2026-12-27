@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m31_state import (
+from credit_risk.temporal_robustness.m31_state import (
     ReplayBook,
     ReplayStop,
     StateError,
@@ -21,8 +21,8 @@ from credit_risk.m31_state import (
     successful_base_proposal,
     successful_mapping_proposal,
 )
-from credit_risk.m31_access import M31Access, control_months
-from credit_risk.m13_access import TemporalReader
+from credit_risk.temporal_robustness.m31_access import M31Access, control_months
+from credit_risk.analytical_dataset.m13_access import TemporalReader
 from m31_fixtures import replay_fixture
 
 

@@ -5,16 +5,16 @@ from __future__ import annotations
 from copy import deepcopy
 from decimal import Decimal
 
-from credit_risk.m03_audit import assemble_loan_rows, summarize_audit, verify_join
-from credit_risk.m03_calendar import (
+from credit_risk.feasibility.m03_audit import assemble_loan_rows, summarize_audit, verify_join
+from credit_risk.feasibility.m03_calendar import (
     followup_end_month,
     original_2007_history_note,
     supervised_available_month,
     update_windows,
 )
-from credit_risk.m03_eligibility import classify_entry, eligibility_invariant_to_outcomes
-from credit_risk.m03_labels import primary_label, sensitivity_label
-from credit_risk.m03_metrics import identification_bounds, money_bounds, parse_money
+from credit_risk.feasibility.m03_eligibility import classify_entry, eligibility_invariant_to_outcomes
+from credit_risk.feasibility.m03_labels import primary_label, sensitivity_label
+from credit_risk.feasibility.m03_metrics import identification_bounds, money_bounds, parse_money
 
 
 INDEX_VERSION = "m0.1-entry-v2"
@@ -337,8 +337,8 @@ def test_exact_balances_and_audit_reconciliation() -> None:
 
 
 def test_overlapping_launches_do_not_multiply_months() -> None:
-    from credit_risk.m03_contract import LAUNCHES
-    from credit_risk.m03_calendar import scoring_months
+    from credit_risk.feasibility.m03_contract import LAUNCHES
+    from credit_risk.feasibility.m03_calendar import scoring_months
 
     months_2010 = set(scoring_months("2010-01", "2014-12"))
     months_2008 = set(scoring_months("2008-01", "2012-12"))

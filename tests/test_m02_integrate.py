@@ -2,8 +2,8 @@ from copy import deepcopy
 
 import pytest
 
-from credit_risk.m02_contract import AUDIT_VERSION
-from credit_risk.m02_integrate import IntegrationError, integrate_audits, verify_join_inputs
+from credit_risk.feasibility.m02_contract import AUDIT_VERSION
+from credit_risk.feasibility.m02_integrate import IntegrationError, integrate_audits, verify_join_inputs
 
 
 RUN_ID = "synthetic_run"

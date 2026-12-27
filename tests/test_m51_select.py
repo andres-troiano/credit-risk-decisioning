@@ -7,8 +7,8 @@ from decimal import Decimal
 
 import pytest
 
-from credit_risk.m51_contract import TAU, ContractError, parse_upb
-from credit_risk.m51_select import (
+from credit_risk.held_out_evaluation.m51_contract import TAU, ContractError, parse_upb
+from credit_risk.held_out_evaluation.m51_select import (
     absolute_selects,
     assert_fc_quota_identity,
     h6_band,
@@ -16,7 +16,7 @@ from credit_risk.m51_select import (
     scenario_selects,
     select_pool,
 )
-from credit_risk.m51_contract import payoff_terms
+from credit_risk.held_out_evaluation.m51_contract import payoff_terms
 
 
 def _row(key: str, margin: float, probability: float, upb: str = "100.00") -> dict:

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m41_contract import (
+from credit_risk.portfolio_decisioning.m41_contract import (
     CONTRACT_VERSION,
     CandidateRecord,
     DecisionRecord,
@@ -17,8 +17,8 @@ from credit_risk.m41_contract import (
     parse_payoff,
     parse_upb,
 )
-from credit_risk.m41_metrics import accumulate_month, bind_outcomes, finalize_pair, pool_pair_months
-from credit_risk.m41_select import select_pool
+from credit_risk.portfolio_decisioning.m41_metrics import accumulate_month, bind_outcomes, finalize_pair, pool_pair_months
+from credit_risk.portfolio_decisioning.m41_select import select_pool
 from m41_fixtures import candidate_row, parse_rows
 
 INDEPENDENT = Path(__file__).resolve().parent / "m41_independent"

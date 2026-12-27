@@ -8,8 +8,8 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from credit_risk.m51_calendar import month_range
-from credit_risk.m52_contract import (
+from credit_risk.held_out_evaluation.m51_calendar import month_range
+from credit_risk.held_out_evaluation.m52_contract import (
     AUTHORIZED_DESTINATION,
     AUTHORIZED_RUN_ID,
     DOCUMENTED_GUIDE,
@@ -23,11 +23,11 @@ from credit_risk.m52_contract import (
     ORIGINATION_PROJECTION,
     required_sources,
 )
-from credit_risk.m52_guard import StructuralPermit, expected_permit
-from credit_risk.m52_io import sha256_file
-from credit_risk.m52_run import DEFAULT_PROJECTION
-from credit_risk.schema import ORIGINATION_FIELDS, PERFORMANCE_FIELDS
-from credit_risk.synthetic import write_sample_zip
+from credit_risk.held_out_evaluation.m52_guard import StructuralPermit, expected_permit
+from credit_risk.held_out_evaluation.m52_io import sha256_file
+from credit_risk.held_out_evaluation.m52_run import DEFAULT_PROJECTION
+from credit_risk.core.schema import ORIGINATION_FIELDS, PERFORMANCE_FIELDS
+from credit_risk.core.synthetic import write_sample_zip
 
 
 AUTH = "m52-synthetic-auth-1"

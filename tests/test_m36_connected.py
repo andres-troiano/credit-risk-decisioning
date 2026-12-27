@@ -13,21 +13,21 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m31_access import M31Access
-from credit_risk.m31_seal import SealIntegrityError, verify_and_release
-from credit_risk.m34_access import load_synthetic_tables
-from credit_risk.m34_runner import prepare_replay, stage_replay
-from credit_risk.m13_access import TemporalReader
-from credit_risk.m36_contract import PRIMARY_ALIASES
-from credit_risk.m36_runner import (
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.temporal_robustness.m31_seal import SealIntegrityError, verify_and_release
+from credit_risk.temporal_robustness.m34_access import load_synthetic_tables
+from credit_risk.temporal_robustness.m34_runner import prepare_replay, stage_replay
+from credit_risk.analytical_dataset.m13_access import TemporalReader
+from credit_risk.temporal_robustness.m36_contract import PRIMARY_ALIASES
+from credit_risk.temporal_robustness.m36_runner import (
     DelayRunnerStop,
     prepare_delayed,
     stage_delayed,
     verify_and_assess_delayed,
 )
-from credit_risk.m31_contract import PREDICTION_FIELDS
-from credit_risk.m36_eval import DelayEvaluationError, assess_delayed_unit_month
-from credit_risk.m36_seal import DelaySealIntegrityError, consume_delayed_partition, verify_delayed_seal
+from credit_risk.temporal_robustness.m31_contract import PREDICTION_FIELDS
+from credit_risk.temporal_robustness.m36_eval import DelayEvaluationError, assess_delayed_unit_month
+from credit_risk.temporal_robustness.m36_seal import DelaySealIntegrityError, consume_delayed_partition, verify_delayed_seal
 from m34_fixtures import RUN, recipe_pins, write_synthetic_root
 
 
@@ -239,7 +239,7 @@ def test_missing_scoring_key_fails_closed(delayed_replay: dict) -> None:
                 expected_baseline_seal_digest=delayed_replay["staged"]["summary"]["seal_digest"],
                 baseline=baseline,
             )
-        from credit_risk.m31_seal import AssessmentSpy
+        from credit_risk.temporal_robustness.m31_seal import AssessmentSpy
 
         with pytest.raises((DelaySealIntegrityError, DelayEvaluationError)):
             assess_delayed_unit_month(
@@ -279,7 +279,7 @@ def test_january_2010_mixed_role_overlap_is_launch_specific(delayed_replay: dict
     assert 2010 not in launches
     tables_out = load_synthetic_tables(delayed_replay["root"] / "synthetic_m1", include_outcomes=True)
     reader_out = TemporalReader(tables_out, development=True)
-    from credit_risk.m31_seal import AssessmentSpy
+    from credit_risk.temporal_robustness.m31_seal import AssessmentSpy
 
     older = assess_delayed_unit_month(
         baseline=baseline,

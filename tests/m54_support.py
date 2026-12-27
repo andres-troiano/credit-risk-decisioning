@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from credit_risk.m51_calendar import RESERVED_MONTHS, SCORING_MONTHS
-from credit_risk.m52_contract import REQUIRED_SAMPLE_YEARS, archive_name
-from credit_risk.m53_seal import build_partition, finalize_inventory, publish_partition, SealStore
-from credit_risk.m54_contract import PRIMARY_ALIASES, digest_payload
-from credit_risk.m54_io import sha256_path
-from credit_risk.schema import ORIGINATION_FIELDS, PERFORMANCE_FIELDS
-from credit_risk.synthetic import write_sample_zip
+from credit_risk.held_out_evaluation.m51_calendar import RESERVED_MONTHS, SCORING_MONTHS
+from credit_risk.held_out_evaluation.m52_contract import REQUIRED_SAMPLE_YEARS, archive_name
+from credit_risk.held_out_evaluation.m53_seal import build_partition, finalize_inventory, publish_partition, SealStore
+from credit_risk.held_out_evaluation.m54_contract import PRIMARY_ALIASES, digest_payload
+from credit_risk.held_out_evaluation.m54_io import sha256_path
+from credit_risk.core.schema import ORIGINATION_FIELDS, PERFORMANCE_FIELDS
+from credit_risk.core.synthetic import write_sample_zip
 from m51_support import followup_rows
 
 

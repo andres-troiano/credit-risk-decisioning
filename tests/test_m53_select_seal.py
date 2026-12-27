@@ -6,10 +6,10 @@ from decimal import Decimal
 
 import pytest
 
-from credit_risk.m51_select import absolute_selects, h6_band, quota_size, select_pool
-from credit_risk.m53_contract import IntegrityFailure, a1_period_flags
-from credit_risk.m53_seal import build_partition
-from credit_risk.m53_verify import verify_partition_payload
+from credit_risk.held_out_evaluation.m51_select import absolute_selects, h6_band, quota_size, select_pool
+from credit_risk.held_out_evaluation.m53_contract import IntegrityFailure, a1_period_flags
+from credit_risk.held_out_evaluation.m53_seal import build_partition
+from credit_risk.held_out_evaluation.m53_verify import verify_partition_payload
 
 
 def test_threshold_equality_skips_and_quota_uses_unrounded_margin() -> None:

@@ -7,14 +7,14 @@ import math
 import numpy as np
 import pytest
 
-from credit_risk.m13_access import KeyRow
-from credit_risk.m13_contract import PREDICTOR_FIELDS
-from credit_risk.m21_identity import DataLineage
-from credit_risk.m22_logistic import fit_logistic, parse_predictor_row
-from credit_risk.m24_calibration import apply_primary_mapping
-from credit_risk.m32_fit import mapped_probability
-from credit_risk.m53_fit import apply_mapping, lineage_for
-from credit_risk.m53_state import apply_update, freeze_state, initial_state, require_year_state, score_arms
+from credit_risk.analytical_dataset.m13_access import KeyRow
+from credit_risk.analytical_dataset.m13_contract import PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_identity import DataLineage
+from credit_risk.predictive_benchmark.m22_logistic import fit_logistic, parse_predictor_row
+from credit_risk.predictive_benchmark.m24_calibration import apply_primary_mapping
+from credit_risk.temporal_robustness.m32_fit import mapped_probability
+from credit_risk.held_out_evaluation.m53_fit import apply_mapping, lineage_for
+from credit_risk.held_out_evaluation.m53_state import apply_update, freeze_state, initial_state, require_year_state, score_arms
 
 
 KNOT_QUANTILES = (0.05, 0.275, 0.50, 0.725, 0.95)

@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_calendar import RESERVED_MONTHS
-from credit_risk.m53_verify import verify_partition_payload
-from credit_risk.m54_contract import PermissionDenied
-from credit_risk.m54_reader import GuardedEvaluationReader
-from credit_risk.m54_run import run_evaluation
-from credit_risk.m54_guard import Ledger, M54Guard, assessment_plan, expected_permit, request_plan_digest
-from credit_risk.m54_contract import AMENDMENT_SHA256
+from credit_risk.held_out_evaluation.m51_calendar import RESERVED_MONTHS
+from credit_risk.held_out_evaluation.m53_verify import verify_partition_payload
+from credit_risk.held_out_evaluation.m54_contract import PermissionDenied
+from credit_risk.held_out_evaluation.m54_reader import GuardedEvaluationReader
+from credit_risk.held_out_evaluation.m54_run import run_evaluation
+from credit_risk.held_out_evaluation.m54_guard import Ledger, M54Guard, assessment_plan, expected_permit, request_plan_digest
+from credit_risk.held_out_evaluation.m54_contract import AMENDMENT_SHA256
 from m54_support import AUTH, write_followup_zip, write_seal
 
 
@@ -107,7 +107,7 @@ def test_midstream_fault_persists_progress(tmp_path: Path, monkeypatch: pytest.M
     def boom(*_args, **_kwargs):
         raise RuntimeError("injected midstream fault")
 
-    monkeypatch.setattr("credit_risk.m54_run.evaluate_month_recipe", boom)
+    monkeypatch.setattr("credit_risk.held_out_evaluation.m54_run.evaluate_month_recipe", boom)
     with pytest.raises(RuntimeError, match="midstream"):
         run_evaluation(
             repo_root=repo,

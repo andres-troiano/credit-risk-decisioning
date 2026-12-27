@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m41_metrics import (
+from credit_risk.portfolio_decisioning.m41_metrics import (
     ArmStats,
     GroupStats,
     PairMonthStats,

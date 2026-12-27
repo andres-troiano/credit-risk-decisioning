@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from credit_risk.m02_contract import PINNED_INDEX_VERSION, POPULATION_EVIDENCE_FIELDS
-from credit_risk.m02_population import (
+from credit_risk.feasibility.m02_contract import PINNED_INDEX_VERSION, POPULATION_EVIDENCE_FIELDS
+from credit_risk.feasibility.m02_population import (
     audit_population,
     audit_population_loan,
     summarize_population,

@@ -11,9 +11,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import PrimaryCalibrationRequest, TemporalReader, TrainingRequest
-from credit_risk.m13_calendar import authorized_update_schedule, launch_month_mapping, launch_scoring_months
-from credit_risk.m31_access import AccessError, M31Access, control_months, is_control_month, shared_scoring_months
+from credit_risk.analytical_dataset.m13_access import PrimaryCalibrationRequest, TemporalReader, TrainingRequest
+from credit_risk.analytical_dataset.m13_calendar import authorized_update_schedule, launch_month_mapping, launch_scoring_months
+from credit_risk.temporal_robustness.m31_access import AccessError, M31Access, control_months, is_control_month, shared_scoring_months
 from m31_fixtures import feature, replay_fixture
 
 

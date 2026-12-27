@@ -1,4 +1,4 @@
-from credit_risk.parse import ParseError, parse_record, split_fields
+from credit_risk.core.parse import ParseError, parse_record, split_fields
 
 
 def test_split_preserves_empty_and_leading_zeros() -> None:

@@ -6,12 +6,12 @@ import copy
 import json
 import random
 
-from credit_risk.m02_contract import (
+from credit_risk.feasibility.m02_contract import (
     AUDIT_VERSION,
     FOLLOWUP_EVIDENCE_FIELDS,
     PINNED_INDEX_VERSION,
 )
-from credit_risk.m02_followup import (
+from credit_risk.feasibility.m02_followup import (
     audit_followup,
     classify_followup_loan,
     summarize_followup,

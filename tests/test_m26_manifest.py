@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m25_manifest import N_BASE_RECIPES, N_SCHEDULED_FITS, SPECIFICATION_ORDER, build_manifest
-from credit_risk.m26_calibration import MAPPING_SETTINGS_VERSION, SOLVER_NAME
-from credit_risk.m26_manifest import (
+from credit_risk.predictive_benchmark.m25_manifest import N_BASE_RECIPES, N_SCHEDULED_FITS, SPECIFICATION_ORDER, build_manifest
+from credit_risk.predictive_benchmark.m26_calibration import MAPPING_SETTINGS_VERSION, SOLVER_NAME
+from credit_risk.predictive_benchmark.m26_manifest import (
     ALLOWED_DELTA_KEYS,
     INVARIANT_KEYS,
     MANIFEST_VERSION,
@@ -79,7 +79,7 @@ def test_validate_requires_external_digest(tmp_path: Path) -> None:
 
 
 def test_existing_corrected_freeze_is_not_replaced(tmp_path: Path) -> None:
-    from credit_risk.m26_manifest import existing_freeze_dirs
+    from credit_risk.predictive_benchmark.m26_manifest import existing_freeze_dirs
 
     freeze_dir = tmp_path / "artifacts" / "m2_6" / "synthetic-run" / "manifest_existing"
     freeze_dir.mkdir(parents=True)

@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_metrics import evaluate_pool
-from credit_risk.m53_verify import verify_partition_payload
-from credit_risk.m54_eval import assert_audit_isolated, evaluate_month_recipe, write_jsonl
-from credit_risk.m54_metrics import accumulate_partition
+from credit_risk.held_out_evaluation.m51_metrics import evaluate_pool
+from credit_risk.held_out_evaluation.m53_verify import verify_partition_payload
+from credit_risk.held_out_evaluation.m54_eval import assert_audit_isolated, evaluate_month_recipe, write_jsonl
+from credit_risk.held_out_evaluation.m54_metrics import accumulate_partition
 from m54_support import build_month_partition, outcomes_for_keys
 from m54_independent.reconstruct import (
     ReconstructionError,

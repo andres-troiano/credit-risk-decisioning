@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from credit_risk.m1_contract import ESTIMATOR_FIELDS, FEATURE_FIELDS
-from credit_risk.m1_outcome_adapter import (
+from credit_risk.analytical_dataset.m1_contract import ESTIMATOR_FIELDS, FEATURE_FIELDS
+from credit_risk.analytical_dataset.m1_outcome_adapter import (
     OutcomeAdapterError,
     availability_month,
     classify_eligible_histories,
     horizon_end_month,
     reject_outcome_fields_in_scoring,
 )
-from credit_risk.m12_contract import CLASSIFIER_RETURN_FIELDS, OUTCOME_FIELDS
-from credit_risk.schema import FOLLOWUP_VIEW_FIELDS
+from credit_risk.analytical_dataset.m12_contract import CLASSIFIER_RETURN_FIELDS, OUTCOME_FIELDS
+from credit_risk.core.schema import FOLLOWUP_VIEW_FIELDS
 
 INDEX = "m0.1-entry-v2"
 RUN = "synthetic-run"

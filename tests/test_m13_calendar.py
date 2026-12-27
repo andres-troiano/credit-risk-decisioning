@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from credit_risk.m13_calendar import (
+from credit_risk.analytical_dataset.m13_calendar import (
     CalendarError,
     authorized_update_schedule,
     availability_month,

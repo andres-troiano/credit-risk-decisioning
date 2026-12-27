@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from credit_risk.m03_metrics import identification_bounds, rate
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
-from credit_risk.m14_dates import (
+from credit_risk.feasibility.m03_metrics import identification_bounds, rate
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
+from credit_risk.analytical_dataset.m14_dates import (
     independent_availability,
     independent_development_scoring_months,
     independent_horizon_end,
@@ -14,7 +14,7 @@ from credit_risk.m14_dates import (
     independent_shared_months,
     independent_update_windows,
 )
-from credit_risk.m14_groups import (
+from credit_risk.analytical_dataset.m14_groups import (
     age_band,
     assign_groups,
     dti_band,
@@ -24,7 +24,7 @@ from credit_risk.m14_groups import (
     rate_band,
     term_band,
 )
-from credit_risk.m14_reconcile import (
+from credit_risk.analytical_dataset.m14_reconcile import (
     compare_fitting_batch,
     index_tables,
     monthly_identity,
@@ -36,7 +36,7 @@ from credit_risk.m14_reconcile import (
     summarize_keys,
     window_membership,
 )
-from credit_risk.m13_access import (
+from credit_risk.analytical_dataset.m13_access import (
     PrimaryCalibrationRequest,
     TemporalReader,
     TemporalTables,

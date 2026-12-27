@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_calendar import update_schedule
-from credit_risk.m53_contract import IntegrityFailure, PermissionDenied
-from credit_risk.m53_fit import load_and_validate_handoff
-from credit_risk.m53_labels import candidate_keys_for_window, validate_candidate_window
-from credit_risk.m53_run import run_replay
-from credit_risk.m53_verify import verify_snapshot
+from credit_risk.held_out_evaluation.m51_calendar import update_schedule
+from credit_risk.held_out_evaluation.m53_contract import IntegrityFailure, PermissionDenied
+from credit_risk.held_out_evaluation.m53_fit import load_and_validate_handoff
+from credit_risk.held_out_evaluation.m53_labels import candidate_keys_for_window, validate_candidate_window
+from credit_risk.held_out_evaluation.m53_run import run_replay
+from credit_risk.held_out_evaluation.m53_verify import verify_snapshot
 from m53_support import AUTH, REPO_ROOT, write_synthetic_tree
 
 
@@ -175,8 +175,8 @@ def test_late_partition_corruption_fails_verification(synthetic_replay: dict, tm
 
 
 def test_missing_skips_fail_verification() -> None:
-    from credit_risk.m53_seal import build_partition
-    from credit_risk.m53_verify import verify_partition_payload
+    from credit_risk.held_out_evaluation.m53_seal import build_partition
+    from credit_risk.held_out_evaluation.m53_verify import verify_partition_payload
 
     keys = ["A", "B", "C", "D", "E"]
     scores = {arm: [(-1.0 + i * 0.2, 0.005 + i * 0.001) for i in range(5)] for arm in ("F", "C", "R")}

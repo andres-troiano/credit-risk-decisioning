@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from credit_risk.m51_calendar import (
+from credit_risk.held_out_evaluation.m51_calendar import (
     RESERVED_MONTHS,
     RUN_IN_MONTHS,
     SCORING_MONTHS,
@@ -18,7 +18,7 @@ from credit_risk.m51_calendar import (
     scoring_role,
     update_schedule,
 )
-from credit_risk.m51_contract import PLAN_TABLE, CalendarError
+from credit_risk.held_out_evaluation.m51_contract import PLAN_TABLE, CalendarError
 
 
 def test_plan_table_matches_month_arithmetic() -> None:

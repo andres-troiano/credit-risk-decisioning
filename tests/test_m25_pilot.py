@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m13_calendar import scoring_months_for_update
-from credit_risk.m13_contract import PREDICTOR_FIELDS
-from credit_risk.m21_access import BenchmarkAccess
-from credit_risk.m23_lightgbm_features import training_design
-from credit_risk.m25_pilot import (
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_calendar import scoring_months_for_update
+from credit_risk.analytical_dataset.m13_contract import PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess
+from credit_risk.predictive_benchmark.m23_lightgbm_features import training_design
+from credit_risk.predictive_benchmark.m25_pilot import (
     ACCEPTED_PREFLIGHT_RELATIVE,
     FAILED_PREFLIGHT_RELATIVE,
     PILOT_L2,
@@ -29,7 +29,7 @@ from credit_risk.m25_pilot import (
     run_pilot_on_access,
     verify_accepted_preflight,
 )
-from credit_risk.m25_preflight import PREFLIGHT_VERSION, require_development_run_id
+from credit_risk.predictive_benchmark.m25_preflight import PREFLIGHT_VERSION, require_development_run_id
 from test_m13_access import INDEX, RUN, _add_months, _candidate, _feature, _outcome
 
 SYNTHETIC_IDENTITY = {
@@ -243,8 +243,8 @@ def test_aligned_membership_distinct_identities_and_complete_staged_output(compl
     assert config["specifications"]["linear"]["l2"] == PILOT_L2
     assert config["specifications"]["lightgbm"]["min_data_in_leaf"] == "500"
     independent = complete_pilot["_independent_keys"]
-    from credit_risk.m02_io import iter_csv_gz
-    from credit_risk.m25_pilot import PREDICTION_FIELDS
+    from credit_risk.feasibility.m02_io import iter_csv_gz
+    from credit_risk.predictive_benchmark.m25_pilot import PREDICTION_FIELDS
 
     for item in complete_pilot["specifications"]:
         saved = set()
@@ -296,8 +296,8 @@ def test_missing_scoring_key_is_detected_against_independent_membership(tmp_path
         require_real_counts=False,
     )
     saved = set()
-    from credit_risk.m02_io import iter_csv_gz
-    from credit_risk.m25_pilot import PREDICTION_FIELDS
+    from credit_risk.feasibility.m02_io import iter_csv_gz
+    from credit_risk.predictive_benchmark.m25_pilot import PREDICTION_FIELDS
 
     path = tmp_path / "predictions" / "linear" / "2018-01" / "raw.csv.gz"
     saved = {(row["loan_identifier"], row["decision_month"]) for row in iter_csv_gz(path, PREDICTION_FIELDS)}
@@ -333,11 +333,11 @@ def test_unsupported_fit_is_recorded_without_stopping_independent_paths(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def boom(*_args, **_kwargs):
-        raise __import__("credit_risk.m22_scorecard", fromlist=["ScorecardError"]).ScorecardError(
+        raise __import__("credit_risk.predictive_benchmark.m22_scorecard", fromlist=["ScorecardError"]).ScorecardError(
             "synthetic unsupported scorecard fit"
         )
 
-    monkeypatch.setattr("credit_risk.m25_pilot.fit_scorecard", boom)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m25_pilot.fit_scorecard", boom)
     payload = run_pilot_on_access(
         _access(),
         out_dir=tmp_path,
@@ -361,21 +361,21 @@ def test_config_is_written_before_the_first_fit(tmp_path: Path, monkeypatch: pyt
 
     def wrapped(*args, **kwargs):
         seen["config"] = (tmp_path / "config.json").exists()
-        raise __import__("credit_risk.m22_logistic", fromlist=["LogisticFitError"]).LogisticFitError(
+        raise __import__("credit_risk.predictive_benchmark.m22_logistic", fromlist=["LogisticFitError"]).LogisticFitError(
             "stop after config check"
         )
 
-    monkeypatch.setattr("credit_risk.m25_pilot.fit_logistic", wrapped)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m25_pilot.fit_logistic", wrapped)
     monkeypatch.setattr(
-        "credit_risk.m25_pilot.fit_scorecard",
+        "credit_risk.predictive_benchmark.m25_pilot.fit_scorecard",
         lambda *args, **kwargs: (_ for _ in ()).throw(
-            __import__("credit_risk.m22_scorecard", fromlist=["ScorecardError"]).ScorecardError("skip")
+            __import__("credit_risk.predictive_benchmark.m22_scorecard", fromlist=["ScorecardError"]).ScorecardError("skip")
         ),
     )
     monkeypatch.setattr(
-        "credit_risk.m25_pilot.fit_lightgbm",
+        "credit_risk.predictive_benchmark.m25_pilot.fit_lightgbm",
         lambda *args, **kwargs: (_ for _ in ()).throw(
-            __import__("credit_risk.m23_lightgbm", fromlist=["LightGBMFitError"]).LightGBMFitError("skip")
+            __import__("credit_risk.predictive_benchmark.m23_lightgbm", fromlist=["LightGBMFitError"]).LightGBMFitError("skip")
         ),
     )
     payload = run_pilot_on_access(
@@ -534,7 +534,7 @@ def test_mapping_summary_preserves_zero_and_solver_diagnostics(complete_pilot: d
 
 
 def test_public_pilot_entry_points_have_no_private_dependencies() -> None:
-    source = Path("src/credit_risk/m25_pilot.py").read_text()
+    source = Path("src/credit_risk/predictive_benchmark/m25_pilot.py").read_text()
     tree = ast.parse(source)
     called = set()
     for node in ast.walk(tree):
@@ -559,6 +559,6 @@ def test_public_pilot_entry_points_have_no_private_dependencies() -> None:
     for node in ast.walk(test_tree):
         if isinstance(node, ast.ImportFrom) and node.module:
             imported.append(node.module)
-    assert "credit_risk.m25_pilot" in imported
+    assert "credit_risk.predictive_benchmark.m25_pilot" in imported
     cli = Path("src/credit_risk/cli.py").read_text()
     assert 'add_parser("pilot")' in cli

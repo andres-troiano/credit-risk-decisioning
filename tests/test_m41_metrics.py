@@ -6,8 +6,8 @@ from decimal import Decimal
 
 import pytest
 
-from credit_risk.m41_contract import DecisionRecord, build_policy_config
-from credit_risk.m41_metrics import (
+from credit_risk.portfolio_decisioning.m41_contract import DecisionRecord, build_policy_config
+from credit_risk.portfolio_decisioning.m41_metrics import (
     EvaluationError,
     accumulate_month,
     bind_outcomes,
@@ -15,7 +15,7 @@ from credit_risk.m41_metrics import (
     pool_pair_months,
     revalue_selection,
 )
-from credit_risk.m41_select import select_pool
+from credit_risk.portfolio_decisioning.m41_select import select_pool
 from m41_fixtures import parse_rows, tiny_pool_rows
 
 

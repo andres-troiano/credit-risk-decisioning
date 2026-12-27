@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from credit_risk.m51_engine import run_synthetic_path
-from credit_risk.m51_guard import bind_live_reader
+from credit_risk.held_out_evaluation.m51_engine import run_synthetic_path
+from credit_risk.held_out_evaluation.m51_guard import bind_live_reader
 from m51_support import REPORTING_EVIDENCE, build_tables
 import pytest
-from credit_risk.m51_contract import GuardError
+from credit_risk.held_out_evaluation.m51_contract import GuardError
 
 
 def test_synthetic_path_seals_then_evaluates_108(tmp_path: Path) -> None:

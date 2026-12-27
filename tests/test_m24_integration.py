@@ -7,16 +7,16 @@ from copy import deepcopy
 
 import pytest
 
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m13_calendar import scoring_months_for_update
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, BenchmarkAccessError, fitting_target
-from credit_risk.m21_estimator import emit_margins
-from credit_risk.m21_predictions import FailureRecord, PredictionStore
-from credit_risk.m22_logistic import fit_logistic
-from credit_risk.m22_scorecard import PROFILE_CONSERVATIVE, ScorecardSettings, fit_scorecard_from_training
-from credit_risk.m23_lightgbm import LightGBMSettings, fit_lightgbm_from_training
-from credit_risk.m24_calibration import (
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_calendar import scoring_months_for_update
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, BenchmarkAccessError, fitting_target
+from credit_risk.predictive_benchmark.m21_estimator import emit_margins
+from credit_risk.predictive_benchmark.m21_predictions import FailureRecord, PredictionStore
+from credit_risk.predictive_benchmark.m22_logistic import fit_logistic
+from credit_risk.predictive_benchmark.m22_scorecard import PROFILE_CONSERVATIVE, ScorecardSettings, fit_scorecard_from_training
+from credit_risk.predictive_benchmark.m23_lightgbm import LightGBMSettings, fit_lightgbm_from_training
+from credit_risk.predictive_benchmark.m24_calibration import (
     SAFEGUARD_EPS,
     SAFEGUARD_VERSION,
     CalibrationIntegrityError,
@@ -24,17 +24,17 @@ from credit_risk.m24_calibration import (
     require_m24_probability,
     sigmoid,
 )
-from credit_risk.m24_calibration_fit import (
+from credit_risk.predictive_benchmark.m24_calibration_fit import (
     fit_intercept_only,
     fit_primary_logistic,
     independent_intercept_only_offset,
 )
-from credit_risk.m24_calibration_run import (
+from credit_risk.predictive_benchmark.m24_calibration_run import (
     mapped_staged_rows_for_assessment,
     raw_staged_rows_for_assessment,
     run_calibration_update,
 )
-from credit_risk.m24_metrics import (
+from credit_risk.predictive_benchmark.m24_metrics import (
     MetricsError,
     assess_month,
     paired_month_loss,
@@ -338,7 +338,7 @@ def test_grouped_recovery_and_later_diagnostic_calibration() -> None:
     assert abs(residual) < 1e-8
     reversed_fit_scores = [-1.5, -0.2, 0.0, 0.4, 1.25]
     reversed_labels = [1, 0, 1, 0, 0]
-    from credit_risk.m24_calibration import CalibrationFitError
+    from credit_risk.predictive_benchmark.m24_calibration import CalibrationFitError
 
     with pytest.raises(CalibrationFitError, match="nonpositive_slope"):
         fit_primary_logistic(reversed_fit_scores, reversed_labels)

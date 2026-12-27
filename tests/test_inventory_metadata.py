@@ -1,8 +1,8 @@
 import zipfile
 from pathlib import Path
 
-from credit_risk.inventory import inventory_samples
-from credit_risk.isolation import ArchiveGate
+from credit_risk.core.inventory import inventory_samples
+from credit_risk.core.isolation import ArchiveGate
 
 
 def test_reserved_inventory_uses_central_directory_only(tmp_path: Path) -> None:

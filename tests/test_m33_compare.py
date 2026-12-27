@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "m33_independent"))
 
-from credit_risk.m33_contract import MEAN_LOSS_ATOL, ORDERED_PAIRS
-from credit_risk.m33_metrics import EvaluationError, evaluate_contrast, pair_strategy_rows, rows_from_paired_fixture
+from credit_risk.temporal_robustness.m33_contract import MEAN_LOSS_ATOL, ORDERED_PAIRS
+from credit_risk.temporal_robustness.m33_metrics import EvaluationError, evaluate_contrast, pair_strategy_rows, rows_from_paired_fixture
 from fixtures import FIXTURES, HAND_CHECK_RECORDS, INVALID_PAIRED_FIXTURES
 from reference import evaluate_grouped, evaluate_pair
 

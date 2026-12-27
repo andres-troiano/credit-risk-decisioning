@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.inventory import sha256_file
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m26_seal import (
+from credit_risk.core.inventory import sha256_file
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.predictive_benchmark.m26_seal import (
     HISTORICAL_SEAL_FILENAME,
     PREDICTION_FIELDS,
     RAW_SIDE_FIELDS,

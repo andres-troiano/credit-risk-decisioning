@@ -7,14 +7,14 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, fitting_target
-from credit_risk.m21_estimator import emit_margins
-from credit_risk.m22_logistic import age_band as logistic_age_band
-from credit_risk.m22_logistic import fit_logistic
-from credit_risk.m22_logistic import parse_predictor_row as parse_logistic
-from credit_risk.m22_scorecard import (
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, fitting_target
+from credit_risk.predictive_benchmark.m21_estimator import emit_margins
+from credit_risk.predictive_benchmark.m22_logistic import age_band as logistic_age_band
+from credit_risk.predictive_benchmark.m22_logistic import fit_logistic
+from credit_risk.predictive_benchmark.m22_logistic import parse_predictor_row as parse_logistic
+from credit_risk.predictive_benchmark.m22_scorecard import (
     PROFILE_CONSERVATIVE,
     ScorecardSettings,
     age_band as scorecard_age_band,

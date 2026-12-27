@@ -9,23 +9,23 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from credit_risk.access import (
+from credit_risk.core.access import (
     INDEX_VERSION,
     MANIFEST_VERSION,
     freeze_access_config,
 )
-from credit_risk.boundary import run_boundary_checks
-from credit_risk.inventory import build_manifest, sha256_file, structural_field_counts, write_json
-from credit_risk.isolation import ArchiveGate
-from credit_risk.months import Month
-from credit_risk.reader import (
+from credit_risk.core.boundary import run_boundary_checks
+from credit_risk.core.inventory import build_manifest, sha256_file, structural_field_counts, write_json
+from credit_risk.core.isolation import ArchiveGate
+from credit_risk.core.months import Month
+from credit_risk.core.reader import (
     analytical_summary,
     build_views,
     scan_coverage_periods,
     validate_views,
     write_csv_gz,
 )
-from credit_risk.schema import ENTRY_INDEX_FIELDS, POPULATION_VIEW_FIELDS
+from credit_risk.core.schema import ENTRY_INDEX_FIELDS, POPULATION_VIEW_FIELDS
 
 
 def _root(value: str) -> Path:
@@ -75,7 +75,7 @@ def cmd_schema_check(root: Path) -> int:
 
 
 def _load_config(root: Path):
-    from credit_risk.access import AccessConfig
+    from credit_risk.core.access import AccessConfig
 
     payload = json.loads((root / "artifacts/m0_1/access_config.json").read_text())
     return AccessConfig(
@@ -441,8 +441,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def cmd_m02(root: Path, command: str, expected_run_id: str | None = None) -> int:
-    from credit_risk.m02_io import M02IOError, write_json
-    from credit_risk.m02_preflight import run_preflight
+    from credit_risk.feasibility.m02_io import M02IOError, write_json
+    from credit_risk.feasibility.m02_preflight import run_preflight
 
     try:
         if command == "preflight":
@@ -456,7 +456,7 @@ def cmd_m02(root: Path, command: str, expected_run_id: str | None = None) -> int
             if failed:
                 print("failed_checks=" + ",".join(failed))
             return 0 if report["ok"] else 1
-        from credit_risk.m02_run import run_followup_audit, run_integration, run_population_audit
+        from credit_risk.feasibility.m02_run import run_followup_audit, run_integration, run_population_audit
 
         if command == "population":
             payload = run_population_audit(root, expected_run_id=expected_run_id)
@@ -480,9 +480,9 @@ def cmd_m02(root: Path, command: str, expected_run_id: str | None = None) -> int
 
 
 def cmd_m03(root: Path, command: str, expected_run_id: str | None = None) -> int:
-    from credit_risk.m02_io import M02IOError, write_json
-    from credit_risk.m03_audit import M03AuditError
-    from credit_risk.m03_run import output_root, run_m03_audit, run_m03_preflight
+    from credit_risk.feasibility.m02_io import M02IOError, write_json
+    from credit_risk.feasibility.m03_audit import M03AuditError
+    from credit_risk.feasibility.m03_run import output_root, run_m03_audit, run_m03_preflight
 
     try:
         if command == "preflight":
@@ -512,8 +512,8 @@ def cmd_m03(root: Path, command: str, expected_run_id: str | None = None) -> int
 
 
 def cmd_m11(root: Path, command: str, expected_run_id: str | None = None) -> int:
-    from credit_risk.m02_io import M02IOError, write_json
-    from credit_risk.m1_run import M1RunError, artifact_root, run_m11_build, run_m11_preflight
+    from credit_risk.feasibility.m02_io import M02IOError, write_json
+    from credit_risk.analytical_dataset.m1_run import M1RunError, artifact_root, run_m11_build, run_m11_preflight
 
     try:
         if command == "preflight":
@@ -545,8 +545,8 @@ def cmd_m11(root: Path, command: str, expected_run_id: str | None = None) -> int
 
 
 def cmd_m12(root: Path, command: str, expected_run_id: str | None = None) -> int:
-    from credit_risk.m02_io import M02IOError, write_json
-    from credit_risk.m12_run import M12RunError, artifact_root, run_m12_build, run_m12_preflight
+    from credit_risk.feasibility.m02_io import M02IOError, write_json
+    from credit_risk.analytical_dataset.m12_run import M12RunError, artifact_root, run_m12_build, run_m12_preflight
 
     try:
         if command == "preflight":
@@ -581,8 +581,8 @@ def cmd_m12(root: Path, command: str, expected_run_id: str | None = None) -> int
 
 
 def cmd_m13(root: Path, command: str, expected_run_id: str | None = None) -> int:
-    from credit_risk.m02_io import M02IOError, write_json
-    from credit_risk.m13_run import M13RunError, artifact_root, run_m13_preflight, run_m13_smoke
+    from credit_risk.feasibility.m02_io import M02IOError, write_json
+    from credit_risk.analytical_dataset.m13_run import M13RunError, artifact_root, run_m13_preflight, run_m13_smoke
 
     try:
         if command == "preflight":
@@ -627,8 +627,8 @@ def cmd_m13(root: Path, command: str, expected_run_id: str | None = None) -> int
 
 
 def cmd_m14(root: Path, command: str, expected_run_id: str | None = None) -> int:
-    from credit_risk.m02_io import M02IOError, write_json
-    from credit_risk.m14_run import M14RunError, artifact_root, run_m14_preflight, run_m14_reconcile
+    from credit_risk.feasibility.m02_io import M02IOError, write_json
+    from credit_risk.analytical_dataset.m14_run import M14RunError, artifact_root, run_m14_preflight, run_m14_reconcile
 
     try:
         if command == "preflight":
@@ -661,9 +661,9 @@ def cmd_m14(root: Path, command: str, expected_run_id: str | None = None) -> int
 
 
 def cmd_m25(root: Path, args: argparse.Namespace) -> int:
-    from credit_risk.m25_preflight import PreflightError, persist_preflight, run_m25_preflight
-    from credit_risk.m25_pilot import PilotError, run_m25_pilot
-    from credit_risk.m25_manifest import ManifestError, freeze_manifest, load_frozen_manifest
+    from credit_risk.predictive_benchmark.m25_preflight import PreflightError, persist_preflight, run_m25_preflight
+    from credit_risk.predictive_benchmark.m25_pilot import PilotError, run_m25_pilot
+    from credit_risk.predictive_benchmark.m25_manifest import ManifestError, freeze_manifest, load_frozen_manifest
 
     command = args.m25_command
     expected_run_id = getattr(args, "expected_run_id", None)

@@ -8,16 +8,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import TemporalReader
-from credit_risk.m13_calendar import launch_month_mapping, launch_spec, update_year_for_scoring_month
-from credit_risk.m31_access import M31Access
-from credit_risk.m31_contract import REPLAY_ALIASES, SAFEGUARD_VERSION, STRATEGIES
-from credit_risk.m31_replay import apply_successful_synthetic_update
-from credit_risk.m31_seal import AssessmentSpy, consume_verified_partition, stage_and_seal, verify_and_release
-from credit_risk.m31_state import fake_probability, fake_raw_margin, recipe_key
-from credit_risk.m32_engine import ReplayEngine
-from credit_risk.m33_eval import evaluate_verified_replay
-from credit_risk.m33_metrics import loss_difference
+from credit_risk.analytical_dataset.m13_access import TemporalReader
+from credit_risk.analytical_dataset.m13_calendar import launch_month_mapping, launch_spec, update_year_for_scoring_month
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.temporal_robustness.m31_contract import REPLAY_ALIASES, SAFEGUARD_VERSION, STRATEGIES
+from credit_risk.temporal_robustness.m31_replay import apply_successful_synthetic_update
+from credit_risk.temporal_robustness.m31_seal import AssessmentSpy, consume_verified_partition, stage_and_seal, verify_and_release
+from credit_risk.temporal_robustness.m31_state import fake_probability, fake_raw_margin, recipe_key
+from credit_risk.temporal_robustness.m32_engine import ReplayEngine
+from credit_risk.temporal_robustness.m33_eval import evaluate_verified_replay
+from credit_risk.temporal_robustness.m33_metrics import loss_difference
 from m32_fixtures import RUN
 from m33_fixtures import mixed_calendar_tables
 
@@ -171,7 +171,7 @@ def test_connected_fitted_path_through_seal_assessment_and_evaluation(tmp_path: 
     assessed_outcomes = {
         row["loan_identifier"]: row
         for row in spy.reader.later_assessment(
-            __import__("credit_risk.m13_access", fromlist=["AssessmentRequest"]).AssessmentRequest(
+            __import__("credit_risk.analytical_dataset.m13_access", fromlist=["AssessmentRequest"]).AssessmentRequest(
                 launch=2008,
                 scoring_month="2009-01",
                 family="logistic",

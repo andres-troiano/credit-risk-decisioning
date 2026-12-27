@@ -7,22 +7,22 @@ from dataclasses import dataclass
 
 import pytest
 
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m21_access import BenchmarkAccess
-from credit_risk.m21_identity import (
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess
+from credit_risk.predictive_benchmark.m21_identity import (
     CandidateIdentity,
     DataLineage,
     UpdateFitRef,
     VersionedSettings,
     make_artifact_ref,
 )
-from credit_risk.m21_predictions import FailureRecord, PredictionStore
-from credit_risk.m24_calibration import (
+from credit_risk.predictive_benchmark.m21_predictions import FailureRecord, PredictionStore
+from credit_risk.predictive_benchmark.m24_calibration import (
     CalibrationIntegrityError,
     CalibrationRequestError,
     require_m24_probability,
 )
-from credit_risk.m24_calibration_run import (
+from credit_risk.predictive_benchmark.m24_calibration_run import (
     consume_frozen_base,
     pair_staged_with_assessment,
     run_calibration_update,

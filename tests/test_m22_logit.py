@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from credit_risk.m22_logit import (
+from credit_risk.predictive_benchmark.m22_logit import (
     LogitFit,
     fit_logit,
     mean_nll,

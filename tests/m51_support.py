@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from credit_risk.m51_access import SyntheticTables
-from credit_risk.m51_calendar import month_range, require_iso_month
-from credit_risk.months import Month
+from credit_risk.held_out_evaluation.m51_access import SyntheticTables
+from credit_risk.held_out_evaluation.m51_calendar import month_range, require_iso_month
+from credit_risk.core.months import Month
 
 
 INDEX_VERSION = "synthetic-m51"

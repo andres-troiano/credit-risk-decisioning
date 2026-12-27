@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from credit_risk.m1_outcomes import classify_loan_outcome
-from credit_risk.m12_contract import (
+from credit_risk.analytical_dataset.m1_outcomes import classify_loan_outcome
+from credit_risk.analytical_dataset.m12_contract import (
     REFERENCE_EARLY_N,
     REFERENCE_EARLY_N_UPB,
     REFERENCE_M12_EARLY_N,

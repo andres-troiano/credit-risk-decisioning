@@ -11,25 +11,25 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import TemporalReader
-from credit_risk.m31_access import M31Access
-from credit_risk.m31_replay import (
+from credit_risk.analytical_dataset.m13_access import TemporalReader
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.temporal_robustness.m31_replay import (
     apply_successful_synthetic_update,
     iter_monthly_prediction_partitions,
     launch_declared_units,
     stage_synthetic_replay,
     synthetic_calibration_pairs,
 )
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m31_seal import (
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.temporal_robustness.m31_seal import (
     AssessmentSpy,
     SealError,
     SealIntegrityError,
     assess_verified_unit,
     verify_and_release,
 )
-from credit_risk.inventory import sha256_file
-from credit_risk.m31_state import (
+from credit_risk.core.inventory import sha256_file
+from credit_risk.temporal_robustness.m31_state import (
     ReplayBook,
     StateError,
     calibration_window_from_pairs,

@@ -1,5 +1,5 @@
-from credit_risk.access import freeze_access_config, latest_allowed_decision
-from credit_risk.months import Month, parse_yyyymm
+from credit_risk.core.access import freeze_access_config, latest_allowed_decision
+from credit_risk.core.months import Month, parse_yyyymm
 
 
 def test_month_add_crosses_year() -> None:

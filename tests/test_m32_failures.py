@@ -9,12 +9,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import TemporalReader
-from credit_risk.m24_calibration import FAILURE_ONE_CLASS, CalibrationFitError
-from credit_risk.m26_calibration_fit import MappingSolveError
-from credit_risk.m31_state import recipe_key
-from credit_risk.m32_engine import EngineStop, ReplayEngine
-from credit_risk.m32_fit import UnclassifiedFitError
+from credit_risk.analytical_dataset.m13_access import TemporalReader
+from credit_risk.predictive_benchmark.m24_calibration import FAILURE_ONE_CLASS, CalibrationFitError
+from credit_risk.predictive_benchmark.m26_calibration_fit import MappingSolveError
+from credit_risk.temporal_robustness.m31_state import recipe_key
+from credit_risk.temporal_robustness.m32_engine import EngineStop, ReplayEngine
+from credit_risk.temporal_robustness.m32_fit import UnclassifiedFitError
 from m32_fixtures import RUN, estimator_tables, one_class_training_tables
 
 
@@ -59,7 +59,7 @@ def test_classified_post_launch_base_failure_carries_forward() -> None:
     launched = engine.book.unit(recipe_key(2008, "LIN-01"))
 
     def one_class_base(recipe, keys, predictors, labels, *, lineage, update_year):
-        from credit_risk.m32_fit import StatisticalFitError
+        from credit_risk.temporal_robustness.m32_fit import StatisticalFitError
 
         raise StatisticalFitError(
             "one_class",

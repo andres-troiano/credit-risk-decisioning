@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from credit_risk.m33_metrics import (
+from credit_risk.temporal_robustness.m33_metrics import (
     EvaluationError,
     evaluate_contrast,
     evaluate_pairs,

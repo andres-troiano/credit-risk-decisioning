@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m53_contract import PermissionDenied
-from credit_risk.m53_guard import Ledger, M53Guard, permitted_requests
-from credit_risk.m53_reader import GuardedReplayReader
-from credit_risk.m53_run import run_replay
+from credit_risk.held_out_evaluation.m53_contract import PermissionDenied
+from credit_risk.held_out_evaluation.m53_guard import Ledger, M53Guard, permitted_requests
+from credit_risk.held_out_evaluation.m53_reader import GuardedReplayReader
+from credit_risk.held_out_evaluation.m53_run import run_replay
 from m53_support import AUTH, REPO_ROOT, make_permit, write_synthetic_tree
 
 

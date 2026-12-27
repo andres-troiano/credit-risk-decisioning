@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from credit_risk.m13_access import TemporalTables
+from credit_risk.analytical_dataset.m13_access import TemporalTables
 from m32_fixtures import (
     FIT_LOANS_PER_MONTH,
     RUN,

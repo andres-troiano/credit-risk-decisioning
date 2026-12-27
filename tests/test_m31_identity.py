@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m31_contract import (
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.temporal_robustness.m31_contract import (
     ALIAS_FAMILY,
     ALIAS_ROLES,
     ALIAS_SPECIFICATION,
@@ -16,7 +16,7 @@ from credit_risk.m31_contract import (
     SAFEGUARD_EPS,
     SAFEGUARD_VERSION,
 )
-from credit_risk.m31_identity import (
+from credit_risk.temporal_robustness.m31_identity import (
     FitReuseEvidence,
     HandoffExpectations,
     IdentityError,

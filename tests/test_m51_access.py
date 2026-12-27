@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from credit_risk.m51_access import FakeReader, index_from_tables
-from credit_risk.m51_calendar import update_schedule
-from credit_risk.m51_guard import Ledger, M51Dispatch, M51Guard, SyntheticIndex, permitted_requests
-from credit_risk.m51_state import initial_state, score_arms
+from credit_risk.held_out_evaluation.m51_access import FakeReader, index_from_tables
+from credit_risk.held_out_evaluation.m51_calendar import update_schedule
+from credit_risk.held_out_evaluation.m51_guard import Ledger, M51Dispatch, M51Guard, SyntheticIndex, permitted_requests
+from credit_risk.held_out_evaluation.m51_state import initial_state, score_arms
 from m51_support import build_tables
 
 

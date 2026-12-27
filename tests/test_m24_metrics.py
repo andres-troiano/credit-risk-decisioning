@@ -7,24 +7,24 @@ from dataclasses import replace
 
 import pytest
 
-from credit_risk.m13_access import KeyRow, TemporalReader, TemporalTables
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, M2AssessmentBatch
-from credit_risk.m21_identity import (
+from credit_risk.analytical_dataset.m13_access import KeyRow, TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, M2AssessmentBatch
+from credit_risk.predictive_benchmark.m21_identity import (
     CandidateIdentity,
     DataLineage,
     UpdateFitRef,
     VersionedSettings,
     make_artifact_ref,
 )
-from credit_risk.m21_predictions import (
+from credit_risk.predictive_benchmark.m21_predictions import (
     FailureRecord,
     MappedPrediction,
     MarginRecord,
     PredictionStore,
     prediction_key_from_fit,
 )
-from credit_risk.m24_metrics import (
+from credit_risk.predictive_benchmark.m24_metrics import (
     METRICS_VERSION,
     PAIRED_LOSS_DIRECTION,
     PROBABILITY_EPS,

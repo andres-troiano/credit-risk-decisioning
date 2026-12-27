@@ -14,19 +14,19 @@ from typing import Any
 
 import pytest
 
-from credit_risk.m1_features import (
+from credit_risk.analytical_dataset.m1_features import (
     normalize_occupancy,
     normalize_original_dti,
     normalize_original_term,
     normalize_purpose,
 )
-from credit_risk.m13_access import KeyRow, TemporalReader, TemporalTables
-from credit_risk.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, fitting_target
-from credit_risk.m21_estimator import EstimatorContractError, emit_margins
-from credit_risk.m21_predictions import records_from_margins, validate_complete_coverage
-from credit_risk.m22_logistic import fit_logistic
-from credit_risk.m22_scorecard import (
+from credit_risk.analytical_dataset.m13_access import KeyRow, TemporalReader, TemporalTables
+from credit_risk.analytical_dataset.m13_contract import FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, fitting_target
+from credit_risk.predictive_benchmark.m21_estimator import EstimatorContractError, emit_margins
+from credit_risk.predictive_benchmark.m21_predictions import records_from_margins, validate_complete_coverage
+from credit_risk.predictive_benchmark.m22_logistic import fit_logistic
+from credit_risk.predictive_benchmark.m22_scorecard import (
     COMPACT_TERM_VOCABULARY,
     DEFAULT_TERM_VOCABULARY,
     PROFILE_CONSERVATIVE,
@@ -441,7 +441,7 @@ def _scorecard_settings(*, term_vocabulary: str = "expanded") -> ScorecardSettin
 
 
 def _lightgbm_settings(*, term_vocabulary: str = "expanded"):
-    from credit_risk.m23_lightgbm import LightGBMSettings
+    from credit_risk.predictive_benchmark.m23_lightgbm import LightGBMSettings
 
     return LightGBMSettings(
         num_leaves=7,
@@ -476,7 +476,7 @@ def _fit(spec: str, access: BenchmarkAccess, *, term_vocabulary: str = "expanded
             settings=_scorecard_settings(term_vocabulary=term_vocabulary),
         )
     if spec == "lightgbm":
-        from credit_risk.m23_lightgbm import fit_lightgbm_from_training
+        from credit_risk.predictive_benchmark.m23_lightgbm import fit_lightgbm_from_training
 
         return fit_lightgbm_from_training(
             access,
@@ -801,7 +801,7 @@ def test_additive_age_is_banded(spec: str) -> None:
         assert design[ids.index("S-AGE6"), band_index] == 1.0
         for age, band in EXPECTED_AGE_BANDS:
             parsed_age = _predictor(entry_age=str(age))
-            from credit_risk.m22_logistic import parse_predictor_row
+            from credit_risk.predictive_benchmark.m22_logistic import parse_predictor_row
 
             assert parse_predictor_row(parsed_age)["age_band"] == band
             assert _independent_age_band(age) == band

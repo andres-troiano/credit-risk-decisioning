@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from credit_risk.m51_contract import LabelError
-from credit_risk.m51_labels import (
+from credit_risk.held_out_evaluation.m51_contract import LabelError
+from credit_risk.held_out_evaluation.m51_labels import (
     ReportingChangeError,
     classify_invented_history,
     eligible_entry,

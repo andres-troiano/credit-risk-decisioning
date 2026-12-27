@@ -10,9 +10,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_calendar import launch_month_mapping
-from credit_risk.m31_access import is_control_month
-from credit_risk.m33_contract import (
+from credit_risk.analytical_dataset.m13_calendar import launch_month_mapping
+from credit_risk.temporal_robustness.m31_access import is_control_month
+from credit_risk.temporal_robustness.m33_contract import (
     ENDPOINT_ZERO_ATOL,
     MEAN_LOSS_ATOL,
     N_DISTINCT_MONTHS,
@@ -22,9 +22,9 @@ from credit_risk.m33_contract import (
     PRIMARY_ALIASES,
     SENSITIVITY_ALIASES,
 )
-from credit_risk.m33_diagnostics import decision_time_summary, freeze_reference_bins
-from credit_risk.m33_eval import calendar_support
-from credit_risk.m33_metrics import (
+from credit_risk.temporal_robustness.m33_diagnostics import decision_time_summary, freeze_reference_bins
+from credit_risk.temporal_robustness.m33_eval import calendar_support
+from credit_risk.temporal_robustness.m33_metrics import (
     EvaluationError,
     classify_interval,
     evaluate_contrast,

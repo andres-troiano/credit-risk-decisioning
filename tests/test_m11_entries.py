@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.access import freeze_access_config
-from credit_risk.boundary import run_boundary_checks
-from credit_risk.inventory import sha256_file
-from credit_risk.isolation import ArchiveGate
-from credit_risk.m02_io import M02IOError, pin_accepted_run, write_csv_gz, write_json
-from credit_risk.m03_eligibility import classify_entry, harmonize_borrower_count
-from credit_risk.m1_contract import ESTIMATOR_FIELDS, FEATURE_FIELDS
-from credit_risk.m1_entries import M1EntryError, build_entry_objects, substantive_payload
-from credit_risk.m1_features import (
+from credit_risk.core.access import freeze_access_config
+from credit_risk.core.boundary import run_boundary_checks
+from credit_risk.core.inventory import sha256_file
+from credit_risk.core.isolation import ArchiveGate
+from credit_risk.feasibility.m02_io import M02IOError, pin_accepted_run, write_csv_gz, write_json
+from credit_risk.feasibility.m03_eligibility import classify_entry, harmonize_borrower_count
+from credit_risk.analytical_dataset.m1_contract import ESTIMATOR_FIELDS, FEATURE_FIELDS
+from credit_risk.analytical_dataset.m1_entries import M1EntryError, build_entry_objects, substantive_payload
+from credit_risk.analytical_dataset.m1_features import (
     FeatureContractError,
     contractual_age_from_maturity,
     disclosure_regime,
@@ -27,11 +27,11 @@ from credit_risk.m1_features import (
     proxy_disclosure_regime,
     reject_unexpected_predictor_columns,
 )
-from credit_risk.m1_run import inspect_index_version_sources, run_m11_preflight
-from credit_risk.months import parse_iso_month
-from credit_risk.reader import build_views
-from credit_risk.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
-from credit_risk.synthetic import origination_fields, performance_fields, write_sample_zip
+from credit_risk.analytical_dataset.m1_run import inspect_index_version_sources, run_m11_preflight
+from credit_risk.core.months import parse_iso_month
+from credit_risk.core.reader import build_views
+from credit_risk.core.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
+from credit_risk.core.synthetic import origination_fields, performance_fields, write_sample_zip
 
 INDEX = "m0.1-entry-v2"
 RUN = "20261224T180000Z_full"
@@ -400,7 +400,7 @@ def test_future_history_cannot_change_entry_outputs() -> None:
 def test_changed_synthetic_followup_does_not_enter_construction(tmp_path: Path) -> None:
     write_accepted_run(tmp_path, RUN, followup_status="00")
     pinned = pin_accepted_run(tmp_path, RUN)
-    from credit_risk.m02_io import load_index, load_population
+    from credit_risk.feasibility.m02_io import load_index, load_population
 
     first = build_entry_objects(
         load_index(tmp_path, pinned),

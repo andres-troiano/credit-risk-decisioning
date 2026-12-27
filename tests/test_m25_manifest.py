@@ -9,13 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import KeyRow
-from credit_risk.m21_identity import expected_historical_lineage
-from credit_risk.m22_logit import DEFAULT_MAX_ITER, fit_logit
-from credit_risk.m22_logistic import fit_logistic
-from credit_risk.m22_scorecard import ScorecardSettings, _fit_logit_helper
-from credit_risk.m24_calibration import mapping_settings
-from credit_risk.m25_manifest import (
+from credit_risk.analytical_dataset.m13_access import KeyRow
+from credit_risk.predictive_benchmark.m21_identity import expected_historical_lineage
+from credit_risk.predictive_benchmark.m22_logit import DEFAULT_MAX_ITER, fit_logit
+from credit_risk.predictive_benchmark.m22_logistic import fit_logistic
+from credit_risk.predictive_benchmark.m22_scorecard import ScorecardSettings, _fit_logit_helper
+from credit_risk.predictive_benchmark.m24_calibration import mapping_settings
+from credit_risk.predictive_benchmark.m25_manifest import (
     ADDITIVE_MAX_ITER,
     IMPLEMENTATION_FILES,
     LIGHTGBM_GRID,
@@ -222,8 +222,8 @@ def test_factories_pass_declared_budget_to_real_solver(monkeypatch: pytest.Monke
         seen.append(int(kwargs["max_iter"]))
         return fit_logit(*args, **kwargs)
 
-    monkeypatch.setattr("credit_risk.m22_logistic.fit_logit", capture_logit)
-    monkeypatch.setattr("credit_risk.m22_logit.fit_logit", capture_logit)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m22_logistic.fit_logit", capture_logit)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m22_logit.fit_logit", capture_logit)
 
     predictors = []
     labels = []

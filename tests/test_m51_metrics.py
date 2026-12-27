@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from credit_risk.m51_metrics import (
+from credit_risk.held_out_evaluation.m51_metrics import (
     close,
     equal_month_mean,
     evaluate_pool,
@@ -14,7 +14,7 @@ from credit_risk.m51_metrics import (
     reconstruct_from_aggregates,
     reconstruct_h6,
 )
-from credit_risk.m51_contract import EvaluationError
+from credit_risk.held_out_evaluation.m51_contract import EvaluationError
 from m51_support import tiny_metric_row
 
 

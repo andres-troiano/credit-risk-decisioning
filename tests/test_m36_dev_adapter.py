@@ -15,23 +15,23 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import TemporalReader, TrainingRequest
-from credit_risk.m31_access import M31Access
-from credit_risk.m31_seal import verify_and_release
-from credit_risk.m34_access import AccessError, open_pinned_session
-from credit_risk.m34_runner import prepare_replay, stage_replay
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m31_contract import PREDICTION_FIELDS
-from credit_risk.m36_access import DelayAccessError, DelayedAccess, DelayedTrainingRequest
-from credit_risk.m36_dev import main as adapter_main
-from credit_risk.m36_runner import (
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TrainingRequest
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.temporal_robustness.m31_seal import verify_and_release
+from credit_risk.temporal_robustness.m34_access import AccessError, open_pinned_session
+from credit_risk.temporal_robustness.m34_runner import prepare_replay, stage_replay
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.temporal_robustness.m31_contract import PREDICTION_FIELDS
+from credit_risk.temporal_robustness.m36_access import DelayAccessError, DelayedAccess, DelayedTrainingRequest
+from credit_risk.temporal_robustness.m36_dev import main as adapter_main
+from credit_risk.temporal_robustness.m36_runner import (
     DelayRunnerError,
     DelayRunnerStop,
     prepare_delayed,
     stage_delayed,
     verify_delayed_stage,
 )
-from credit_risk.m36_seal import DelaySealIntegrityError, consume_delayed_partition, verify_delayed_seal
+from credit_risk.temporal_robustness.m36_seal import DelaySealIntegrityError, consume_delayed_partition, verify_delayed_seal
 from m34_fixtures import RUN, recipe_pins, write_synthetic_root
 
 
@@ -106,7 +106,7 @@ def test_adapter_refuses_unauthorized_live_and_assessment() -> None:
     )
     with pytest.raises(SystemExit):
         adapter_main(["--root", ".", "--source", "live", "--authorize-development", "assess"])
-    assert not hasattr(__import__("credit_risk.m36_dev", fromlist=["verify_and_assess"]), "verify_and_assess")
+    assert not hasattr(__import__("credit_risk.temporal_robustness.m36_dev", fromlist=["verify_and_assess"]), "verify_and_assess")
     with pytest.raises(DelayRunnerError, match="live source is not authorized"):
         prepare_delayed(
             root=Path("."),
@@ -370,8 +370,8 @@ def test_outcome_free_verify_consumes_both_seals(staged_delayed: dict, monkeypat
         calls["assess"] += 1
         raise AssertionError("verification must not assess")
 
-    monkeypatch.setattr("credit_risk.m13_access.TemporalReader.later_assessment", _blocked)
-    monkeypatch.setattr("credit_risk.m34_access.RecheckingReader.later_assessment", _blocked)
+    monkeypatch.setattr("credit_risk.analytical_dataset.m13_access.TemporalReader.later_assessment", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m34_access.RecheckingReader.later_assessment", _blocked)
     verified = verify_delayed_stage(
         root=staged_delayed["root"],
         expected_run_id=RUN,

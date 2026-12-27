@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_contract import SealError
-from credit_risk.m51_seal import (
+from credit_risk.held_out_evaluation.m51_contract import SealError
+from credit_risk.held_out_evaluation.m51_seal import (
     SealStore,
     build_partition,
     consume_verified,

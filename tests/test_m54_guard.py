@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_calendar import RESERVED_MONTHS
-from credit_risk.m54_contract import AMENDMENT_SHA256, PermissionDenied
-from credit_risk.m54_guard import (
+from credit_risk.held_out_evaluation.m51_calendar import RESERVED_MONTHS
+from credit_risk.held_out_evaluation.m54_contract import AMENDMENT_SHA256, PermissionDenied
+from credit_risk.held_out_evaluation.m54_guard import (
     Ledger,
     M54Guard,
     assessment_plan,
@@ -16,7 +16,7 @@ from credit_risk.m54_guard import (
     request_plan_digest,
     validate_assessment_plan,
 )
-from credit_risk.m54_reader import GuardedEvaluationReader
+from credit_risk.held_out_evaluation.m54_reader import GuardedEvaluationReader
 from m54_support import AUTH, write_followup_zip
 
 

@@ -10,15 +10,15 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import (
+from credit_risk.analytical_dataset.m13_access import (
     KeyRow,
     MonthlyScoringRequest,
     PrimaryCalibrationRequest,
     TemporalReader,
     TemporalTables,
 )
-from credit_risk.m31_state import recipe_key
-from credit_risk.m32_engine import EngineStop, ReplayEngine
+from credit_risk.temporal_robustness.m31_state import recipe_key
+from credit_risk.temporal_robustness.m32_engine import EngineStop, ReplayEngine
 from m32_fixtures import RUN, estimator_tables, feature, outcome
 
 

@@ -10,22 +10,22 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import (
+from credit_risk.analytical_dataset.m13_access import (
     MonthlyScoringRequest,
     PrimaryCalibrationRequest,
     TemporalReader,
     TrainingRequest,
 )
-from credit_risk.m13_calendar import authorized_update_schedule
-from credit_risk.m21_access import lineage_from_source
-from credit_risk.m24_calibration import apply_primary_mapping
-from credit_risk.m31_identity import FitReuseEvidence, ReuseRequest
-from credit_risk.m31_state import recipe_key
-from credit_risk.m32_contract import MAPPING_ATOL, MARGIN_ATOL, PROBABILITY_ATOL, REPLAY_ALIASES
-from credit_risk.m32_engine import EngineStop, ReplayEngine, engine_config
-from credit_risk.m32_evidence import freeze_fitting_inputs, scoring_pool_identity
-from credit_risk.m32_fit import direct_fresh_fit, score_margins
-from credit_risk.m32_recipes import bind_recipe_to_lineage, source_recipe
+from credit_risk.analytical_dataset.m13_calendar import authorized_update_schedule
+from credit_risk.predictive_benchmark.m21_access import lineage_from_source
+from credit_risk.predictive_benchmark.m24_calibration import apply_primary_mapping
+from credit_risk.temporal_robustness.m31_identity import FitReuseEvidence, ReuseRequest
+from credit_risk.temporal_robustness.m31_state import recipe_key
+from credit_risk.temporal_robustness.m32_contract import MAPPING_ATOL, MARGIN_ATOL, PROBABILITY_ATOL, REPLAY_ALIASES
+from credit_risk.temporal_robustness.m32_engine import EngineStop, ReplayEngine, engine_config
+from credit_risk.temporal_robustness.m32_evidence import freeze_fitting_inputs, scoring_pool_identity
+from credit_risk.temporal_robustness.m32_fit import direct_fresh_fit, score_margins
+from credit_risk.temporal_robustness.m32_recipes import bind_recipe_to_lineage, source_recipe
 from m32_fixtures import RUN, estimator_tables
 
 
@@ -136,7 +136,7 @@ def test_shared_launch_later_update_and_direct_fit(launched_engine: ReplayEngine
         prob_diff = _max_abs(engine_probs, direct_probs)
         frozen = engine.fitted[launch_state.frozen.base_ref]
         c_margins = score_margins(frozen, cal.keys, cal.predictors)
-        from credit_risk.m26_calibration_fit import fit_primary_logistic
+        from credit_risk.predictive_benchmark.m26_calibration_fit import fit_primary_logistic
 
         direct_c = fit_primary_logistic(c_margins, cal.labels)
         c_margin_diff = _max_abs(

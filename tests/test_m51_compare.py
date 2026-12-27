@@ -7,7 +7,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from credit_risk.m51_calendar import (
+from credit_risk.held_out_evaluation.m51_calendar import (
     assert_plan_table,
     availability_month,
     derived_plan_table,
@@ -15,8 +15,8 @@ from credit_risk.m51_calendar import (
     followup_end_month,
     update_schedule,
 )
-from credit_risk.m51_metrics import close, evaluate_pool, reconstruct_from_aggregates, reconstruct_h6
-from credit_risk.m51_select import absolute_selects, h6_band, quota_size, select_pool
+from credit_risk.held_out_evaluation.m51_metrics import close, evaluate_pool, reconstruct_from_aggregates, reconstruct_h6
+from credit_risk.held_out_evaluation.m51_select import absolute_selects, h6_band, quota_size, select_pool
 
 INDEPENDENT = Path(__file__).resolve().parent / "m51_independent"
 if str(INDEPENDENT) not in sys.path:

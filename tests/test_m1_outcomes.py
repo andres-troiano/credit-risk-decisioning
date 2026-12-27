@@ -8,7 +8,7 @@ import random
 
 import pytest
 
-from credit_risk.m1_outcomes import (
+from credit_risk.analytical_dataset.m1_outcomes import (
     RETURN_FIELDS,
     OutcomeValidationError,
     classify_loan_outcome,

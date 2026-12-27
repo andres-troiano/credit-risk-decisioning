@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m41_seal import SealError, verify_upstream, write_synthetic_upstream
-from credit_risk.m42_contract import ProfileError, build_profile_config
-from credit_risk.m42_engine import run_synthetic_control_profile
-from credit_risk.m42_profile import (
+from credit_risk.portfolio_decisioning.m41_seal import SealError, verify_upstream, write_synthetic_upstream
+from credit_risk.portfolio_decisioning.m42_contract import ProfileError, build_profile_config
+from credit_risk.portfolio_decisioning.m42_engine import run_synthetic_control_profile
+from credit_risk.portfolio_decisioning.m42_profile import (
     ControlCell,
     extract_control_cells_from_month,
     profile_cells,

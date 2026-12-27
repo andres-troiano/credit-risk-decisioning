@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import (
+from credit_risk.analytical_dataset.m13_access import (
     MonthlyScoringRequest,
     TemporalAccess,
     TemporalAccessError,
@@ -16,21 +16,21 @@ from credit_risk.m13_access import (
     TemporalTables,
     TrainingRequest,
 )
-from credit_risk.m13_calendar import authorized_update_schedule
-from credit_risk.m13_contract import PREDICTOR_FIELDS
-from credit_risk.m21_access import BenchmarkAccess, BenchmarkAccessError
-from credit_risk.m21_schedule import (
+from credit_risk.analytical_dataset.m13_calendar import authorized_update_schedule
+from credit_risk.analytical_dataset.m13_contract import PREDICTOR_FIELDS
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, BenchmarkAccessError
+from credit_risk.predictive_benchmark.m21_schedule import (
     launch_month_memberships,
     shared_scoring_months,
     unique_scoring_months,
 )
-from credit_risk.m22_logistic import LogisticContractError, parse_predictor_row as parse_logistic
-from credit_risk.m22_scorecard import ScorecardError, parse_predictor_row as parse_scorecard
-from credit_risk.m23_lightgbm_features import LightGBMContractError, parse_predictor_row as parse_lightgbm
-from credit_risk.m24_calibration_run import scenario_labels
-from credit_risk.m02_io import write_json
-from credit_risk.m14_contract import RECONCILIATION_VERSION
-from credit_risk.m25_preflight import (
+from credit_risk.predictive_benchmark.m22_logistic import LogisticContractError, parse_predictor_row as parse_logistic
+from credit_risk.predictive_benchmark.m22_scorecard import ScorecardError, parse_predictor_row as parse_scorecard
+from credit_risk.predictive_benchmark.m23_lightgbm_features import LightGBMContractError, parse_predictor_row as parse_lightgbm
+from credit_risk.predictive_benchmark.m24_calibration_run import scenario_labels
+from credit_risk.feasibility.m02_io import write_json
+from credit_risk.analytical_dataset.m14_contract import RECONCILIATION_VERSION
+from credit_risk.predictive_benchmark.m25_preflight import (
     M1_CALIBRATION_REFERENCE,
     REQUIRED_DEVELOPMENT_RUN_ID,
     PreflightError,
@@ -229,7 +229,7 @@ def test_invalid_domains_distinguish_zero_missing_and_term_zero() -> None:
             parser(_row(original_principal="0"))
         with pytest.raises(PARSER_ERRORS):
             parser(_row(loan_purpose="X"))
-    from credit_risk.m13_access import KeyRow
+    from credit_risk.analytical_dataset.m13_access import KeyRow
 
     valid = validate_specification_domains(
         (KeyRow("A", "2015-01"),),
@@ -280,14 +280,14 @@ def _write_development_session(root: Path) -> None:
     tables = _rewrite_run_id(_tables([("PIN1", "2015-01", "N", "40.00")]), run_id)
     accepted = root / "data/interim/m0/accepted"
     accepted.mkdir(parents=True, exist_ok=True)
-    from credit_risk.m13_contract import (
+    from credit_risk.analytical_dataset.m13_contract import (
         CANDIDATE_TABLE_FIELDS,
         FEATURE_TABLE_FIELDS,
         OUTCOME_TABLE_FIELDS,
     )
-    from credit_risk.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
-    from credit_risk.m02_io import write_csv_gz
-    from credit_risk.inventory import sha256_file
+    from credit_risk.core.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
+    from credit_risk.feasibility.m02_io import write_csv_gz
+    from credit_risk.core.inventory import sha256_file
 
     index_row = {name: "" for name in ENTRY_INDEX_FIELDS}
     index_row.update({"index_version": INDEX, "loan_identifier": "PIN1", "entry_month": "2015-01", "source_vintage": "2015"})
@@ -385,8 +385,8 @@ def test_bulk_session_end_recheck_detects_changed_pin_and_artifact(tmp_path: Pat
     pointer.write_text(original_pointer)
     session.recheck()
 
-    from credit_risk.m13_contract import CANDIDATE_TABLE_FIELDS
-    from credit_risk.m02_io import write_csv_gz
+    from credit_risk.analytical_dataset.m13_contract import CANDIDATE_TABLE_FIELDS
+    from credit_risk.feasibility.m02_io import write_csv_gz
 
     candidate = dict(_rewrite_run_id(_tables([("PIN1", "2015-01", "N", "41.00")]), REQUIRED_DEVELOPMENT_RUN_ID).candidates[0])
     write_csv_gz(
@@ -455,10 +455,10 @@ def test_synthetic_preflight_support_and_no_fit(monkeypatch: pytest.MonkeyPatch)
     def boom(*_args, **_kwargs):
         raise AssertionError("preflight must not fit, predict or assess")
 
-    monkeypatch.setattr("credit_risk.m22_logistic.fit_logistic", boom)
-    monkeypatch.setattr("credit_risk.m22_scorecard.fit_scorecard_from_training", boom)
-    monkeypatch.setattr("credit_risk.m23_lightgbm.fit_lightgbm_from_training", boom)
-    monkeypatch.setattr("credit_risk.m24_calibration_run.run_calibration_update", boom)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m22_logistic.fit_logistic", boom)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m22_scorecard.fit_scorecard_from_training", boom)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m23_lightgbm.fit_lightgbm_from_training", boom)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m24_calibration_run.run_calibration_update", boom)
     monkeypatch.setattr(BenchmarkAccess, "later_assessment", boom)
     access = BenchmarkAccess(TemporalReader(_development_tables()))
     payload = run_preflight_on_access(access, require_real_references=False)
@@ -500,7 +500,7 @@ def test_invalid_term_zero_blocks_without_row_leakage() -> None:
 
 
 def test_preflight_source_never_calls_fit_prediction_or_assessment() -> None:
-    source = Path("src/credit_risk/m25_preflight.py").read_text()
+    source = Path("src/credit_risk/predictive_benchmark/m25_preflight.py").read_text()
     tree = ast.parse(source)
     forbidden = {
         "fit_logistic",
@@ -528,12 +528,12 @@ def test_preflight_source_never_calls_fit_prediction_or_assessment() -> None:
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module:
             imported.append(node.module)
-    assert "credit_risk.m24_calibration_run" not in imported
-    assert "credit_risk.m24_metrics" not in imported
+    assert "credit_risk.predictive_benchmark.m24_calibration_run" not in imported
+    assert "credit_risk.predictive_benchmark.m24_metrics" not in imported
 
 
 def test_public_preflight_module_does_not_open_private_paths() -> None:
-    source = Path("src/credit_risk/m25_preflight.py").read_text()
+    source = Path("src/credit_risk/predictive_benchmark/m25_preflight.py").read_text()
     assert "followup_view" not in source
     assert "data/raw" not in source
     test_source = Path("tests/test_m25_preflight.py").read_text()

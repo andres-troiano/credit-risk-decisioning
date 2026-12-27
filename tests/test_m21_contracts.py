@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m13_access import (
+from credit_risk.analytical_dataset.m13_access import (
     AssessmentRequest,
     KeyRow,
     MonthlyScoringRequest,
@@ -18,16 +18,16 @@ from credit_risk.m13_access import (
     TemporalReader,
     TemporalTables,
 )
-from credit_risk.m13_calendar import authorized_update_schedule
-from credit_risk.m13_contract import OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
-from credit_risk.m14_dates import (
+from credit_risk.analytical_dataset.m13_calendar import authorized_update_schedule
+from credit_risk.analytical_dataset.m13_contract import OUTCOME_TABLE_FIELDS, PREDICTOR_FIELDS
+from credit_risk.analytical_dataset.m14_dates import (
     independent_development_scoring_months,
     independent_launch_month_pairs,
     independent_shared_months,
     independent_update_windows,
 )
-from credit_risk.m21_access import BenchmarkAccess, BenchmarkAccessError, fitting_target
-from credit_risk.m21_contract import (
+from credit_risk.predictive_benchmark.m21_access import BenchmarkAccess, BenchmarkAccessError, fitting_target
+from credit_risk.predictive_benchmark.m21_contract import (
     CONTRACT_VERSION,
     FAMILIES,
     HISTORICAL_RUN_ID,
@@ -38,13 +38,13 @@ from credit_risk.m21_contract import (
     REQUIRED_INDEX_VERSION,
     RESERVED_STRATEGIES,
 )
-from credit_risk.m21_estimator import (
+from credit_risk.predictive_benchmark.m21_estimator import (
     EstimatorContractError,
     emit_margins,
     validate_estimator_matrix,
     validate_predictor_row,
 )
-from credit_risk.m21_identity import (
+from credit_risk.predictive_benchmark.m21_identity import (
     CandidateIdentity,
     DataLineage,
     IdentityError,
@@ -55,7 +55,7 @@ from credit_risk.m21_identity import (
     validate_family_specification,
     validate_mapping_request,
 )
-from credit_risk.m21_predictions import (
+from credit_risk.predictive_benchmark.m21_predictions import (
     FailureRecord,
     MappedPrediction,
     PredictionError,
@@ -64,7 +64,7 @@ from credit_risk.m21_predictions import (
     records_from_margins,
     validate_complete_coverage,
 )
-from credit_risk.m21_schedule import (
+from credit_risk.predictive_benchmark.m21_schedule import (
     ScheduleError,
     annual_scoring_requests,
     choose_source_launch,
@@ -817,8 +817,8 @@ def test_pinned_session_rejects_stale_artifacts(tmp_path: Path) -> None:
     assert _ids(scored) == ["PIN1"]
     assert access.lineage.run_id == RUN
     candidate_path = tmp_path / "data/interim/m1" / RUN / "candidates.csv.gz"
-    from credit_risk.m02_io import write_csv_gz
-    from credit_risk.m13_contract import CANDIDATE_TABLE_FIELDS
+    from credit_risk.feasibility.m02_io import write_csv_gz
+    from credit_risk.analytical_dataset.m13_contract import CANDIDATE_TABLE_FIELDS
 
     write_csv_gz(candidate_path, CANDIDATE_TABLE_FIELDS, [_candidate("PIN1", "2015-01", "41.00")])
     with pytest.raises(TemporalAccessError, match="candidate identity"):
@@ -1077,8 +1077,8 @@ def test_pinned_assessment_rechecks_identity(tmp_path: Path) -> None:
     )
     assert _ids(assessed) == ["PIN-N", "PIN-U"]
     assert assessed.outcomes[1]["binary_label"] is None
-    from credit_risk.m02_io import write_csv_gz
-    from credit_risk.m13_contract import CANDIDATE_TABLE_FIELDS
+    from credit_risk.feasibility.m02_io import write_csv_gz
+    from credit_risk.analytical_dataset.m13_contract import CANDIDATE_TABLE_FIELDS
 
     write_csv_gz(
         tmp_path / "data/interim/m1" / RUN / "candidates.csv.gz",

@@ -7,10 +7,10 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from credit_risk.m34_runner import peak_rss_bytes
-from credit_risk.m43_seal import iter_membership_bytes, membership_bytes
-from credit_risk.m44_contract import RESOURCE_LIMITS
-from credit_risk.m44_membership import parse_compact_row
+from credit_risk.temporal_robustness.m34_runner import peak_rss_bytes
+from credit_risk.portfolio_decisioning.m43_seal import iter_membership_bytes, membership_bytes
+from credit_risk.portfolio_decisioning.m44_contract import RESOURCE_LIMITS
+from credit_risk.portfolio_decisioning.m44_membership import parse_compact_row
 
 
 def _peak_rss() -> int:

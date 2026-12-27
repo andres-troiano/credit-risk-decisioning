@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from credit_risk.m13_access import TemporalTables
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m31_identity import handoff_digest
-from credit_risk.m32_recipes import source_recipe, synthetic_handoff_payload
-from credit_risk.m34_access import write_synthetic_fixture
+from credit_risk.analytical_dataset.m13_access import TemporalTables
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.temporal_robustness.m31_identity import handoff_digest
+from credit_risk.temporal_robustness.m32_recipes import source_recipe, synthetic_handoff_payload
+from credit_risk.temporal_robustness.m34_access import write_synthetic_fixture
 from m32_fixtures import (
     INDEX,
     _append_month,

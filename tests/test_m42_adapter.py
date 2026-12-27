@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.inventory import sha256_file
-from credit_risk.m21_identity import digest_payload
-from credit_risk.m32_engine import ReplayEngine
-from credit_risk.m32_fit import fit_authorized_base, score_margins
-from credit_risk.m34_runner import verify_and_assess
-from credit_risk.m42_adapter import AdapterError, hash_compressed_identity_file, profile_verified_m34b_stage
-from credit_risk.m42_entry import main as entry_main
+from credit_risk.core.inventory import sha256_file
+from credit_risk.predictive_benchmark.m21_identity import digest_payload
+from credit_risk.temporal_robustness.m32_engine import ReplayEngine
+from credit_risk.temporal_robustness.m32_fit import fit_authorized_base, score_margins
+from credit_risk.temporal_robustness.m34_runner import verify_and_assess
+from credit_risk.portfolio_decisioning.m42_adapter import AdapterError, hash_compressed_identity_file, profile_verified_m34b_stage
+from credit_risk.portfolio_decisioning.m42_entry import main as entry_main
 from m42_m34_fixtures import write_m34b_fixture
 
 
@@ -51,7 +51,7 @@ def test_verified_raw_margin_partitions_profile_without_entry_upb(staged: dict, 
         return original_gzip(path, *args, **kwargs)
 
     monkeypatch.setattr(gzip, "open", _guarded_gzip)
-    monkeypatch.setattr("credit_risk.m02_io.gzip.open", _guarded_gzip)
+    monkeypatch.setattr("credit_risk.feasibility.m02_io.gzip.open", _guarded_gzip)
 
     def _blocked_fit(*_args, **_kwargs):
         raise AssertionError("model fitting was called")
@@ -62,11 +62,11 @@ def test_verified_raw_margin_partitions_profile_without_entry_upb(staged: dict, 
     def _blocked_assess(*_args, **_kwargs):
         raise AssertionError("assessment path was called")
 
-    monkeypatch.setattr("credit_risk.m32_fit.fit_authorized_base", _blocked_fit)
-    monkeypatch.setattr("credit_risk.m32_engine.fit_authorized_base", _blocked_fit)
-    monkeypatch.setattr("credit_risk.m32_fit.score_margins", _blocked_score)
-    monkeypatch.setattr("credit_risk.m32_engine.score_margins", _blocked_score)
-    monkeypatch.setattr("credit_risk.m34_runner.verify_and_assess", _blocked_assess)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_fit.fit_authorized_base", _blocked_fit)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_engine.fit_authorized_base", _blocked_fit)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_fit.score_margins", _blocked_score)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_engine.score_margins", _blocked_score)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m34_runner.verify_and_assess", _blocked_assess)
 
     result = _profile(staged)
     assert result["n_upstream_units_verified"] == 16
@@ -219,8 +219,8 @@ def test_profile_does_not_reconstruct_probability_from_margin(staged: dict, monk
     def _blocked(*_args, **_kwargs):
         raise AssertionError("probability was reconstructed from the margin")
 
-    monkeypatch.setattr("credit_risk.m24_calibration.apply_primary_mapping", _blocked)
-    monkeypatch.setattr("credit_risk.m31_state.fake_probability", _blocked)
+    monkeypatch.setattr("credit_risk.predictive_benchmark.m24_calibration.apply_primary_mapping", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m31_state.fake_probability", _blocked)
     result = _profile(staged)
     assert result["support"]["n_cells"] == 144
     _ = (ReplayEngine, fit_authorized_base, score_margins, verify_and_assess)

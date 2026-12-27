@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m41_engine import run_synthetic_evaluation, run_synthetic_stage, synthetic_policy
-from credit_risk.m41_eval import EvaluationError, OutcomeSpy, evaluate_verified_decisions
-from credit_risk.m41_seal import SealError, sha256_file, verify_decision_seal, verify_upstream
+from credit_risk.portfolio_decisioning.m41_engine import run_synthetic_evaluation, run_synthetic_stage, synthetic_policy
+from credit_risk.portfolio_decisioning.m41_eval import EvaluationError, OutcomeSpy, evaluate_verified_decisions
+from credit_risk.portfolio_decisioning.m41_seal import SealError, sha256_file, verify_decision_seal, verify_upstream
 from m41_fixtures import full_calendar_fixture, outcome_callback
 
 

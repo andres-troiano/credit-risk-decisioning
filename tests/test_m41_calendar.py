@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from credit_risk.m13_calendar import followup_end_month, launch_scoring_months
-from credit_risk.m41_calendar import (
+from credit_risk.analytical_dataset.m13_calendar import followup_end_month, launch_scoring_months
+from credit_risk.portfolio_decisioning.m41_calendar import (
     CalendarGateError,
     authorized_launch_months,
     calendar_support,
@@ -13,8 +13,8 @@ from credit_risk.m41_calendar import (
     reject_decision_month_before_read,
     reject_followup_or_cutoff,
 )
-from credit_risk.m41_engine import reject_before_reader
-from credit_risk.m41_seal import MockMonthReader
+from credit_risk.portfolio_decisioning.m41_engine import reject_before_reader
+from credit_risk.portfolio_decisioning.m41_seal import MockMonthReader
 
 
 def test_launch_durations_and_support_counts() -> None:

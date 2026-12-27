@@ -70,6 +70,22 @@ Checked synthetic command:
 
 Those tests use invented rows and temporary directories. Replay helpers that load the historical recipe handoff are outside this public check. Historical M2–M5 numbers in the reports require the separately obtained annual samples and the historical recorded code. They cannot be regenerated from this public tree alone.
 
+## Code organization
+
+`src/credit_risk/` keeps the public CLI at the package root. The remaining modules sit one directory deeper, with the original milestone prefixes unchanged.
+
+| Directory | Role | Examples |
+|---|---|---|
+| `core/` | Shared access, parsing, isolation and synthetic fixtures | `credit_risk.core.months`, `credit_risk.core.synthetic` |
+| `feasibility/` | M0 inventory, extracts and eligibility audits | `credit_risk.feasibility.m02_preflight` |
+| `analytical_dataset/` | M1 features, outcomes, calendars and reconciliation | `credit_risk.analytical_dataset.m1_flag_decode`, `credit_risk.analytical_dataset.m14_dates` |
+| `predictive_benchmark/` | M2 recipes, calibration and corrected benchmark | `credit_risk.predictive_benchmark.m26` |
+| `temporal_robustness/` | M3 development replay and delayed assessment | `credit_risk.temporal_robustness.m34` |
+| `portfolio_decisioning/` | M4 selection, membership and portfolio assessment | `credit_risk.portfolio_decisioning.m41_select` |
+| `held_out_evaluation/` | M5 held-out replay, sealing and reserved evaluation | `credit_risk.held_out_evaluation.m53_run`, `credit_risk.held_out_evaluation.m54_run` |
+
+Prefixes such as `m1_`, `m26` and `m54_` still mark the study stage. `credit-risk` and `python -m credit_risk` remain the public commands. Historical reports record the earlier flat layout and the code identity of those runs. This checkout uses the grouped source tree.
+
 ## Workflow
 
 Eligibility and the 24-month event are fixed first. Each January, mature resolved loans supply 60 training months and 12 calibration months. Three systems start from one launch model: freeze, recalibrate the original margin, or retrain and recalibrate on the same calibration loans. Predictions and selections are sealed before reserved outcomes are assessed. Reporting uses common resolved support, paired bounds for unresolved labels, and hypothetical portfolio value under declared payoffs.

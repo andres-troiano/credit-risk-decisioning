@@ -7,24 +7,24 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.inventory import sha256_file
-from credit_risk.m02_contract import (
+from credit_risk.core.inventory import sha256_file
+from credit_risk.feasibility.m02_contract import (
     PINNED_INDEX_VERSION,
     PINNED_RUN_ID,
     POPULATION_EVIDENCE_FIELDS,
     FOLLOWUP_EVIDENCE_FIELDS,
 )
-from credit_risk.m02_io import (
+from credit_risk.feasibility.m02_io import (
     M02IOError,
     pin_accepted_run,
     recheck_pointer,
     write_csv_gz,
     write_json,
 )
-from credit_risk.m02_preflight import run_preflight
-from credit_risk.m03_audit import assemble_loan_rows, summarize_audit
-from credit_risk.m03_run import run_m03_preflight
-from credit_risk.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
+from credit_risk.feasibility.m02_preflight import run_preflight
+from credit_risk.feasibility.m03_audit import assemble_loan_rows, summarize_audit
+from credit_risk.feasibility.m03_run import run_m03_preflight
+from credit_risk.core.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
 
 HISTORICAL = PINNED_RUN_ID
 ALT_RUN = "20261224T180000Z_full"
@@ -388,7 +388,7 @@ def test_reserved_years_fail(tmp_path: Path) -> None:
     manifest_path.write_text(json.dumps(manifest))
     pointer_path = tmp_path / "data/interim/m0/CURRENT.json"
     pointer = json.loads(pointer_path.read_text())
-    from credit_risk.inventory import sha256_file as hash_file
+    from credit_risk.core.inventory import sha256_file as hash_file
 
     pointer["files"]["run_manifest.json"] = hash_file(manifest_path)
     pointer_path.write_text(json.dumps(pointer))

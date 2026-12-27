@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from credit_risk.m13_calendar import authorized_update_schedule, is_mature_at, structural_update_schedule
-from credit_risk.m13_contract import DEVELOPMENT_LAUNCHES
-from credit_risk.m36_calendar import (
+from credit_risk.analytical_dataset.m13_calendar import authorized_update_schedule, is_mature_at, structural_update_schedule
+from credit_risk.analytical_dataset.m13_contract import DEVELOPMENT_LAUNCHES
+from credit_risk.temporal_robustness.m36_calendar import (
     delayed_calendar,
     delayed_update_schedule,
     is_delayed_mature_at,
     launch_period_months,
     primary_visible_but_delayed_forbidden,
 )
-from credit_risk.m36_contract import DECLARED_LAUNCHES, PRIMARY_ALIASES
+from credit_risk.temporal_robustness.m36_contract import DECLARED_LAUNCHES, PRIMARY_ALIASES
 
 
 def test_delayed_windows_equal_canonical_m13_for_prior_year() -> None:

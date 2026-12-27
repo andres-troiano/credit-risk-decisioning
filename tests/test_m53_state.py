@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from credit_risk.m13_access import KeyRow
-from credit_risk.m32_fit import StatisticalFitError
-from credit_risk.m53_fit import lineage_for
-from credit_risk.m53_state import apply_update, initial_state, score_arms
+from credit_risk.analytical_dataset.m13_access import KeyRow
+from credit_risk.temporal_robustness.m32_fit import StatisticalFitError
+from credit_risk.held_out_evaluation.m53_fit import lineage_for
+from credit_risk.held_out_evaluation.m53_state import apply_update, initial_state, score_arms
 
 
 def _rows(n: int, *, events_every: int = 5) -> tuple[list[KeyRow], list[dict[str, str]], list[int]]:

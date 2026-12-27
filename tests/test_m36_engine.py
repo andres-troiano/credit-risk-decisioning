@@ -10,11 +10,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.m13_access import TemporalReader, TemporalTables
-from credit_risk.m32_engine import ReplayEngine
-from credit_risk.m36_access import DelayedAccess, DelayedCalibrationRequest, DelayedTrainingRequest
-from credit_risk.m36_engine import DelayEngineStop, DelayedReplayEngine
-from credit_risk.m36_state import delayed_recipe_key
+from credit_risk.analytical_dataset.m13_access import TemporalReader, TemporalTables
+from credit_risk.temporal_robustness.m32_engine import ReplayEngine
+from credit_risk.temporal_robustness.m36_access import DelayedAccess, DelayedCalibrationRequest, DelayedTrainingRequest
+from credit_risk.temporal_robustness.m36_engine import DelayEngineStop, DelayedReplayEngine
+from credit_risk.temporal_robustness.m36_state import delayed_recipe_key
 from m32_fixtures import RUN, estimator_tables
 
 

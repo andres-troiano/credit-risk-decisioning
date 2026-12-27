@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m51_access import FakeReader, index_from_tables
-from credit_risk.m51_calendar import scoring_role
-from credit_risk.m51_contract import GuardError
-from credit_risk.m51_guard import (
+from credit_risk.held_out_evaluation.m51_access import FakeReader, index_from_tables
+from credit_risk.held_out_evaluation.m51_calendar import scoring_role
+from credit_risk.held_out_evaluation.m51_contract import GuardError
+from credit_risk.held_out_evaluation.m51_guard import (
     Ledger,
     M51Dispatch,
     M51Guard,

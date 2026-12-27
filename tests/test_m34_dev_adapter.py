@@ -10,23 +10,23 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from credit_risk.inventory import sha256_file
-from credit_risk.m02_io import write_csv_gz, write_json
-from credit_risk.m13_access import TemporalTables
-from credit_risk.m13_contract import CANDIDATE_TABLE_FIELDS, FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS
-from credit_risk.m21_identity import DataLineage, expected_historical_lineage
-from credit_risk.m31_access import M31Access
-from credit_risk.m31_seal import verify_and_release
-from credit_risk.m32_recipes import bind_recipe_to_lineage, source_recipe
-from credit_risk.m34 import main as synthetic_main
-from credit_risk.m34_access import AccessError, RecheckingReader, open_pinned_session
-from credit_risk.m34_dev import main as adapter_main
-from credit_risk.m34_dev import prepare_development, stage_development
-from credit_risk.m34_runner import RunnerError, RunnerStop, prepare_replay, stage_replay
-from credit_risk.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
+from credit_risk.core.inventory import sha256_file
+from credit_risk.feasibility.m02_io import write_csv_gz, write_json
+from credit_risk.analytical_dataset.m13_access import TemporalTables
+from credit_risk.analytical_dataset.m13_contract import CANDIDATE_TABLE_FIELDS, FEATURE_TABLE_FIELDS, OUTCOME_TABLE_FIELDS
+from credit_risk.predictive_benchmark.m21_identity import DataLineage, expected_historical_lineage
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.temporal_robustness.m31_seal import verify_and_release
+from credit_risk.temporal_robustness.m32_recipes import bind_recipe_to_lineage, source_recipe
+from credit_risk.temporal_robustness.m34 import main as synthetic_main
+from credit_risk.temporal_robustness.m34_access import AccessError, RecheckingReader, open_pinned_session
+from credit_risk.temporal_robustness.m34_dev import main as adapter_main
+from credit_risk.temporal_robustness.m34_dev import prepare_development, stage_development
+from credit_risk.temporal_robustness.m34_runner import RunnerError, RunnerStop, prepare_replay, stage_replay
+from credit_risk.core.schema import ENTRY_INDEX_FIELDS, FOLLOWUP_VIEW_FIELDS, POPULATION_VIEW_FIELDS
 from m34_fixtures import full_calendar_tables, invented_digest, recipe_pins
-from credit_risk.m31_identity import handoff_digest
-from credit_risk.m32_recipes import synthetic_handoff_payload
+from credit_risk.temporal_robustness.m31_identity import handoff_digest
+from credit_risk.temporal_robustness.m32_recipes import synthetic_handoff_payload
 
 ADAPTER_RUN = "20261225T010101Z_full"
 INDEX = "m0.1-entry-v2"
@@ -301,8 +301,8 @@ def test_adapter_prepare_uses_pinned_reader_and_does_not_fit(
         calls["fit"] += 1
         raise AssertionError("prepare must not fit")
 
-    monkeypatch.setattr("credit_risk.m32_fit.fit_authorized_base", _blocked)
-    monkeypatch.setattr("credit_risk.m32_engine.fit_authorized_base", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_fit.fit_authorized_base", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m32_engine.fit_authorized_base", _blocked)
     payload = prepare_development(**_prepare_kwargs(tmp_path, pins, tmp_path / "retained" / "m3_config.json"))
     session = open_pinned_session(
         tmp_path,
@@ -378,8 +378,8 @@ def test_adapter_stage_cannot_assess_and_failed_stage_cannot_publish(
         calls["assess"] += 1
         raise AssertionError("staging must not assess")
 
-    monkeypatch.setattr("credit_risk.m13_access.TemporalReader.later_assessment", _blocked)
-    monkeypatch.setattr("credit_risk.m34_access.RecheckingReader.later_assessment", _blocked)
+    monkeypatch.setattr("credit_risk.analytical_dataset.m13_access.TemporalReader.later_assessment", _blocked)
+    monkeypatch.setattr("credit_risk.temporal_robustness.m34_access.RecheckingReader.later_assessment", _blocked)
     with pytest.raises(RunnerStop, match="injected staging interruption"):
         stage_development(
             root=tmp_path,
@@ -395,7 +395,7 @@ def test_adapter_stage_cannot_assess_and_failed_stage_cannot_publish(
     assert not (tmp_path / "interrupted" / "replay_seal.json").exists()
     with pytest.raises(SystemExit):
         adapter_main(["--root", str(tmp_path), "--source", "live", "--authorize-development", "assess"])
-    assert not hasattr(__import__("credit_risk.m34_dev", fromlist=["verify_and_assess"]), "verify_and_assess")
+    assert not hasattr(__import__("credit_risk.temporal_robustness.m34_dev", fromlist=["verify_and_assess"]), "verify_and_assess")
 
 
 @pytest.fixture(scope="module")

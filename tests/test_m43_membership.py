@@ -10,18 +10,18 @@ from pathlib import Path
 
 import pytest
 
-from credit_risk.m31_access import M31Access
-from credit_risk.m31_seal import consume_verified_partition, verify_and_release
-from credit_risk.m34_access import open_pinned_session
-from credit_risk.m41_contract import CandidateRecord, parse_upb
-from credit_risk.m41_select import select_pool
-from credit_risk.m42_profile import parse_verified_prediction
-from credit_risk.m43_adapter import MembershipError, stage_verified_membership
-from credit_risk.m43_contract import frozen_policy
-from credit_risk.m43_entry import main as entry_main
-from credit_risk.m43_membership import parse_flag, stage_month_membership
-from credit_risk.m43_seal import SealError, iter_membership_bytes, verify_membership_seal
-from credit_risk.m43_upb import ExposureError, recover_month_exposure, require_source_balance
+from credit_risk.temporal_robustness.m31_access import M31Access
+from credit_risk.temporal_robustness.m31_seal import consume_verified_partition, verify_and_release
+from credit_risk.temporal_robustness.m34_access import open_pinned_session
+from credit_risk.portfolio_decisioning.m41_contract import CandidateRecord, parse_upb
+from credit_risk.portfolio_decisioning.m41_select import select_pool
+from credit_risk.portfolio_decisioning.m42_profile import parse_verified_prediction
+from credit_risk.portfolio_decisioning.m43_adapter import MembershipError, stage_verified_membership
+from credit_risk.portfolio_decisioning.m43_contract import frozen_policy
+from credit_risk.portfolio_decisioning.m43_entry import main as entry_main
+from credit_risk.portfolio_decisioning.m43_membership import parse_flag, stage_month_membership
+from credit_risk.portfolio_decisioning.m43_seal import SealError, iter_membership_bytes, verify_membership_seal
+from credit_risk.portfolio_decisioning.m43_upb import ExposureError, recover_month_exposure, require_source_balance
 from m42_m34_fixtures import write_m34b_fixture
 from test_m42_adapter import _reseal_after_partition_edit
 

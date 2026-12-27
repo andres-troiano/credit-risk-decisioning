@@ -7,8 +7,8 @@ import math
 import numpy as np
 import pytest
 
-from credit_risk.m21_predictions import MappedPrediction, PredictionError
-from credit_risk.m24_calibration import (
+from credit_risk.predictive_benchmark.m21_predictions import MappedPrediction, PredictionError
+from credit_risk.predictive_benchmark.m24_calibration import (
     FAILURE_COMPLETE_SEPARATION,
     FAILURE_CONSTANT_SCORE,
     FAILURE_NONCONVERGENCE,
@@ -26,13 +26,13 @@ from credit_risk.m24_calibration import (
     require_m24_probability,
     sigmoid,
 )
-from credit_risk.m24_calibration_fit import (
+from credit_risk.predictive_benchmark.m24_calibration_fit import (
     classify_separation,
     fit_intercept_only,
     fit_primary_logistic,
     independent_intercept_only_offset,
 )
-from credit_risk.m24_calibration_run import ranking_report
+from credit_risk.predictive_benchmark.m24_calibration_run import ranking_report
 
 
 def _sigmoid_array(linear: np.ndarray) -> np.ndarray:
@@ -114,13 +114,13 @@ def test_safeguard_rejects_unsafeguarded_endpoints_and_m21_still_accepts_unit_in
         require_m24_probability(1.0)
     with pytest.raises(CalibrationRequestError, match="not finite"):
         apply_raw_mapping(math.inf)
-    from credit_risk.m21_identity import (
+    from credit_risk.predictive_benchmark.m21_identity import (
         CandidateIdentity,
         DataLineage,
         VersionedSettings,
         make_artifact_ref,
     )
-    from credit_risk.m21_predictions import PredictionKey
+    from credit_risk.predictive_benchmark.m21_predictions import PredictionKey
 
     lineage = DataLineage(run_id="20261224T180000Z_full")
     candidate = CandidateIdentity(

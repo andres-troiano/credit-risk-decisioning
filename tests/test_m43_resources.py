@@ -6,9 +6,9 @@ import resource
 import sys
 from pathlib import Path
 
-from credit_risk.m34_runner import directory_bytes, peak_rss_bytes
-from credit_risk.m43_contract import MEMBERSHIP_FIELDS, RESOURCE_LIMITS
-from credit_risk.m43_seal import membership_bytes
+from credit_risk.temporal_robustness.m34_runner import directory_bytes, peak_rss_bytes
+from credit_risk.portfolio_decisioning.m43_contract import MEMBERSHIP_FIELDS, RESOURCE_LIMITS
+from credit_risk.portfolio_decisioning.m43_seal import membership_bytes
 
 
 def _peak_rss() -> int:

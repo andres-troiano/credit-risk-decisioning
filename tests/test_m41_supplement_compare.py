@@ -10,8 +10,8 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-from credit_risk.m41_contract import build_policy_config, illustrative_schedule
-from credit_risk.m41_select import (
+from credit_risk.portfolio_decisioning.m41_contract import build_policy_config, illustrative_schedule
+from credit_risk.portfolio_decisioning.m41_select import (
     absolute_selects,
     near_band_flag,
     quota_size,
