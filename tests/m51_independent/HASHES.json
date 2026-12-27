@@ -1,0 +1,11 @@
+{
+  "algorithm": "SHA-256",
+  "files": {
+    "FREEZE.json": "fb38e378d0d35f99b4b59f13235cd08429c5bcdccd6138359fd206052f9d12cd",
+    "FREEZE.md": "1823f98e1bcc0a775a4d5f4cbda1b3db1bf6855a5b85544cf0d66634616aebd1",
+    "fixtures.py": "80aecd99fa2282ddf1a649e578ccff5797fb7be917db55971c25dc68fddc97ce",
+    "oracle.py": "0c638e76195da4b463ca3d32b2ee8aed50f7f4f74d851eede32aa62d5dbd1c90",
+    "reconstruct.py": "f6041195a7dd05810cce16d6bfa31b92124d56e7cc44985dbe59ea442ae5c273"
+  },
+  "production_code_consulted": false
+}
