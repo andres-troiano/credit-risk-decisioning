@@ -77,6 +77,8 @@ def test_seal_records_skips_h6_and_a1_flags_without_outcomes() -> None:
         keys=keys,
         scores=scores,
         exposure=exposure,
+        state_digest="synthetic-state",
+        update_year=2023,
     )
     assert partition["outcomes_included"] is False
     assert partition["a1_periods"] == a1_period_flags("2023-11")

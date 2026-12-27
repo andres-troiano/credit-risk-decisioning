@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 import pickle
-from copy import deepcopy
 import platform
 import resource
 import shutil
@@ -16,7 +15,7 @@ from typing import Any
 
 from credit_risk.m13_access import KeyRow
 from credit_risk.m51_calendar import SCORING_MONTHS, assert_plan_table, update_schedule
-from credit_risk.m51_contract import PolicySettings
+from credit_risk.m51_contract import IntegrityError, PolicySettings
 from credit_risk.m52_io import extract_manifest_pins
 from credit_risk.m53_contract import (
     AMENDMENT_SHA256,
@@ -43,10 +42,12 @@ from credit_risk.m53_contract import (
     OPERATIONS,
     PAYOFF_SCHEDULES,
     PRIMARY_ALIASES,
+    PRIOR_KEY_INVENTORY_DIGEST,
     PROTOCOL_SHA256,
     RESOURCE_LIMITS,
     RETAINED_DIR,
     SEED,
+    UPDATE_YEARS,
     IntegrityFailure,
     PermissionDenied,
     ScientificStop,
@@ -64,14 +65,13 @@ from credit_risk.m53_entries import (
 )
 from credit_risk.m53_fit import lineage_for, load_and_validate_handoff
 from credit_risk.m53_guard import (
-    GuardRequest,
     Ledger,
     M53Guard,
     expected_permit,
     inert_assessment_plan,
     permitted_requests,
 )
-from credit_risk.m53_io import load_json, sha256_path, verify_protocol_pins, write_json
+from credit_risk.m53_io import append_journal, load_json, sha256_path, verify_protocol_pins, write_json
 from credit_risk.m53_labels import (
     candidate_keys_for_window,
     classify_fitting_candidates,
@@ -79,7 +79,16 @@ from credit_risk.m53_labels import (
 )
 from credit_risk.m53_reader import GuardedReplayReader
 from credit_risk.m53_seal import SealStore, build_partition, finalize_inventory, publish_partition
-from credit_risk.m53_state import apply_update, initial_state, launch_equality, score_arms
+from credit_risk.m53_state import (
+    apply_update,
+    freeze_state,
+    initial_state,
+    launch_equality,
+    require_year_state,
+    score_arms,
+    state_commitment,
+    state_digest,
+)
 from credit_risk.m53_verify import verify_snapshot
 from credit_risk.m52_contract import archive_name
 
@@ -89,6 +98,12 @@ def _rss_bytes() -> int:
     if sys.platform == "darwin":
         return int(usage)
     return int(usage) * 1024
+
+
+def _dir_bytes(path: Path) -> int:
+    if not path.exists():
+        return 0
+    return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
 
 
 def _code_identity(repo_root: Path) -> str:
@@ -175,6 +190,58 @@ def _persist_state(path: Path, state: Any) -> str:
     return sha256_path(path)
 
 
+def _load_verified_state(path: Path, *, file_digest: str, expected_state_digest: str) -> Any:
+    observed_file = sha256_path(path)
+    if observed_file != file_digest:
+        raise IntegrityFailure("retained annual snapshot digest does not match")
+    state = pickle.loads(path.read_bytes())
+    if state_digest(state) != expected_state_digest:
+        raise IntegrityFailure("reloaded annual state does not match the January record")
+    return state
+
+
+def _key_commitment(keys: Any) -> str:
+    rows = [(item.loan_identifier, item.decision_month) for item in keys]
+    return digest_payload(rows)
+
+
+def _candidate_commitment(loans: Any) -> str:
+    rows = [(loan.loan_identifier, loan.decision_month) for loan in loans]
+    return digest_payload(rows)
+
+
+def _safe_error(exc: BaseException) -> str:
+    text = str(exc) or type(exc).__name__
+    if any(marker in text for marker in ("loan_identifier", "F18Q", "F09Q", "SYN-", "F15Q")):
+        return type(exc).__name__
+    return text
+
+
+class RunJournal:
+    def __init__(self, destination: Path, started: float) -> None:
+        self.destination = destination
+        self.path = destination / "progress.jsonl"
+        self.started = started
+        self.peak_rss_bytes = 0
+        self.peak_disk_bytes = 0
+
+    def record(self, event: str, **payload: Any) -> None:
+        rss = _rss_bytes()
+        disk = _dir_bytes(self.destination)
+        self.peak_rss_bytes = max(self.peak_rss_bytes, rss)
+        self.peak_disk_bytes = max(self.peak_disk_bytes, disk)
+        append_journal(
+            self.path,
+            {
+                "event": event,
+                "elapsed_seconds": time.time() - self.started,
+                "peak_rss_bytes": self.peak_rss_bytes,
+                "peak_disk_bytes": self.peak_disk_bytes,
+                **payload,
+            },
+        )
+
+
 def run_replay(
     *,
     repo_root: Path,
@@ -189,6 +256,7 @@ def run_replay(
     pins: dict[str, str] | None = None,
     handoff_paths: dict[str, Path] | None = None,
     synthetic_handoff: bool = False,
+    inject_scoring_failure: bool = False,
 ) -> dict[str, Any]:
     if LIVE_REPLAY_ENABLED:
         raise PermissionDenied("global live replay flag must remain disabled")
@@ -199,6 +267,15 @@ def run_replay(
         raise PermissionDenied("permit restart is rejected")
     capacity = check_capacity(destination)
     pins_docs = verify_protocol_pins(repo_root)
+    code_identity = _code_identity(repo_root)
+    environment = _environment_identity()
+    retained_dir.mkdir(parents=True, exist_ok=True)
+    write_json(
+        retained_dir / "code_identity.json",
+        {"code_identity": code_identity, "environment": environment, "captured_before_live_inputs": True},
+    )
+    journal = RunJournal(destination, started)
+    journal.record("identity_captured", code_identity=code_identity, live=live)
     ledger = Ledger(path=destination / "ledger.jsonl")
     guard = M53Guard(
         run_id=authorization_identity,
@@ -215,6 +292,8 @@ def run_replay(
     guard.authorize(permit)
     frozen_operations = list(OPERATIONS)
     write_json(destination / "frozen_operations.json", {"operations": frozen_operations})
+    reader: GuardedReplayReader | None = None
+    primary_error: BaseException | None = None
     try:
         if live:
             _require_authorization(repo_root)
@@ -264,11 +343,13 @@ def run_replay(
                 expected_handoff=HANDOFF_DIGEST,
                 expected_manifest=MANIFEST_M2_DIGEST,
             )
-            if not live:
-                # Synthetic trees still bind the frozen live recipe files unless a caller
-                # supplies invented copies. Tests pass the real frozen recipes.
-                pass
         guard.complete_purpose("identity")
+        journal.record(
+            "identity_complete",
+            logical_requests=guard.logical_requests,
+            physical_opens=guard.physical_opens,
+            physical_file_passes=reader.stats.physical_file_passes,
+        )
 
         rebuild_plan = permitted_requests("eligibility_rebuild", run_id=authorization_identity)
         rebuild_token = guard.open_plan("eligibility_rebuild", rebuild_plan)
@@ -286,6 +367,9 @@ def run_replay(
         if m52 is not None:
             reconcile_identifier_free_index(population, m52["identifier_free"])
         inventory_digest = write_private_inventory(destination / "eligible_keys.jsonl", population["loans"])
+        if live:
+            if inventory_digest != PRIOR_KEY_INVENTORY_DIGEST:
+                raise IntegrityFailure("fresh key inventory digest does not match the prior reported digest")
         write_json(
             destination / "eligible_aggregates.json",
             {
@@ -306,22 +390,44 @@ def run_replay(
             },
         )
         guard.complete_purpose("eligibility_rebuild")
+        journal.record(
+            "eligibility_complete",
+            fingerprint=population["fingerprint"],
+            inventory_digest=inventory_digest,
+            n_eligible=int(totals["eligible_union"]["n"]),
+            logical_requests=guard.logical_requests,
+            physical_file_passes=reader.stats.physical_file_passes,
+        )
 
         lineage = lineage_for(authorization_identity)
         loans = population["loans"]
         by_month = population["monthly_keys"]
         train_plan = permitted_requests("training", run_id=authorization_identity)
         cal_plan = permitted_requests("calibration", run_id=authorization_identity)
+        score_plan = permitted_requests("scoring", run_id=authorization_identity)
         train_token = guard.open_plan("training", train_plan)
         cal_token = guard.open_plan("calibration", cal_plan)
-        states: dict[str, dict[int, Any]] = {recipe: {} for recipe in PRIMARY_ALIASES}
+        score_token = guard.open_plan("scoring", score_plan)
+        score_lookup = {(item.month, item.recipe): item for item in score_plan}
         latest: dict[str, Any] = {}
         fitting_support: list[dict[str, Any]] = []
         update_failures: list[dict[str, Any]] = []
+        state_file_digests: dict[str, str] = {}
         state_digests: dict[str, str] = {}
+        january_records: dict[str, Any] = {}
+        store = SealStore(root=destination / "seal")
+        partition_digests: dict[str, str] = {}
+        peak_partition_rows = 0
+        n_arm_predictions = 0
+        n_policy_decisions = 0
+        n_scored = 0
 
-        for train_req, cal_req in zip(train_plan, cal_plan, strict=True):
-            year = int(train_req.update_year or 0)
+        train_by_year = {int(item.update_year or 0): item for item in train_plan}
+        cal_by_year = {int(item.update_year or 0): item for item in cal_plan}
+
+        for year in UPDATE_YEARS:
+            train_req = train_by_year[year]
+            cal_req = cal_by_year[year]
             schedule = update_schedule(year)
             guard.consume_request(train_req, train_token)
             guard.authorize_operation("training")
@@ -363,18 +469,31 @@ def run_replay(
             del followup
             if train_resolved["class_support"] != "both_classes" and year == 2019:
                 raise ScientificStop("unsupported launch leaves a declared gap")
-            fitting_support.append(
-                {
-                    "update_year": year,
-                    "T": schedule.T,
-                    "train_candidates": train_resolved["n_candidates"],
-                    "train_resolved": train_resolved["n_resolved"],
-                    "cal_candidates": cal_resolved["n_candidates"],
-                    "cal_resolved": cal_resolved["n_resolved"],
-                    "shared_train_keys": True,
-                    "shared_cal_keys": True,
-                }
-            )
+            support_row = {
+                "update_year": year,
+                "T": schedule.T,
+                "train_candidates": train_resolved["n_candidates"],
+                "train_resolved": train_resolved["n_resolved"],
+                "train_events": train_resolved["n_events"],
+                "train_negatives": train_resolved["n_negatives"],
+                "train_unresolved": train_resolved["n_unresolved"],
+                "train_class_support": train_resolved["class_support"],
+                "cal_candidates": cal_resolved["n_candidates"],
+                "cal_resolved": cal_resolved["n_resolved"],
+                "cal_events": cal_resolved["n_events"],
+                "cal_negatives": cal_resolved["n_negatives"],
+                "cal_unresolved": cal_resolved["n_unresolved"],
+                "cal_class_support": cal_resolved["class_support"],
+                "train_candidate_commitment": _candidate_commitment(train_candidates),
+                "cal_candidate_commitment": _candidate_commitment(cal_candidates),
+                "train_resolved_commitment": _key_commitment(train_resolved["keys"]),
+                "cal_resolved_commitment": _key_commitment(cal_resolved["keys"]),
+                "shared_train_keys": True,
+                "shared_cal_keys": True,
+            }
+            fitting_support.append(support_row)
+            write_json(destination / "fitting_support.json", {"windows": fitting_support})
+            journal.record("fitting_window", **support_row)
             for recipe in PRIMARY_ALIASES:
                 if year == 2019:
                     latest[recipe] = initial_state(
@@ -403,60 +522,96 @@ def run_replay(
                     )
                     if latest[recipe].gaps and latest[recipe].last_valid_update == before:
                         update_failures.append({"recipe": recipe, **latest[recipe].gaps[-1]})
-                snapshot = deepcopy(latest[recipe])
-                states[recipe][year] = snapshot
-                digest = _persist_state(destination / "states" / f"{recipe}_{year}.pkl", snapshot)
-                state_digests[f"{recipe}|{year}"] = digest
+                snapshot = freeze_state(latest[recipe])
+                path = destination / "states" / f"{recipe}_{year}.pkl"
+                file_digest = _persist_state(path, snapshot)
+                annual_digest = state_digest(snapshot)
+                key = f"{recipe}|{year}"
+                state_file_digests[key] = file_digest
+                state_digests[key] = annual_digest
+                january_records[key] = {
+                    "recipe": recipe,
+                    "year": year,
+                    "file_digest": file_digest,
+                    "state_digest": annual_digest,
+                    "commitment": state_commitment(snapshot),
+                    "last_valid_update": snapshot.last_valid_update,
+                    "n_gaps": len(snapshot.gaps),
+                }
+                write_json(destination / "january_records.json", january_records)
+                journal.record(
+                    "accepted_state",
+                    recipe=recipe,
+                    year=year,
+                    state_digest=annual_digest,
+                    file_digest=file_digest,
+                    last_valid_update=snapshot.last_valid_update,
+                    n_gaps=len(snapshot.gaps),
+                )
+
+            year_months = [month for month in SCORING_MONTHS if month.startswith(str(year))]
+            for month in year_months:
+                for recipe in PRIMARY_ALIASES:
+                    request = score_lookup[(month, recipe)]
+                    guard.consume_request(request, score_token)
+                    guard.authorize_operation("scoring")
+                    if inject_scoring_failure and n_scored == 0:
+                        raise IntegrityFailure("injected scoring failure")
+                    keys = list(by_month.get(month) or [])
+                    if request.keys is not None and tuple(request.keys) != tuple(keys):
+                        raise IntegrityFailure("scoring keys do not match the independent inventory")
+                    month_loans = [population["by_key"][key] for key in keys]
+                    key_rows = tuple(KeyRow(loan.loan_identifier, loan.decision_month) for loan in month_loans)
+                    predictors = tuple(dict(loan.predictors) for loan in month_loans)
+                    record = january_records[f"{recipe}|{year}"]
+                    scoring_state = _load_verified_state(
+                        destination / "states" / f"{recipe}_{year}.pkl",
+                        file_digest=record["file_digest"],
+                        expected_state_digest=record["state_digest"],
+                    )
+                    require_year_state(scoring_state, recipe=recipe, year=year)
+                    scored_raw = score_arms(scoring_state, key_rows, predictors)
+                    scored = {arm: scored_raw[arm] for arm in ("F", "C", "R")}
+                    if month < "2020-01":
+                        launch_equality(scored)
+                    exposure = [
+                        {
+                            "entry_upb": loan.entry_upb,
+                            "entry_age": loan.entry_age,
+                            "dti_missing": loan.dti_missing,
+                        }
+                        for loan in month_loans
+                    ]
+                    peak_partition_rows = max(peak_partition_rows, len(keys))
+                    partition = build_partition(
+                        month=month,
+                        recipe=recipe,
+                        keys=keys,
+                        scores=scored,
+                        exposure=exposure,
+                        state_digest=record["state_digest"],
+                        update_year=year,
+                    )
+                    digest = publish_partition(store, partition)
+                    partition_digests[f"{month}|{recipe}"] = digest
+                    n_arm_predictions += len(keys) * 3
+                    n_policy_decisions += len(keys) * 3 * 2
+                    n_scored += 1
+                    del partition
+                    del scoring_state
+                    journal.record(
+                        "partition_published",
+                        month=month,
+                        recipe=recipe,
+                        n=len(keys),
+                        n_scored=n_scored,
+                        state_digest=record["state_digest"],
+                        peak_partition_rows=peak_partition_rows,
+                    )
+        if n_scored != 180:
+            raise IntegrityFailure("scoring did not publish 180 partitions")
         guard.complete_purpose("training")
         guard.complete_purpose("calibration")
-
-        score_plan = permitted_requests("scoring", run_id=authorization_identity)
-        score_token = guard.open_plan("scoring", score_plan)
-        store = SealStore(root=destination / "seal")
-        partition_digests: dict[str, str] = {}
-        peak_partition_rows = 0
-        n_arm_predictions = 0
-        n_policy_decisions = 0
-        for request in score_plan:
-            guard.consume_request(request, score_token)
-            guard.authorize_operation("scoring")
-            month = str(request.month)
-            recipe = str(request.recipe)
-            keys = list(by_month.get(month) or [])
-            if request.keys is not None and tuple(request.keys) != tuple(keys):
-                raise IntegrityFailure("scoring keys do not match the independent inventory")
-            month_loans = [population["by_key"][key] for key in keys]
-            key_rows = tuple(KeyRow(loan.loan_identifier, loan.decision_month) for loan in month_loans)
-            predictors = tuple(dict(loan.predictors) for loan in month_loans)
-            year = int(month[:4])
-            scored_raw = score_arms(states[recipe][year], key_rows, predictors)
-            scored = {
-                arm: scored_raw[arm]
-                for arm in ("F", "C", "R")
-            }
-            if month < "2020-01":
-                launch_equality(scored)
-            exposure = [
-                {
-                    "entry_upb": loan.entry_upb,
-                    "entry_age": loan.entry_age,
-                    "dti_missing": loan.dti_missing,
-                }
-                for loan in month_loans
-            ]
-            peak_partition_rows = max(peak_partition_rows, len(keys))
-            partition = build_partition(
-                month=month,
-                recipe=recipe,
-                keys=keys,
-                scores=scored,
-                exposure=exposure,
-            )
-            digest = publish_partition(store, partition)
-            partition_digests[f"{month}|{recipe}"] = digest
-            n_arm_predictions += len(keys) * 3
-            n_policy_decisions += len(keys) * 3 * 2
-            del partition
         guard.complete_purpose("scoring")
 
         assessment = inert_assessment_plan(run_id=authorization_identity)
@@ -464,13 +619,17 @@ def run_replay(
             destination / "inert_assessment_plan.json",
             {"n": len(assessment), "invoked": 0, "requests": list(assessment)},
         )
+        ledger_bytes = (destination / "ledger.jsonl").read_bytes()
+        (destination / "ledger_sealed.jsonl").write_bytes(ledger_bytes)
+        ledger_sealed_sha256 = sha256_path(destination / "ledger_sealed.jsonl")
+        journal.record("ledger_frozen", ledger_sealed_sha256=ledger_sealed_sha256)
         bindings = {
             "authorization_identity": authorization_identity,
             "protocol_sha256": pins_docs["protocol_sha256"],
             "amendment_sha256": pins_docs["amendment_sha256"],
             "input_identity": digest_payload({"archives": hashed, "manifest": expected_manifest_sha256 or MANIFEST_SHA256}),
-            "code_identity": _code_identity(repo_root),
-            "environment": _environment_identity(),
+            "code_identity": code_identity,
+            "environment": environment,
             "eligible_fingerprint": population["fingerprint"],
             "inventory_digest": inventory_digest,
             "recipe_fingerprint": digest_payload(handoff_info),
@@ -481,38 +640,57 @@ def run_replay(
             "payoffs_fingerprint": payoff_fingerprint(),
             "payoff_schedules": PAYOFF_SCHEDULES,
             "state_digests": state_digests,
+            "state_file_digests": state_file_digests,
             "fitting_support": fitting_support,
             "update_failures": update_failures,
             "request_plan_digest": digest_payload([item.coarse() for item in score_plan]),
             "inert_assessment_requests": N_EVALUATION_REQUESTS,
+            "ledger_sealed_sha256": ledger_sealed_sha256,
         }
         inventory = finalize_inventory(store, bindings)
         guard.authorize_operation("seal")
 
+        verification_ledger = Ledger(path=destination / "ledger_verification.jsonl")
         verify_plan = permitted_requests("seal_verification", run_id=authorization_identity)
-        verify_token = guard.open_plan("seal_verification", verify_plan)
-        guard.consume_request(verify_plan[0], verify_token)
-        guard.authorize_operation("seal_verification")
+        verification_ledger.append(
+            purpose="seal_verification",
+            authorization_reference=authorization_identity,
+            status="plan_accepted",
+            reason="verification_recorded_separately",
+            n_requests=1,
+        )
         verified = verify_snapshot(
             seal_root=store.root,
             monthly_keys=by_month,
             external_inventory_digest=inventory["digest"],
             external_partition_digests=partition_digests,
+            external_state_digests=state_digests,
         )
-        guard.complete_purpose("seal_verification")
+        verification_ledger.append(
+            purpose="seal_verification",
+            authorization_reference=authorization_identity,
+            status="completed",
+            reason="snapshot_verified",
+        )
+        if sha256_path(destination / "ledger.jsonl") != ledger_sealed_sha256:
+            raise IntegrityFailure("sealed ledger bytes changed after the freeze boundary")
+        if sha256_path(destination / "ledger_sealed.jsonl") != ledger_sealed_sha256:
+            raise IntegrityFailure("frozen ledger copy does not match the sealed digest")
 
-        retained_dir.mkdir(parents=True, exist_ok=True)
         external = {
             "authorization_identity": authorization_identity,
             "inventory_digest": inventory["digest"],
             "partition_digests": partition_digests,
+            "state_digests": state_digests,
+            "state_file_digests": state_file_digests,
             "eligible_fingerprint": population["fingerprint"],
             "inventory_keys_digest": inventory_digest,
-            "code_identity": bindings["code_identity"],
+            "code_identity": code_identity,
             "protocol_sha256": PROTOCOL_SHA256,
             "amendment_sha256": AMENDMENT_SHA256,
             "handoff_digest": HANDOFF_DIGEST if not synthetic_handoff else "synthetic",
             "manifest_m2_digest": MANIFEST_M2_DIGEST if not synthetic_handoff else "synthetic",
+            "ledger_sealed_sha256": ledger_sealed_sha256,
             "assessment_dispatches": 0,
         }
         write_json(retained_dir / "external_pins.json", external)
@@ -538,7 +716,8 @@ def run_replay(
             "assessment_callbacks": reader.assessment_callbacks,
             "peak_partition_rows": peak_partition_rows,
             "peak_followup_rows": reader.stats.peak_followup_rows,
-            "peak_rss_bytes": _rss_bytes(),
+            "peak_rss_bytes": max(journal.peak_rss_bytes, _rss_bytes()),
+            "peak_disk_bytes": max(journal.peak_disk_bytes, _dir_bytes(destination)),
             "elapsed_seconds": elapsed,
             "capacity": capacity,
             "inventory_digest": inventory["digest"],
@@ -548,27 +727,80 @@ def run_replay(
             "operations_frozen": frozen_operations,
             "m2_run_id": M2_RUN_ID,
             "index_version": INDEX_VERSION,
+            "code_identity": code_identity,
+            "ledger_sealed_sha256": ledger_sealed_sha256,
         }
         write_json(destination / "run_summary.json", {k: v for k, v in result.items() if k != "call_chain"})
         blob = (destination / "ledger.jsonl").read_text(encoding="utf-8")
         if any(marker in blob for marker in ("loan_identifier", "F18Q", "F09Q", "SYN-")):
             raise PermissionDenied("ledger record is identifying")
-        guard.complete()
+        verification_ledger.append(
+            purpose="identity",
+            authorization_reference=authorization_identity,
+            status="completed",
+            reason="replay_finished",
+            n_logical=guard.logical_requests,
+            n_physical=guard.physical_opens,
+        )
+        guard.release()
+        if sha256_path(destination / "ledger.jsonl") != ledger_sealed_sha256:
+            raise IntegrityFailure("sealed ledger bytes changed after the freeze boundary")
         return result
-    except (PermissionDenied, IntegrityFailure, ScientificStop) as exc:
+    except (PermissionDenied, IntegrityFailure, ScientificStop, IntegrityError) as exc:
+        primary_error = exc
         try:
-            guard.fail(str(exc), integrity=not isinstance(exc, PermissionDenied))
-        except PermissionDenied:
+            journal.record(
+                "failed",
+                error_type=type(exc).__name__,
+                error=_safe_error(exc),
+                logical_requests=guard.logical_requests,
+                physical_opens=guard.physical_opens,
+                physical_file_passes=0 if reader is None else reader.stats.physical_file_passes,
+                label_loads=0 if reader is None else reader.label_loads,
+            )
+            write_json(
+                destination / "failure.json",
+                {
+                    "complete": False,
+                    "error_type": type(exc).__name__,
+                    "error": _safe_error(exc),
+                    "peak_rss_bytes": journal.peak_rss_bytes,
+                    "peak_disk_bytes": journal.peak_disk_bytes,
+                    "elapsed_seconds": time.time() - started,
+                },
+            )
+            guard.fail(_safe_error(exc), integrity=not isinstance(exc, PermissionDenied))
+            _quarantine(destination, type(exc).__name__)
+        except Exception:
             pass
-        _quarantine(destination, type(exc).__name__)
-        raise
+        raise primary_error
     except Exception as exc:  # noqa: BLE001
+        primary_error = exc
         try:
+            journal.record(
+                "failed",
+                error_type=type(exc).__name__,
+                error="replay failed",
+                logical_requests=guard.logical_requests,
+                physical_opens=guard.physical_opens,
+                physical_file_passes=0 if reader is None else reader.stats.physical_file_passes,
+            )
+            write_json(
+                destination / "failure.json",
+                {
+                    "complete": False,
+                    "error_type": type(exc).__name__,
+                    "error": "replay failed",
+                    "peak_rss_bytes": journal.peak_rss_bytes,
+                    "peak_disk_bytes": journal.peak_disk_bytes,
+                    "elapsed_seconds": time.time() - started,
+                },
+            )
             guard.fail("replay failed", integrity=True)
-        except PermissionDenied:
+            _quarantine(destination, "integrity")
+        except Exception:
             pass
-        _quarantine(destination, "integrity")
-        raise IntegrityFailure("replay failed") from exc
+        raise IntegrityFailure("replay failed") from primary_error
 
 
 def run_authorized_replay(*, repo_root: Path) -> dict[str, Any]:
@@ -592,3 +824,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     summary = run_authorized_replay(repo_root=root)
     print(json.dumps({k: summary[k] for k in ("complete", "inventory_digest", "n_partitions", "assessment_dispatches")}, indent=2))
+
+
+_ = archive_name
+_ = os

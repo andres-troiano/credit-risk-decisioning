@@ -59,6 +59,10 @@ def verify_partition_payload(
     if payload.get("n") != len(keys):
         raise IntegrityFailure("partition count does not match keys")
     month = str(payload.get("month"))
+    if not payload.get("state_digest"):
+        raise IntegrityFailure("partition is missing the annual state digest")
+    if int(payload.get("update_year") or 0) != int(month[:4]):
+        raise IntegrityFailure("partition update year does not match the decision month")
     if payload.get("a1_periods") != a1_period_flags(month):
         raise IntegrityFailure("A1 period flags do not match the decision month")
     rows = list(payload.get("rows") or [])
@@ -151,6 +155,7 @@ def verify_snapshot(
     monthly_keys: Mapping[str, Sequence[str] | list[str]],
     external_inventory_digest: str,
     external_partition_digests: Mapping[str, str],
+    external_state_digests: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     inventory_path = seal_root / "inventory.json"
     inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
@@ -176,6 +181,11 @@ def verify_snapshot(
             raise IntegrityFailure("partition digest does not match the external pin")
         payload = json.loads(blob.decode("utf-8"))
         expected = monthly_keys[str(meta["month"])]
+        if external_state_digests is not None:
+            year = str(meta["month"])[:4]
+            expected_state = external_state_digests.get(f"{meta['recipe']}|{year}")
+            if payload.get("state_digest") != expected_state:
+                raise IntegrityFailure("partition state digest does not match the January record")
         checked = verify_partition_payload(payload, expected_keys=expected)
         n_rows += checked["n"]
         n_decisions += checked["n_decisions"]

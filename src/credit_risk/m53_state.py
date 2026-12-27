@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
 from credit_risk.m13_access import KeyRow
+from credit_risk.m21_estimator import fitted_raw_fit_ref
 from credit_risk.m21_identity import DataLineage
 from credit_risk.m32_fit import StatisticalFitError
 from credit_risk.m51_contract import IntegrityError, require_finite_margin, require_saved_probability
-from credit_risk.m53_contract import PRIMARY_ALIASES, ScientificStop
+from credit_risk.m53_contract import PRIMARY_ALIASES, IntegrityFailure, ScientificStop, digest_payload
 from credit_risk.m53_fit import apply_mapping, base_ref_of, fit_base, fit_mapping, score_base
 
 
@@ -42,6 +44,44 @@ class RecipeState:
     retrained: ArmState
     last_valid_update: int
     gaps: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _arm_commitment(arm: ArmState) -> dict[str, Any]:
+    fit_ref = fitted_raw_fit_ref(arm.fitted)
+    return {
+        "strategy": arm.strategy,
+        "intercept": arm.intercept,
+        "slope": arm.slope,
+        "mapping_ref": arm.mapping_ref,
+        "base_ref": arm.base_ref,
+        "preprocessing_ref": fit_ref.preprocessing.token,
+        "base_token": fit_ref.base.token,
+        "fit_update_year": fit_ref.update_year,
+        "effective_update": arm.effective_update,
+        "frozen": arm.frozen,
+        "mapping_variant": fit_ref.mapping_variant,
+        "calibration_scenario": fit_ref.calibration_scenario,
+    }
+
+
+def state_commitment(state: RecipeState) -> dict[str, Any]:
+    return {
+        "recipe": state.recipe,
+        "last_valid_update": state.last_valid_update,
+        "gaps": list(state.gaps),
+        "launch": _arm_commitment(state.launch_arm),
+        "F": _arm_commitment(state.frozen),
+        "C": _arm_commitment(state.recalibrated),
+        "R": _arm_commitment(state.retrained),
+    }
+
+
+def state_digest(state: RecipeState) -> str:
+    return digest_payload(state_commitment(state))
+
+
+def freeze_state(state: RecipeState) -> RecipeState:
+    return deepcopy(state)
 
 
 def _arm(strategy: str, fitted: Any, mapping: Mapping[str, Any], *, update_year: int, frozen: bool) -> ArmState:
@@ -111,6 +151,7 @@ def apply_update(
     mapping_fitter=None,
     base_fitter=None,
 ) -> RecipeState:
+    state = freeze_state(state)
     if update_year <= 2019:
         raise IntegrityError("launch year is not an update")
     if tuple((k.loan_identifier, k.decision_month) for k in cal_keys_c) != tuple(
@@ -191,3 +232,24 @@ def score_arms(state: RecipeState, keys: Sequence[KeyRow], predictors: Sequence[
 def launch_equality(scored: Mapping[str, Sequence[tuple[float, float]]]) -> None:
     if not (scored["F"] == scored["C"] == scored["R"]):
         raise IntegrityError("launch-year F/C/R predictions must be identical")
+
+
+def require_year_state(state: RecipeState, *, recipe: str, year: int) -> None:
+    if state.recipe != recipe:
+        raise IntegrityFailure("scoring state recipe does not match the request")
+    if year == 2019:
+        if state.last_valid_update != 2019:
+            raise IntegrityFailure("launch-year scoring requires the 2019 accepted state")
+        return
+    if state.last_valid_update > year:
+        raise IntegrityFailure("scoring state is later than the requested year")
+    if state.frozen.effective_update != 2019:
+        raise IntegrityFailure("frozen arm is not the launch state")
+    if state.recalibrated.effective_update != state.last_valid_update:
+        raise IntegrityFailure("recalibrated arm does not match the accepted update")
+    if state.retrained.effective_update != state.last_valid_update:
+        raise IntegrityFailure("retrained arm does not match the accepted update")
+    if state.last_valid_update < year and not any(
+        int(gap.get("update_year") or 0) == year for gap in state.gaps
+    ):
+        raise IntegrityFailure("wrong-year state assigned after launch")

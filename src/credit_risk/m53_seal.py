@@ -47,7 +47,11 @@ def build_partition(
     keys: Sequence[str],
     scores: Mapping[str, Sequence[tuple[float, float]]],
     exposure: Sequence[Mapping[str, Any]],
+    state_digest: str,
+    update_year: int,
 ) -> dict[str, Any]:
+    if not state_digest:
+        raise IntegrityFailure("partition is missing the annual state digest")
     if not (len(keys) == len(exposure) == len(scores["F"]) == len(scores["C"]) == len(scores["R"])):
         raise IntegrityFailure("partition coverage is incomplete")
     if len(set(keys)) != len(keys):
@@ -175,6 +179,8 @@ def build_partition(
         "launch": 2019,
         "month": month,
         "recipe": recipe,
+        "update_year": int(update_year),
+        "state_digest": str(state_digest),
         "n": len(keys),
         "keys": list(keys),
         "rows": rows,

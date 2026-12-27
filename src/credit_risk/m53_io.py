@@ -77,6 +77,17 @@ def write_json(path: Path, payload: Mapping[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def append_journal(path: Path, payload: Mapping[str, Any]) -> None:
+    from credit_risk.m53_contract import canonical_json
+
+    blob = canonical_json(dict(payload))
+    if any(marker in blob for marker in ("loan_identifier", "F18Q", "F09Q", "SYN-")):
+        raise PermissionDenied("journal record is identifying")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(blob + "\n")
+
+
 def write_canonical(path: Path, payload: Mapping[str, Any]) -> bytes:
     from credit_risk.m53_contract import canonical_json
 
@@ -93,6 +104,7 @@ __all__ = [
     "refuse_real_locator",
     "sha256_path",
     "verify_protocol_pins",
+    "append_journal",
     "write_canonical",
     "write_json",
 ]

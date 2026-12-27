@@ -19,7 +19,7 @@ from credit_risk.m53_contract import (
 from credit_risk.m53_guard import M53Guard
 from credit_risk.m53_io import confine_path, refuse_real_locator, sha256_path
 from credit_risk.months import parse_iso_month, parse_yyyymm
-from credit_risk.parse import ParseError, decode_line, parse_record, split_fields
+from credit_risk.parse import ParseError, decode_line, parse_record, split_fields as split_fields
 from credit_risk.schema import (
     ORIGINATION_FIELD_COUNT,
     PERFORMANCE_FIELD_COUNT,
@@ -141,13 +141,26 @@ class GuardedReplayReader:
             archive.close()
 
     def _key_and_period(self, raw: bytes) -> tuple[str, str] | None:
-        """Decode only identity and reporting month. Outcome fields stay unread."""
+        """Read identity and reporting month without materializing later fields."""
         line = decode_line(raw)
-        fields = split_fields(line)
-        if len(fields) != PERFORMANCE_FIELD_COUNT:
+        if line.count("|") + 1 != PERFORMANCE_FIELD_COUNT:
             raise IntegrityFailure("performance layout is incompatible")
-        key = fields[PERF_LOAN_ID_IDX].strip()
-        period_raw = fields[PERF_PERIOD_IDX].strip()
+        extracted: dict[int, str] = {}
+        start = 0
+        index = 0
+        needed = {PERF_LOAN_ID_IDX, PERF_PERIOD_IDX}
+        last_needed = max(needed)
+        while index <= last_needed:
+            nxt = line.find("|", start)
+            field = line[start:] if nxt < 0 else line[start:nxt]
+            if index in needed:
+                extracted[index] = field
+            if nxt < 0:
+                break
+            start = nxt + 1
+            index += 1
+        key = extracted.get(PERF_LOAN_ID_IDX, "").strip()
+        period_raw = extracted.get(PERF_PERIOD_IDX, "").strip()
         month = parse_yyyymm(period_raw)
         if not key or month is None:
             raise IntegrityFailure("performance key or period is unusable")

@@ -92,6 +92,7 @@ def write_synthetic_tree(
     loans_per_month: int = LOANS_PER_MONTH,
     unsorted_year: int | None = 2014,
     perturb_future: bool = False,
+    perturb_later_fitting: bool = False,
 ) -> dict[str, Path]:
     sample = root
     sample.mkdir(parents=True, exist_ok=True)
@@ -122,7 +123,10 @@ def write_synthetic_tree(
                     zb = ""
                     zb_date = ""
                     event_mod = 7 if year < 2018 else 4
-                    if index % event_mod == 0 and offset == 6:
+                    event = index % event_mod == 0
+                    if perturb_later_fitting and year >= 2019:
+                        event = not event
+                    if event and offset == 6:
                         status = "03"
                     if index % 11 == 0 and offset == 12:
                         continue

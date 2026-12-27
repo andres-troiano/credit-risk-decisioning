@@ -24,8 +24,8 @@ def test_missing_permit_opens_nothing(tmp_path: Path) -> None:
 def test_live_permit_without_binding_is_denied(tmp_path: Path) -> None:
     dest = tmp_path / "out"
     dest.mkdir()
-    guard = M53Guard(run_id="M53-REPLAY-01", destination=dest, ledger=Ledger(dest / "ledger.jsonl"))
-    permit = make_permit(dest, live=True, identity="M53-REPLAY-01")
+    guard = M53Guard(run_id="M53-REPLAY-02", destination=dest, ledger=Ledger(dest / "ledger.jsonl"))
+    permit = make_permit(dest, live=True, identity="M53-REPLAY-02")
     with pytest.raises(PermissionDenied, match="live replay access is disabled"):
         guard.authorize(permit)
 

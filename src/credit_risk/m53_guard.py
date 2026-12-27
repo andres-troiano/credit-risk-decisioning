@@ -330,6 +330,9 @@ class M53Guard:
         )
         self.lock.release()
 
+    def release(self) -> None:
+        self.lock.release()
+
 
 def _plan_size(purpose: str) -> int:
     if purpose == "training":

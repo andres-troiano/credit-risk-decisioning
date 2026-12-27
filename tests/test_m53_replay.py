@@ -103,13 +103,17 @@ def test_production_path_seals_sixty_months_and_stops_before_assessment(syntheti
         monthly_keys=monthly,
         external_inventory_digest=pins["inventory_digest"],
         external_partition_digests=pins["partition_digests"],
+        external_state_digests=pins["state_digests"],
     )
     assert verified["verified"] is True
     first = json.loads((dest / "seal" / "partitions" / "2019-01_RCS-01.json").read_text(encoding="utf-8"))
     assert first["outcomes_included"] is False
+    assert first["state_digest"] == pins["state_digests"]["RCS-01|2019"]
     row = first["rows"][0]
     assert row["arms"]["F"] == row["arms"]["C"] == row["arms"]["R"]
     later = json.loads((dest / "seal" / "partitions" / "2021-01_RCS-01.json").read_text(encoding="utf-8"))
+    assert later["state_digest"] == pins["state_digests"]["RCS-01|2021"]
+    assert later["state_digest"] != first["state_digest"]
     assert all(
         row["arms"]["F"]["oriented_margin"] == row["arms"]["C"]["oriented_margin"]
         for row in later["rows"]
@@ -165,6 +169,7 @@ def test_late_partition_corruption_fails_verification(synthetic_replay: dict, tm
             monthly_keys=monthly,
             external_inventory_digest=pins["inventory_digest"],
             external_partition_digests=pins["partition_digests"],
+            external_state_digests=pins["state_digests"],
         )
     path.write_bytes(original)
 
@@ -176,7 +181,15 @@ def test_missing_skips_fail_verification() -> None:
     keys = ["A", "B", "C", "D", "E"]
     scores = {arm: [(-1.0 + i * 0.2, 0.005 + i * 0.001) for i in range(5)] for arm in ("F", "C", "R")}
     exposure = [{"entry_upb": "100.00", "entry_age": "2", "dti_missing": False} for _ in keys]
-    partition = build_partition(month="2020-02", recipe="WOE-01", keys=keys, scores=scores, exposure=exposure)
+    partition = build_partition(
+        month="2020-02",
+        recipe="WOE-01",
+        keys=keys,
+        scores=scores,
+        exposure=exposure,
+        state_digest="synthetic-state",
+        update_year=2020,
+    )
     partition["decisions"]["absolute_risk_limit"]["F"][0].pop("skipped")
     with pytest.raises(IntegrityFailure):
         verify_partition_payload(partition, expected_keys=keys)
