@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
+from credit_risk.m1_flag_decode import M1FlagError, decode_m1_wire_flags
 from credit_risk.m1_outcomes import OutcomeValidationError, classify_loan_outcome
 from credit_risk.m51_calendar import availability_month, followup_end_month, is_mature_at
 from credit_risk.m54_contract import EVALUATION_CUTOFF, EvaluationError, IntegrityFailure
@@ -34,17 +35,21 @@ def classify_reserved_loan(
         raise EvaluationError("unresolved outcome must keep a null label")
     if state not in {"E", "N", "U"}:
         raise EvaluationError("outcome state is not declared")
+    try:
+        flags = decode_m1_wire_flags(classified)
+    except M1FlagError as exc:
+        raise EvaluationError("M1 outcome flag is malformed or missing") from exc
     return {
         "decision_month": decision_month,
         "horizon_end_month": followup_end_month(decision_month),
         "availability_month": availability_month(decision_month),
         "outcome_state": state,
         "binary_label": label,
-        "unresolved_collision": bool(classified.get("unresolved_collision")),
+        "unresolved_collision": flags["unresolved_collision"],
         "primary_reason": classified.get("primary_reason"),
-        "flag_cure_after_event": bool(classified.get("flag_cure_after_event")),
-        "flag_missing_history": bool(classified.get("flag_missing_history")),
-        "flag_same_month_event_and_exit": bool(classified.get("flag_same_month_event_and_exit")),
+        "flag_cure_after_event": flags["flag_cure_after_event"],
+        "flag_missing_history": flags["flag_missing_history"],
+        "flag_same_month_event_and_exit": flags["flag_same_month_event_and_exit"],
         "status": "mature",
     }
 
