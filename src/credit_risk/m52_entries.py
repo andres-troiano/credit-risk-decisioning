@@ -111,14 +111,38 @@ def build_structural_index(keys: dict[str, KeyLookback]) -> dict[str, Any]:
             continue
         population = _population_row(key, state)
         classified = classify_entry(index_row, population)
-        monthly.setdefault(month, {"eligible_n": 0, "eligible_upb": Decimal("0")})
+        monthly.setdefault(
+            month,
+            {
+                "entry_n": 0,
+                "entry_upb": Decimal("0"),
+                "eligible_n": 0,
+                "eligible_upb": Decimal("0"),
+                "excluded_n": 0,
+                "excluded_upb": Decimal("0"),
+                "pending_n": 0,
+            },
+        )
+        monthly[month]["entry_n"] += 1
+        upb_text = None
+        raw_upb = population["entry_current_actual_upb"]
+        try:
+            upb_text = exact_upb_from_text(raw_upb)
+            monthly[month]["entry_upb"] += Decimal(upb_text)
+        except StructuralStop:
+            upb_text = None
         if classified["entry_state"] == "pending":
             pending += 1
+            monthly[month]["pending_n"] += 1
             continue
         if classified["entry_state"] != "eligible":
             excluded_other += 1
+            monthly[month]["excluded_n"] += 1
+            if upb_text is not None:
+                monthly[month]["excluded_upb"] += Decimal(upb_text)
             continue
-        upb_text = exact_upb_from_text(population["entry_current_actual_upb"])
+        if upb_text is None:
+            raise StructuralStop("entry UPB text is missing")
         regime = disclosure_regime(key, population.get("source_vintage", ""))
         borrower_regimes[regime if regime in borrower_regimes else "unknown"] += 1
         uses = []
@@ -155,8 +179,13 @@ def build_structural_index(keys: dict[str, KeyLookback]) -> dict[str, Any]:
         "eligible": eligible,
         "monthly": {
             month: {
+                "entry_n": block["entry_n"],
+                "entry_upb": format(block["entry_upb"], "f"),
                 "eligible_n": block["eligible_n"],
                 "eligible_upb": format(block["eligible_upb"], "f"),
+                "excluded_n": block["excluded_n"],
+                "excluded_upb": format(block["excluded_upb"], "f"),
+                "pending_n": block["pending_n"],
             }
             for month, block in sorted(monthly.items())
         },

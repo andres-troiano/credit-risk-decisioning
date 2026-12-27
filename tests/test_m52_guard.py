@@ -48,6 +48,10 @@ def _ready(tmp_path: Path):
     return source, dest, guide, notes
 
 
+def _permit(dest: Path, source: Path, **overrides):
+    return make_permit(dest, source, **overrides)
+
+
 def test_m1_development_cutoff_is_not_lifted() -> None:
     with pytest.raises(M1EntryError):
         build_entry_objects(
@@ -98,19 +102,19 @@ def test_missing_permit_opens_nothing(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "mutator",
     [
-        lambda dest: make_permit(dest, protocol_sha256="0" * 64),
-        lambda dest: make_permit(dest, sources=("sample_2019.zip",)),
-        lambda dest: make_permit(dest, members=("sample_perf_2019.txt",)),
-        lambda dest: make_permit(dest, operations=("structural_validation", "scoring")),
-        lambda dest: make_permit(dest, dates=(("scoring_start", "2018-01"),)),
-        lambda dest: make_permit(dest, destination=str(dest / "elsewhere")),
-        lambda dest: make_permit(dest, purpose="assessment"),
-        lambda dest: make_permit(dest, live=True),
+        lambda dest, source: make_permit(dest, source, protocol_sha256="0" * 64),
+        lambda dest, source: make_permit(dest, source, sources=("sample_2019.zip",)),
+        lambda dest, source: make_permit(dest, source, members=("sample_perf_2019.txt",)),
+        lambda dest, source: make_permit(dest, source, operations=("structural_validation", "scoring")),
+        lambda dest, source: make_permit(dest, source, dates=(("scoring_start", "2018-01"),)),
+        lambda dest, source: make_permit(dest, source, destination=str(dest / "elsewhere")),
+        lambda dest, source: make_permit(dest, source, purpose="assessment"),
+        lambda dest, source: make_permit(dest, source, live=True),
     ],
 )
 def test_bad_permits_fail_closed_before_archive_open(tmp_path: Path, mutator) -> None:
     source, dest, guide, notes = _ready(tmp_path)
-    permit = mutator(dest)
+    permit = mutator(dest, source)
     with pytest.raises(PermissionDenied):
         run_structural_validation(
             permit=permit,
@@ -129,7 +133,7 @@ def test_ledger_failure_fails_closed(tmp_path: Path) -> None:
     source, dest, guide, notes = _ready(tmp_path)
     with pytest.raises(PermissionDenied):
         run_structural_validation(
-            permit=make_permit(dest),
+            permit=make_permit(dest, source),
             authorization_identity=AUTH,
             source_root=source,
             destination=dest,
@@ -141,7 +145,7 @@ def test_ledger_failure_fails_closed(tmp_path: Path) -> None:
 
 def test_restart_and_concurrent_reuse_rejected(tmp_path: Path) -> None:
     source, dest, guide, notes = _ready(tmp_path)
-    permit = make_permit(dest)
+    permit = make_permit(dest, source)
     run_structural_validation(
         permit=permit,
         authorization_identity=AUTH,
@@ -166,7 +170,7 @@ def test_restart_and_concurrent_reuse_rejected(tmp_path: Path) -> None:
     try:
         with pytest.raises(PermissionDenied):
             run_structural_validation(
-                permit=make_permit(other),
+                permit=make_permit(other, source),
                 authorization_identity=AUTH,
                 source_root=source,
                 destination=other,
@@ -185,7 +189,7 @@ def test_unexpected_member_is_permission_and_truncated_zip_is_integrity(tmp_path
     guide, notes = write_docs(tmp_path)
     with pytest.raises(PermissionDenied):
         run_structural_validation(
-            permit=make_permit(dest),
+            permit=make_permit(dest, source),
             authorization_identity=AUTH,
             source_root=source,
             destination=dest,
@@ -198,7 +202,7 @@ def test_unexpected_member_is_permission_and_truncated_zip_is_integrity(tmp_path
     write_invented_archives(source2, truncate_year=2019)
     with pytest.raises(IntegrityFailure):
         run_structural_validation(
-            permit=make_permit(dest2),
+            permit=make_permit(dest2, source2),
             authorization_identity=AUTH,
             source_root=source2,
             destination=dest2,
@@ -215,7 +219,7 @@ def test_missing_archive_and_real_locator_fail_closed(tmp_path: Path) -> None:
     guide, notes = write_docs(tmp_path)
     with pytest.raises(StructuralStop):
         run_structural_validation(
-            permit=make_permit(dest),
+            permit=make_permit(dest, source),
             authorization_identity=AUTH,
             source_root=source,
             destination=dest,

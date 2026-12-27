@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from credit_risk.m52_contract import (
+    AUTHORIZED_RUN_ID,
     FORBIDDEN_CAPABILITIES,
     GUARD_VERSION,
     LIVE_STRUCTURAL_ENABLED,
@@ -38,6 +39,7 @@ class StructuralPermit:
     output_scope: str
     destination: str
     live: bool = False
+    archive_pins: tuple[tuple[str, str], ...] = ()
 
     def identity(self) -> str:
         return digest_payload(
@@ -53,8 +55,12 @@ class StructuralPermit:
                 "output_scope": self.output_scope,
                 "destination": self.destination,
                 "live": self.live,
+                "archive_pins": [list(item) for item in self.archive_pins],
             }
         )
+
+    def pin_map(self) -> dict[str, str]:
+        return {name: digest for name, digest in self.archive_pins}
 
 
 @dataclass
@@ -91,7 +97,7 @@ class Ledger:
             **payload,
         }
         blob = canonical_json(record)
-        if "loan_identifier" in blob or "F18Q" in blob or "SYN-" in blob:
+        if "loan_identifier" in blob or "F18Q" in blob or "F09Q" in blob or "SYN-" in blob:
             raise PermissionDenied("ledger record is identifying")
         self.records.append(record)
         try:
@@ -136,8 +142,11 @@ def expected_permit(
     authorization_identity: str,
     destination: str,
     field_projection: Sequence[str],
+    live: bool = False,
+    archive_pins: Mapping[str, str] | None = None,
 ) -> StructuralPermit:
     dates = tuple(sorted(locked_dates().items()))
+    pins = tuple(sorted((archive_pins or {}).items()))
     return StructuralPermit(
         purpose=PURPOSE,
         protocol_sha256=PROTOCOL_SHA256,
@@ -149,7 +158,8 @@ def expected_permit(
         dates=dates,
         output_scope="restricted_structural",
         destination=destination,
-        live=False,
+        live=live,
+        archive_pins=pins,
     )
 
 
@@ -160,16 +170,20 @@ class M52Guard:
         ledger: Ledger,
         lock: FileLock,
         destination: Path,
+        allow_live_binding: bool = False,
     ) -> None:
         if LIVE_STRUCTURAL_ENABLED:
             raise PermissionDenied("live structural binding must remain disabled")
         self.ledger = ledger
         self.lock = lock
         self.destination = destination
+        self.allow_live_binding = allow_live_binding
         self.permit: StructuralPermit | None = None
         self.consumed = False
         self.session_failed = False
         self.opens = 0
+        self.pins_verified = False
+        self.call_chain: list[str] = []
         self.ledger.replay()
         self._restore()
 
@@ -179,6 +193,9 @@ class M52Guard:
                 self.session_failed = True
             if record.get("status") in {"authorized", "completed"}:
                 self.consumed = True
+
+    def _record(self, step: str) -> None:
+        self.call_chain.append(step)
 
     def authorize(self, permit: StructuralPermit | None, expected: StructuralPermit) -> StructuralPermit:
         if permit is None:
@@ -190,9 +207,16 @@ class M52Guard:
         if self.consumed:
             self._deny("permit restart is rejected")
             raise PermissionDenied("permit restart is rejected")
-        if permit.live or LIVE_STRUCTURAL_ENABLED:
+        if LIVE_STRUCTURAL_ENABLED:
             self._deny("live structural access is disabled")
             raise PermissionDenied("live structural access is disabled")
+        if permit.live:
+            if not self.allow_live_binding:
+                self._deny("live structural access is disabled")
+                raise PermissionDenied("live structural access is disabled")
+            if permit.authorization_identity != AUTHORIZED_RUN_ID:
+                self._deny("authorization identity mismatch")
+                raise PermissionDenied("authorization identity mismatch")
         if permit.purpose != PURPOSE or expected.purpose != PURPOSE:
             self._deny("purpose is not structural_validation")
             raise PermissionDenied("purpose is not structural_validation")
@@ -223,12 +247,22 @@ class M52Guard:
         if permit.destination != expected.destination or permit.destination != str(self.destination):
             self._deny("output path is not approved")
             raise PermissionDenied("output path is not approved")
+        if bool(permit.live) != bool(expected.live):
+            self._deny("live binding does not match the structural plan")
+            raise PermissionDenied("live binding does not match the structural plan")
+        if tuple(permit.archive_pins) != tuple(expected.archive_pins):
+            self._deny("archive pins do not match the authorized set")
+            raise PermissionDenied("archive pins do not match the authorized set")
         if any(name in FORBIDDEN_CAPABILITIES for name in permit.operations):
             self._deny("forbidden capability requested")
             raise PermissionDenied("forbidden capability requested")
+        if any(name not in OPERATIONS for name in permit.operations):
+            self._deny("operation list does not match the authorized set")
+            raise PermissionDenied("operation list does not match the authorized set")
         self.lock.acquire()
         self.permit = permit
         self.consumed = True
+        self._record("authorize")
         self.ledger.append(
             purpose=PURPOSE,
             authorization_reference=permit.authorization_identity,
@@ -239,14 +273,37 @@ class M52Guard:
         )
         return permit
 
+    def authorize_operation(self, operation: str) -> None:
+        if self.permit is None or self.session_failed:
+            self._deny("operation attempted before authorization")
+            raise PermissionDenied("operation attempted before authorization")
+        if operation not in self.permit.operations:
+            self._deny("unexpected operation")
+            raise PermissionDenied("unexpected operation")
+        self._record(operation)
+
+    def authorize_hash(self, source_name: str) -> None:
+        self.authorize_operation("hash_archives_opaque")
+        if source_name not in self.permit.sources:  # type: ignore[union-attr]
+            self._deny("unexpected source or member")
+            raise PermissionDenied("unexpected source or member")
+
+    def mark_pins_verified(self) -> None:
+        self.pins_verified = True
+        self._record("pins_verified")
+
     def authorize_open(self, source_name: str, member: str) -> None:
         if self.permit is None or self.session_failed:
             self._deny("open attempted before authorization")
             raise PermissionDenied("open attempted before authorization")
+        if not self.pins_verified:
+            self._deny("member open attempted before pin verification")
+            raise PermissionDenied("member open attempted before pin verification")
         if source_name not in self.permit.sources or member not in self.permit.members:
             self._deny("unexpected source or member")
             raise PermissionDenied("unexpected source or member")
         self.opens += 1
+        self._record("open_authorized_archives")
 
     def complete(self) -> None:
         if self.permit is None:

@@ -26,7 +26,7 @@ def _run(tmp_path: Path, **archive_kwargs):
     write_invented_archives(source, **archive_kwargs)
     guide, notes = write_docs(tmp_path)
     return run_structural_validation(
-        permit=make_permit(dest),
+        permit=make_permit(dest, source),
         authorization_identity=AUTH,
         source_root=source,
         destination=dest,
@@ -76,7 +76,8 @@ def test_production_entry_on_invented_archives(tmp_path: Path) -> None:
     assert result["invoked"] == {"training": 0, "calibration": 0, "scoring": 0, "assessment": 0}
     assert result["later_outcome_fields_materialized"] is False
     assert result["support"]["structural_support_distinct_from_individual_gaps"] is True
-    assert result["support"]["individual_missing_months"] >= 1
+    assert result["support"]["calendar_support_is_structural"] is True
+    assert "individual_missing_months" not in result["support"]
     assert result["memory"]["resident_followup_rows"] == 0
     assert result["memory"]["resident_partition_payloads"] == 0
     ledger = (tmp_path / "out" / "ledger.jsonl").read_text(encoding="utf-8")
@@ -149,7 +150,7 @@ def test_truncated_december_and_undocumented_change_stop(tmp_path: Path) -> None
     guide, notes = write_docs(tmp_path / "docs", documented=False)
     with pytest.raises(StructuralStop):
         run_structural_validation(
-            permit=make_permit(dest),
+            permit=make_permit(dest, source),
             authorization_identity=AUTH,
             source_root=source,
             destination=dest,
@@ -163,7 +164,7 @@ def test_truncated_december_and_undocumented_change_stop(tmp_path: Path) -> None
     guide2, notes2 = write_docs(tmp_path / "last")
     with pytest.raises(StructuralStop):
         run_structural_validation(
-            permit=make_permit(dest2),
+            permit=make_permit(dest2, source2),
             authorization_identity=AUTH,
             source_root=source2,
             destination=dest2,
@@ -196,7 +197,7 @@ def test_missing_calendar_month_is_structural_not_individual(tmp_path: Path) -> 
     guide, notes = write_docs(tmp_path)
     with pytest.raises(StructuralStop):
         run_structural_validation(
-            permit=make_permit(dest),
+            permit=make_permit(dest, source),
             authorization_identity=AUTH,
             source_root=source,
             destination=dest,

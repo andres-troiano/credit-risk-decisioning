@@ -14,12 +14,19 @@ GUARD_VERSION = "m5.2-structural-guard-v1"
 INDEX_VERSION = "m5.2-structural-index-v1"
 
 LIVE_STRUCTURAL_ENABLED = False
+AUTHORIZED_RUN_ID = "M52-STRUCT-01"
+AUTHORIZED_DESTINATION = "artifacts/m5_2/M52-STRUCT-01"
+AUTHORIZED_REPORT = "internal/reports/m5_2_input_validation_internal_report.md"
 PURPOSE = "structural_validation"
 OPERATIONS: tuple[str, ...] = (
     "authorize",
+    "read_manifest",
+    "hash_archives_opaque",
+    "read_reference_docs",
+    "check_layout",
     "open_authorized_archives",
-    "project_entry_fields",
     "lookback_key_dates",
+    "project_entry_fields",
     "build_eligible_index",
     "check_calendar_support",
     "check_reporting_change_docs",
@@ -33,11 +40,16 @@ SCORING_START = "2019-01"
 SCORING_END = "2023-12"
 OBSERVATION_END = "2025-12"
 MATURITY_BOUNDARY = "2026-03"
-LOOKBACK_START_YEAR = 2009
+LOOKBACK_START_YEAR = 1999
 LAST_ORIGINATION_YEAR = 2023
 REQUIRED_SAMPLE_YEARS: tuple[int, ...] = tuple(range(LOOKBACK_START_YEAR, LAST_ORIGINATION_YEAR + 1))
 
 DOCUMENTED_SAMPLE_LOCATOR = "data/raw/freddie_mac/sample"
+DOCUMENTED_MANIFEST = "artifacts/m0_1/manifest.json"
+DOCUMENTED_GUIDE = "data/raw/freddie_mac/reference/user_guide.pdf"
+DOCUMENTED_NOTES = "data/raw/freddie_mac/reference/release_notes.pdf"
+DOCUMENTED_LAYOUT = "data/raw/freddie_mac/reference/file_layout_july_2026.xlsx"
+DOCUMENTED_HEADERS = "data/raw/freddie_mac/reference/file_headers_july_2026.zip"
 APPROVED_OUTPUT_REPORT = "internal/reports/m5_2_input_validation_internal_report.md"
 
 ENTRY_PROJECTION: tuple[str, ...] = (
